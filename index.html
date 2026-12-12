@@ -36,7 +36,7 @@ body{
     radial-gradient(500px 420px at 45% 45%, rgba(197,232,58,.08), transparent 65%),
     linear-gradient(155deg,#f4f6f9 0%,#e5eaf1 48%,#d9e0ea 100%);
   background-attachment:fixed;
-  padding:14px 16px 104px;
+  padding:14px 16px 76px;
 }
 button,input,select,textarea{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
@@ -45,22 +45,98 @@ button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* ---------- Glassy Navigation Tabs V5 (Floating Bottom Company Dock) ---------- */
+/* ---------- Glassy Navigation Tabs V5 (Side-Tucked Auto-Expand Dock) ---------- */
 .co-bar-wrap{
   position:fixed;
-  bottom:16px;
-  left:50%;
-  transform:translateX(-50%);
+  bottom:18px;
+  left:20px;
   z-index:45;
-  max-width:calc(100vw - 24px);
-  margin:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
+  width:auto;
+  height:48px;
   pointer-events:none;
 }
-.co-bar-wrap>*{pointer-events:auto}
+.co-pill{
+  position:absolute;
+  bottom:0;
+  left:0;
+  height:48px;
+  padding:5px 16px 5px 6px;
+  border-radius:999px;
+  border:1px solid rgba(124,251,227,.34);
+  background:linear-gradient(180deg, rgba(42,45,54,.90) 0%, rgba(18,20,25,.96) 100%);
+  color:#fff;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+  white-space:nowrap;
+  pointer-events:auto;
+  backdrop-filter:blur(22px) saturate(160%);
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:0 16px 36px rgba(15,23,42,.30), 0 0 0 1px rgba(94,242,214,.14), inset 0 1px 0 rgba(255,255,255,.26);
+  opacity:1;
+  transform:scale(1) translateY(0);
+  transform-origin:bottom left;
+  transition:opacity .22s ease, transform .32s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease;
+}
+.co-pill:hover{
+  border-color:rgba(124,251,227,.62);
+  box-shadow:0 18px 40px rgba(15,23,42,.34), 0 0 18px rgba(94,242,214,.26), inset 0 1px 0 rgba(255,255,255,.32);
+}
+.co-pill-orb{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  position:relative;
+  flex:none;
+  background:radial-gradient(circle at 35% 25%, rgba(94,242,214,.32), rgba(20,24,30,.92) 72%);
+  border:1.5px solid rgba(124,251,227,.55);
+  color:#8bfbe4;
+  box-shadow:0 0 14px rgba(94,242,214,.32), inset 0 1px 2px rgba(255,255,255,.28);
+}
+.co-pill-orb svg.i{width:17px;height:17px}
+.co-pill-dot{
+  position:absolute;
+  top:2px;
+  right:2px;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  border:1.5px solid #14161b;
+  box-shadow:0 0 8px currentColor;
+}
+.co-pill-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:right}
+.co-pill-nm{font-size:13px;font-weight:700;color:#fff;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.co-pill-sub{font-size:10.5px;color:rgba(139,251,228,.78);font-weight:600}
+.co-bar-panel{
+  position:absolute;
+  bottom:0;
+  left:0;
+  max-width:calc(100vw - 40px);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:scale(.84) translateY(8px);
+  transform-origin:bottom left;
+  transition:opacity .22s ease, transform .36s cubic-bezier(.22,1,.36,1), visibility 0s linear .24s;
+}
+.co-bar-wrap.open .co-pill{
+  opacity:0;
+  transform:scale(.86) translateY(4px);
+  pointer-events:none;
+}
+.co-bar-wrap.open .co-bar-panel{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transform:scale(1) translateY(0);
+  transition:opacity .24s ease, transform .38s cubic-bezier(.22,1,.36,1), visibility 0s linear 0s;
+}
 .co-bar{
   position:relative;
   max-width:100%;
@@ -148,7 +224,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 /* ---------- outer liquid glass workspace shell ---------- */
 .oc-shell{
   max-width:1420px;
-  min-height:calc(100vh - 118px);
+  min-height:calc(100vh - 90px);
   margin:0 auto;
   display:grid;
   grid-template-columns:58px 248px minmax(0,1fr);
@@ -550,7 +626,7 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 .dock button{border:0;background:transparent;display:flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;cursor:pointer;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.72);white-space:nowrap}
 .dock button.on{background:#fff;color:var(--obsidian)}
 .dock .plus{width:38px;height:38px;padding:0;justify-content:center;background:var(--lime);color:var(--obsidian);border-radius:50%;flex:none}
-.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--obsidian);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:70;box-shadow:0 12px 30px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.15)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--obsidian);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:70;box-shadow:0 12px 30px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.15)}
 .loading{padding:60px;text-align:center;color:var(--muted)}
 
 @media (max-width:900px){
@@ -559,17 +635,19 @@ button.tg:hover{background:rgba(0,0,0,.06)}
   .collect{grid-template-columns:1fr}
 }
 @media (max-width:860px){
-  body{padding-bottom:156px}
+  body{padding-bottom:136px}
   .oc-shell{grid-template-columns:56px minmax(0,1fr)}
   .oc-side{display:none}
   .dock{display:flex}
-  .co-bar-wrap{bottom:74px}
-  .toast{bottom:152px}
+  .co-bar-wrap{bottom:72px;left:12px}
+  .co-bar-panel{max-width:calc(100vw - 24px)}
+  .toast{bottom:136px}
   .oc-main{padding-bottom:76px}
 }
 @media (max-width:640px){
-  body{padding:8px 8px 148px}
-  .co-bar-wrap{gap:6px;bottom:68px}
+  body{padding:8px 8px 132px}
+  .co-pill-nm{max-width:130px;font-size:12px}
+  .co-bar-panel{gap:6px}
   .co-bar-inner{height:58px;padding:0 10px}
   .co-v5-tab{min-width:105px;padding:8px 14px 10px}
   .co-v5-add{height:38px;padding:0 12px;font-size:12px}
@@ -1178,16 +1256,55 @@ function viewCount(k) {
   return '';
 }
 
+let coDockTimer = null, coDockHover = false;
+function openCoDock() {
+  clearTimeout(coDockTimer);
+  const bar = $('#co-bar');
+  if (!bar) return;
+  const wasOpen = bar.classList.contains('open');
+  bar.classList.add('open');
+  if (!wasOpen) {
+    updateCoBarIndicator(false);
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => updateCoBarIndicator(false));
+  }
+}
+function scheduleCloseCoDock(ms = 280) {
+  clearTimeout(coDockTimer);
+  coDockTimer = setTimeout(() => {
+    const bar = $('#co-bar');
+    if (bar) bar.classList.remove('open');
+  }, ms);
+}
+function closeCoDockNow() {
+  clearTimeout(coDockTimer);
+  coDockHover = false;
+  const bar = $('#co-bar');
+  if (bar) bar.classList.remove('open');
+}
+function updateCoPill() {
+  const co = S.companies.find(c => c.id === S.companyId) || S.companies[0];
+  if (!co) return;
+  const nm = $('#co-pill-nm'), dot = $('#co-pill-dot');
+  if (nm) nm.textContent = co.name;
+  if (dot) { dot.style.background = co.accent || '#5ef2d6'; dot.style.color = co.accent || '#5ef2d6'; }
+}
+
 function updateCoBarIndicator(animate) {
   const inner = $('#co-bar-inner'), svg = $('#co-bar-svg');
   if (!inner || !svg) return;
   const activeBtn = inner.querySelector('.co-v5-tab.on') || inner.querySelector('.co-v5-tab');
   if (!activeBtn) return;
-  const ir = inner.getBoundingClientRect ? inner.getBoundingClientRect() : null;
-  const br = activeBtn.getBoundingClientRect ? activeBtn.getBoundingClientRect() : null;
   let cx = 120;
-  if (ir && br && ir.width > 0) cx = (br.left - ir.left) + (br.width / 2);
-  else if (typeof activeBtn.offsetLeft === 'number') cx = activeBtn.offsetLeft + ((activeBtn.offsetWidth || 128) / 2);
+  if (typeof activeBtn.offsetLeft === 'number' && (activeBtn.offsetWidth || 0) > 0) {
+    cx = activeBtn.offsetLeft + (activeBtn.offsetWidth / 2);
+  } else {
+    const ir = inner.getBoundingClientRect ? inner.getBoundingClientRect() : null;
+    const br = activeBtn.getBoundingClientRect ? activeBtn.getBoundingClientRect() : null;
+    if (ir && br && ir.width > 0) {
+      const scale = inner.offsetWidth ? (ir.width / inner.offsetWidth) : 1;
+      cx = ((br.left - ir.left) + (br.width / 2)) / (scale || 1);
+    }
+  }
   svg.classList.toggle('anim', !!animate);
   svg.style.setProperty('--cx', cx.toFixed(1) + 'px');
 }
@@ -1195,41 +1312,63 @@ function updateCoBarIndicator(animate) {
 function renderCoBar(animate) {
   const bar = $('#co-bar');
   if (!bar) return;
+  const activeCo = S.companies.find(c => c.id === S.companyId) || S.companies[0] || { name: CO(), accent: '#5ef2d6' };
   bar.innerHTML = `
-    <div class="co-bar">
-      <div class="co-bar-inner" id="co-bar-inner">
-        <div class="co-bar-track">
-          <svg id="co-bar-svg" class="co-bar-svg ${animate ? 'anim' : ''}" viewBox="0 0 2600 68" width="2600" height="68" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <radialGradient id="v5-glow" cx="50%" cy="15%" r="60%">
-                <stop offset="0%" stop-color="rgba(94,242,214,0.44)"/>
-                <stop offset="55%" stop-color="rgba(94,242,214,0.12)"/>
-                <stop offset="100%" stop-color="rgba(94,242,214,0)"/>
-              </radialGradient>
-              <linearGradient id="v5-cone" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(167,255,235,0.28)"/>
-                <stop offset="100%" stop-color="rgba(94,242,214,0.03)"/>
-              </linearGradient>
-              <filter id="v5-blur" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="3.5"/>
-              </filter>
-            </defs>
-            <path d="M1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 Z" fill="url(#v5-cone)"/>
-            <ellipse cx="1300" cy="36" rx="58" ry="30" fill="url(#v5-glow)"/>
-            <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#5ef2d6" stroke-width="5" opacity="0.55" filter="url(#v5-blur)"/>
-            <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#7cfbe3" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
+    <button type="button" class="co-pill" id="co-pill" aria-label="تبديل الشركة">
+      <span class="co-pill-orb">
+        <span class="co-pill-dot" id="co-pill-dot" style="background:${escA(activeCo.accent || '#5ef2d6')};color:${escA(activeCo.accent || '#5ef2d6')}"></span>
+        ${ic('building')}
+      </span>
+      <span class="co-pill-txt">
+        <span class="co-pill-nm" id="co-pill-nm">${esc(activeCo.name || CO())}</span>
+        <span class="co-pill-sub">${S.companies.length > 1 ? S.companies.length + ' شركات · مرر للتبديل' : 'الشركة الحالية'}</span>
+      </span>
+    </button>
+    <div class="co-bar-panel" id="co-bar-panel">
+      <div class="co-bar">
+        <div class="co-bar-inner" id="co-bar-inner">
+          <div class="co-bar-track">
+            <svg id="co-bar-svg" class="co-bar-svg ${animate ? 'anim' : ''}" viewBox="0 0 2600 68" width="2600" height="68" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="v5-glow" cx="50%" cy="15%" r="60%">
+                  <stop offset="0%" stop-color="rgba(94,242,214,0.44)"/>
+                  <stop offset="55%" stop-color="rgba(94,242,214,0.12)"/>
+                  <stop offset="100%" stop-color="rgba(94,242,214,0)"/>
+                </radialGradient>
+                <linearGradient id="v5-cone" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="rgba(167,255,235,0.28)"/>
+                  <stop offset="100%" stop-color="rgba(94,242,214,0.03)"/>
+                </linearGradient>
+                <filter id="v5-blur" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="3.5"/>
+                </filter>
+              </defs>
+              <path d="M1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 Z" fill="url(#v5-cone)"/>
+              <ellipse cx="1300" cy="36" rx="58" ry="30" fill="url(#v5-glow)"/>
+              <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#5ef2d6" stroke-width="5" opacity="0.55" filter="url(#v5-blur)"/>
+              <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#7cfbe3" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          ${S.companies.map(c => `<button type="button" class="co-v5-tab ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}">
+            <span class="v5-ic"><span class="v5-dot" style="background:${escA(c.accent || '#5ef2d6')};color:${escA(c.accent || '#5ef2d6')}"></span>${ic('building')}</span>
+            <span class="v5-nm">${esc(c.name)}</span>
+          </button>`).join('')}
         </div>
-        ${S.companies.map(c => `<button type="button" class="co-v5-tab ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}">
-          <span class="v5-ic"><span class="v5-dot" style="background:${escA(c.accent || '#5ef2d6')};color:${escA(c.accent || '#5ef2d6')}"></span>${ic('building')}</span>
-          <span class="v5-nm">${esc(c.name)}</span>
-        </button>`).join('')}
       </div>
-    </div>
-    ${S.isSuperAdmin ? `<button type="button" class="co-v5-add" id="btn-new-co">${ic('plus')} شركة</button>` : ''}`;
+      ${S.isSuperAdmin ? `<button type="button" class="co-v5-add" id="btn-new-co">${ic('plus')} شركة</button>` : ''}
+    </div>`;
 
+  bar.onmouseenter = () => { coDockHover = true; openCoDock(); };
+  bar.onmouseleave = () => { coDockHover = false; scheduleCloseCoDock(280); };
+  if ($('#co-pill')) $('#co-pill').onclick = e => {
+    e.stopPropagation();
+    if (bar.classList.contains('open')) closeCoDockNow(); else openCoDock();
+  };
+  if ($('#co-bar-panel')) $('#co-bar-panel').addEventListener('transitionend', () => {
+    if (bar.classList.contains('open')) updateCoBarIndicator(false);
+  });
   bar.querySelectorAll('[data-co]').forEach(b => (b.onclick = () => switchCompany(b.dataset.co)));
-  if ($('#btn-new-co')) $('#btn-new-co').onclick = openNewCompanyModal;
+  if ($('#btn-new-co')) $('#btn-new-co').onclick = () => { closeCoDockNow(); openNewCompanyModal(); };
   updateCoBarIndicator(!!animate);
 }
 
@@ -1251,7 +1390,9 @@ function switchCompany(cid) {
     const bar = $('#co-bar');
     if (bar) {
       bar.querySelectorAll('.co-v5-tab').forEach(b => b.classList.toggle('on', b.dataset.co === cid));
+      updateCoPill();
       updateCoBarIndicator(true);
+      scheduleCloseCoDock(520);
     }
     render(true);
   } else {
@@ -1654,7 +1795,12 @@ function openSheet(html, cls) {
 }
 function closeSheet() { $('#modal').hidden = true; $('#sheet').innerHTML = ''; }
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeSheet(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeSheet(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (!$('#modal').hidden) closeSheet();
+    closeCoDockNow();
+  }
+});
 
 function options(list, val) {
   const l = list.slice(); if (val && !l.includes(val)) l.unshift(val);
@@ -3093,6 +3239,11 @@ _otpInp.addEventListener('input', () => {
 _otpInp.addEventListener('focus', renderOtpTiles);
 _otpInp.addEventListener('blur', renderOtpTiles);
 window.addEventListener('resize', () => updateCoBarIndicator(false));
+document.addEventListener('pointerdown', e => {
+  const bar = $('#co-bar');
+  if (bar && bar.classList.contains('open') && (!e.target || !e.target.closest || !e.target.closest('#co-bar'))) closeCoDockNow();
+});
+window.addEventListener('scroll', () => { if (!coDockHover) closeCoDockNow(); }, { passive: true });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateCoBarIndicator(false));
 placeTiles(OTP_ROW);
 boot();
