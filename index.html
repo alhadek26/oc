@@ -902,6 +902,21 @@ body{background:var(--em-bg)!important;padding:14px 18px 30px!important}
   .em-mbar{display:flex!important;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .em-mnav{display:flex!important;margin:0 0 4px!important}
 }
+/* ---------- company switch bar (old behaviour, new colours) ---------- */
+.co-bar-wrap{display:block!important}
+.co-pill{background:#141414!important;border:0!important;box-shadow:0 14px 30px rgba(16,24,40,.22)!important}
+.co-pill:hover{box-shadow:0 16px 34px rgba(16,24,40,.28)!important}
+.co-pill-orb{background:linear-gradient(150deg,#f7884a,#ec5a1c)!important;border:0!important;color:#fff!important;box-shadow:none!important}
+.co-pill-dot{border-color:#141414!important}
+.co-pill-sub{color:rgba(255,255,255,.6)!important}
+.co-bar{background:#fff!important;border:1px solid rgba(16,24,40,.06)!important;box-shadow:0 18px 40px rgba(16,24,40,.16)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.co-v5-tab{color:#7a7e86!important}
+.co-v5-tab:hover{color:#141414!important}
+.co-v5-tab.on{color:#141414!important;font-weight:800}
+.co-v5-tab.on .v5-ic{color:var(--lime)!important}
+.co-v5-add{background:#141414!important;border:0!important;color:#fff!important}
+.co-v5-add:hover{background:var(--lime)!important}
+@media (max-width:860px){.co-bar-wrap{bottom:16px!important;left:12px!important}}
 #print-root{display:none}
 @media print{
   @page{size:A4;margin:0}
@@ -1539,13 +1554,13 @@ function renderCoBar(animate) {
             <svg id="co-bar-svg" class="co-bar-svg ${animate ? 'anim' : ''}" viewBox="0 0 2600 68" width="2600" height="68" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <radialGradient id="v5-glow" cx="50%" cy="15%" r="60%">
-                  <stop offset="0%" stop-color="rgba(156,163,175,0.44)"/>
-                  <stop offset="55%" stop-color="rgba(156,163,175,0.12)"/>
-                  <stop offset="100%" stop-color="rgba(156,163,175,0)"/>
+                  <stop offset="0%" stop-color="rgba(242,107,42,0.44)"/>
+                  <stop offset="55%" stop-color="rgba(242,107,42,0.12)"/>
+                  <stop offset="100%" stop-color="rgba(242,107,42,0)"/>
                 </radialGradient>
                 <linearGradient id="v5-cone" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="rgba(229,231,235,0.28)"/>
-                  <stop offset="100%" stop-color="rgba(156,163,175,0.03)"/>
+                  <stop offset="0%" stop-color="rgba(242,107,42,0.28)"/>
+                  <stop offset="100%" stop-color="rgba(242,107,42,0.03)"/>
                 </linearGradient>
                 <filter id="v5-blur" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="3.5"/>
@@ -1553,8 +1568,8 @@ function renderCoBar(animate) {
               </defs>
               <path d="M1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 Z" fill="url(#v5-cone)"/>
               <ellipse cx="1300" cy="36" rx="58" ry="30" fill="url(#v5-glow)"/>
-              <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#9ca3af" stroke-width="5" opacity="0.55" filter="url(#v5-blur)"/>
-              <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#d1d5db" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#f26b2a" stroke-width="5" opacity="0.55" filter="url(#v5-blur)"/>
+              <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#f26b2a" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
           </div>
           ${S.companies.map(c => `<button type="button" class="co-v5-tab ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}">
