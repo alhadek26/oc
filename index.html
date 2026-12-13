@@ -13,8 +13,8 @@
   --obsidian:#14161a; --obsidian-2:#1e2228;
   --glass:rgba(255,255,255,.74); --glass-soft:rgba(255,255,255,.52); --glass-strong:rgba(255,255,255,.90);
   --edge:rgba(255,255,255,.88); --line:rgba(20,22,26,.08);
-  --lime:#c5e83a; --lime-soft:rgba(197,232,58,.24); --lime-deep:#566e09;
-  --neon:#5ef2d6; --neon-glow:rgba(94,242,214,.85);
+  --lime:#f26b2a; --lime-soft:rgba(242,107,42,.24); --lime-deep:#c2410c;
+  --neon:#9ca3af; --neon-glow:rgba(156,163,175,.85);
   --blue:#2563eb; --blue-soft:rgba(37,99,235,.12);
   --green:#16a34a; --green-soft:rgba(22,163,74,.13);
   --orange:#ea580c; --orange-soft:rgba(234,88,12,.12);
@@ -33,7 +33,7 @@ body{
   background:
     radial-gradient(960px 620px at 88% -8%, rgba(255,255,255,.96), transparent 58%),
     radial-gradient(820px 520px at 10% 106%, rgba(196,207,222,.78), transparent 62%),
-    radial-gradient(500px 420px at 45% 45%, rgba(197,232,58,.08), transparent 65%),
+    radial-gradient(500px 420px at 45% 45%, rgba(242,107,42,.08), transparent 65%),
     linear-gradient(155deg,#f4f6f9 0%,#e5eaf1 48%,#d9e0ea 100%);
   background-attachment:fixed;
   padding:14px 16px 76px;
@@ -62,7 +62,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
   height:48px;
   padding:5px 16px 5px 6px;
   border-radius:999px;
-  border:1px solid rgba(124,251,227,.34);
+  border:1px solid rgba(209,213,219,.34);
   background:linear-gradient(180deg, rgba(42,45,54,.90) 0%, rgba(18,20,25,.96) 100%);
   color:#fff;
   display:inline-flex;
@@ -73,15 +73,15 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
   pointer-events:auto;
   backdrop-filter:blur(22px) saturate(160%);
   -webkit-backdrop-filter:blur(22px) saturate(160%);
-  box-shadow:0 16px 36px rgba(15,23,42,.30), 0 0 0 1px rgba(94,242,214,.14), inset 0 1px 0 rgba(255,255,255,.26);
+  box-shadow:0 16px 36px rgba(15,23,42,.30), 0 0 0 1px rgba(156,163,175,.14), inset 0 1px 0 rgba(255,255,255,.26);
   opacity:1;
   transform:scale(1) translateY(0);
   transform-origin:bottom left;
   transition:opacity .22s ease, transform .32s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease;
 }
 .co-pill:hover{
-  border-color:rgba(124,251,227,.62);
-  box-shadow:0 18px 40px rgba(15,23,42,.34), 0 0 18px rgba(94,242,214,.26), inset 0 1px 0 rgba(255,255,255,.32);
+  border-color:rgba(209,213,219,.62);
+  box-shadow:0 18px 40px rgba(15,23,42,.34), 0 0 18px rgba(156,163,175,.26), inset 0 1px 0 rgba(255,255,255,.32);
 }
 .co-pill-orb{
   width:36px;
@@ -91,10 +91,10 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
   place-items:center;
   position:relative;
   flex:none;
-  background:radial-gradient(circle at 35% 25%, rgba(94,242,214,.32), rgba(20,24,30,.92) 72%);
-  border:1.5px solid rgba(124,251,227,.55);
-  color:#8bfbe4;
-  box-shadow:0 0 14px rgba(94,242,214,.32), inset 0 1px 2px rgba(255,255,255,.28);
+  background:radial-gradient(circle at 35% 25%, rgba(156,163,175,.32), rgba(20,24,30,.92) 72%);
+  border:1.5px solid rgba(209,213,219,.55);
+  color:#e5e7eb;
+  box-shadow:0 0 14px rgba(156,163,175,.32), inset 0 1px 2px rgba(255,255,255,.28);
 }
 .co-pill-orb svg.i{width:17px;height:17px}
 .co-pill-dot{
@@ -109,7 +109,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 }
 .co-pill-txt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:right}
 .co-pill-nm{font-size:13px;font-weight:700;color:#fff;max-width:170px;overflow:hidden;text-overflow:ellipsis}
-.co-pill-sub{font-size:10.5px;color:rgba(139,251,228,.78);font-weight:600}
+.co-pill-sub{font-size:10.5px;color:rgba(229,231,235,.78);font-weight:600}
 .co-bar-panel{
   position:absolute;
   bottom:0;
@@ -197,7 +197,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 .co-v5-tab:hover{color:#fff}
 .co-v5-tab.on{color:#ffffff;font-weight:700}
 .co-v5-tab .v5-ic{display:flex;align-items:center;gap:6px;transition:transform .25s ease}
-.co-v5-tab.on .v5-ic{transform:translateY(-2px);color:#8bfbe4}
+.co-v5-tab.on .v5-ic{transform:translateY(-2px);color:#e5e7eb}
 .co-v5-tab .v5-dot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
 .co-v5-tab .v5-nm{font-size:12.5px;line-height:1.15;letter-spacing:.1px}
 .co-v5-tab svg.i{width:19px;height:19px}
@@ -219,7 +219,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
   box-shadow:0 12px 28px rgba(15,23,42,.18);
   transition:.18s;
 }
-.co-v5-add:hover{background:var(--lime);color:var(--obsidian);border-color:var(--lime)}
+.co-v5-add:hover{background:var(--lime);color:#fff;border-color:var(--lime)}
 
 /* ---------- outer liquid glass workspace shell ---------- */
 .oc-shell{
@@ -250,25 +250,6 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
   overflow-y:auto;scrollbar-width:none;
 }
 .oc-rail::-webkit-scrollbar{display:none}
-.oc-rail .mark{
-  width:38px;height:38px;border-radius:12px;flex:none;
-  background:var(--lime);color:var(--obsidian);
-  display:grid;place-items:center;font-family:'Plus Jakarta Sans',sans-serif;
-  font-weight:800;font-size:13px;letter-spacing:-.4px;margin-bottom:4px;
-  box-shadow:0 6px 16px rgba(197,232,58,.35);
-}
-.oc-rail button{
-  width:38px;height:38px;border-radius:12px;border:0;flex:none;
-  background:transparent;color:rgba(255,255,255,.60);
-  display:grid;place-items:center;cursor:pointer;transition:.18s;position:relative;
-}
-.oc-rail button:hover{background:rgba(255,255,255,.10);color:#fff}
-.oc-rail button.on{background:#fff;color:var(--obsidian);box-shadow:0 4px 12px rgba(0,0,0,.22)}
-.oc-rail button.on::before{
-  content:"";position:absolute;right:-8px;width:4px;height:18px;border-radius:4px 0 0 4px;background:var(--lime);
-}
-.oc-rail .sep{width:24px;height:1px;background:rgba(255,255,255,.12);margin:2px 0;flex:none}
-.oc-rail .spacer{flex:1;min-height:8px}
 
 /* ---------- frosted sidebar ---------- */
 .oc-side{
@@ -329,7 +310,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
   margin-inline-start:auto;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;
   background:rgba(20,22,26,.06);color:var(--muted);
 }
-.nav-item.on .cnt{background:var(--lime);color:var(--obsidian)}
+.nav-item.on .cnt{background:var(--lime);color:#fff}
 
 .side-user{
   margin-top:auto;display:flex;align-items:center;gap:9px;
@@ -379,7 +360,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
   display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
   background:var(--lime-soft);color:var(--lime-deep);font-size:11.5px;font-weight:700;
 }
-.lime-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:#6b9e00}
+.lime-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:#c2410c}
 
 /* ---------- cards & grid ---------- */
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
@@ -403,7 +384,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 .lime-bar-row{display:grid;gap:4px;margin:10px 0}
 .lime-bar-top{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
 .lime-track{height:7px;border-radius:999px;background:rgba(20,22,26,.08);overflow:hidden}
-.lime-fill{height:100%;border-radius:999px;background:var(--lime);box-shadow:0 0 10px rgba(197,232,58,.4)}
+.lime-fill{height:100%;border-radius:999px;background:var(--lime);box-shadow:0 0 10px rgba(242,107,42,.4)}
 
 .legend{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:12px}
 .legend li{display:flex;align-items:center;gap:8px}
@@ -463,7 +444,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 .btn:hover{background:#fff}
 .btn.primary{background:var(--obsidian);color:#fff;border-color:var(--obsidian)}
 .btn.primary:hover{background:#000}
-.btn.lime{background:var(--lime);color:var(--obsidian);border-color:var(--lime)}
+.btn.lime{background:var(--lime);color:#fff;border-color:var(--lime)}
 .btn.dark{background:var(--obsidian-2);color:#fff;border-color:var(--obsidian-2)}
 .btn.green{background:var(--green);color:#fff;border-color:var(--green)}
 .btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
@@ -504,7 +485,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 .jl th{font-size:11px;color:var(--muted);font-weight:700;text-align:right;padding:4px 6px}
 .jl td{padding:4px;vertical-align:top}
 .jl input{width:100%;border:1px solid #d9dde5;background:#fff;border-radius:10px;padding:7px 9px;font-size:13px;outline:none;min-width:0}
-.jl input:focus{border-color:var(--obsidian);box-shadow:0 0 0 3px rgba(197,232,58,.35)}
+.jl input:focus{border-color:var(--obsidian);box-shadow:0 0 0 3px rgba(242,107,42,.35)}
 .jl input.bad{border-color:var(--red)}
 .jl input.jd,.jl input.jc{direction:ltr;text-align:left}
 .jl .an{display:block;font-size:11px;color:var(--muted);padding:2px 4px;min-height:17px}
@@ -534,7 +515,7 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 .tree tr.lv2 td{font-weight:700}
 .tree .acts{display:flex;gap:4px;justify-content:flex-end}
 .tree .mini{border:1px solid rgba(20,22,26,.12);background:#fff;border-radius:9px;padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--ink)}
-.tree .mini:hover{background:var(--lime);border-color:var(--lime)}
+.tree .mini:hover{background:var(--lime);border-color:var(--lime);color:#fff}
 
 /* ---------- modal + combo + Glassy OTP V15 ---------- */
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.36);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;z-index:50;padding:16px}
@@ -544,7 +525,7 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 .form .wide{grid-column:1/-1}
 .form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 .form input,.form select,.form textarea{border:1px solid #d9dde5;background:#fff;border-radius:12px;padding:9px 12px;font-size:14px;color:var(--ink);outline:none;min-width:0;width:100%}
-.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--obsidian);box-shadow:0 0 0 3px rgba(197,232,58,.35)}
+.form input:focus,.form select:focus,.form textarea:focus{border-color:var(--obsidian);box-shadow:0 0 0 3px rgba(242,107,42,.35)}
 .form .check{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:13px;margin-top:20px}
 .form .check input{width:auto}
 .combo-wrap{display:flex;gap:6px;align-items:center}
@@ -559,10 +540,10 @@ button.tg:hover{background:rgba(0,0,0,.06)}
   backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);
   box-shadow:0 28px 70px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.24)}
 .otp-badge{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;position:relative;
-  background:radial-gradient(circle at 30% 25%,rgba(197,232,58,.24),rgba(255,255,255,.06));
+  background:radial-gradient(circle at 30% 25%,rgba(242,107,42,.24),rgba(255,255,255,.06));
   border:1px solid rgba(255,255,255,.24);box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.25)}
 .otp-badge svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.otp-dot{position:absolute;top:14px;right:13px;width:9px;height:9px;border-radius:50%;background:var(--lime);border:1.5px solid #14161a;box-shadow:0 0 10px rgba(197,232,58,.9)}
+.otp-dot{position:absolute;top:14px;right:13px;width:9px;height:9px;border-radius:50%;background:var(--lime);border:1.5px solid #14161a;box-shadow:0 0 10px rgba(242,107,42,.9)}
 .otp-brand{font-family:'Plus Jakarta Sans','Cairo',sans-serif;font-size:12px;font-weight:700;color:var(--lime);letter-spacing:.6px;margin-bottom:4px;text-transform:uppercase}
 .otp-card h2{margin:0 0 6px;font-size:21px;font-weight:700;color:#fff}
 .otp-sub{font-size:13px;color:rgba(255,255,255,.72);margin:0 0 16px;line-height:1.6}
@@ -572,12 +553,12 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 .otp-email-inp{width:100%;height:48px;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:0 16px;
   background:rgba(255,255,255,.10);color:#fff;font-size:15px;text-align:center;outline:none;transition:.2s}
 .otp-email-inp::placeholder{color:rgba(255,255,255,.45)}
-.otp-email-inp:focus{border-color:var(--lime);background:rgba(255,255,255,.14);box-shadow:0 0 0 3px rgba(197,232,58,.22)}
+.otp-email-inp:focus{border-color:var(--lime);background:rgba(255,255,255,.14);box-shadow:0 0 0 3px rgba(242,107,42,.22)}
 .otp-stage{position:relative;height:152px;margin:10px 0 14px;direction:ltr;user-select:none}
 .otp-hidden-inp{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:4;cursor:text;font-size:18px;background:transparent;border:0;color:transparent;caret-color:transparent}
 .otp-beams{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;height:152px;pointer-events:none;z-index:1;opacity:0;transition:opacity .28s ease}
-.otp-beams line{stroke:rgba(197,232,58,.88);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(197,232,58,.95))}
-.otp-spark{fill:#fff;filter:drop-shadow(0 0 10px var(--lime)) drop-shadow(0 0 18px #84cc16);transform-box:fill-box;transform-origin:center;transform:scale(.4);transition:transform .35s ease}
+.otp-beams line{stroke:rgba(242,107,42,.88);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(242,107,42,.95))}
+.otp-spark{fill:#fff;filter:drop-shadow(0 0 10px var(--lime)) drop-shadow(0 0 18px #e2561c);transform-box:fill-box;transform-origin:center;transform:scale(.4);transition:transform .35s ease}
 .otp-stage.phase1 .otp-beams,.otp-stage.phase2 .otp-beams{opacity:1}
 .otp-stage.phase2 .otp-spark{transform:scale(1.45)}
 .otp-stage.phase3 .otp-beams{opacity:0;transition:opacity .18s ease}
@@ -588,21 +569,21 @@ button.tg:hover{background:rgba(0,0,0,.06)}
   transform:translate3d(var(--tx,0px),var(--ty,0px),0) scale(var(--sc,1));
   transition:transform .46s cubic-bezier(.22,1,.36,1),background .25s ease,border-color .25s ease,box-shadow .25s ease,opacity .25s ease}
 .otp-tile.filled{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.32)}
-.otp-tile.active{border:1.8px solid var(--lime);background:rgba(255,255,255,.14);box-shadow:0 0 0 4px rgba(197,232,58,.15)}
-.otp-caret{width:2.5px;height:24px;border-radius:2px;background:var(--lime);box-shadow:0 0 10px rgba(197,232,58,.9);animation:otp-blink 1s step-end infinite}
+.otp-tile.active{border:1.8px solid var(--lime);background:rgba(255,255,255,.14);box-shadow:0 0 0 4px rgba(242,107,42,.15)}
+.otp-caret{width:2.5px;height:24px;border-radius:2px;background:var(--lime);box-shadow:0 0 10px rgba(242,107,42,.9);animation:otp-blink 1s step-end infinite}
 @keyframes otp-blink{0%,100%{opacity:1}50%{opacity:0}}
 .otp-stage.err{animation:otp-shake .42s cubic-bezier(.36,.07,.19,.97)}
 .otp-stage.err .otp-tile{border-color:rgba(255,107,107,.85);background:rgba(214,69,69,.22)}
 @keyframes otp-shake{0%,100%{transform:translateX(0)}18%,54%{transform:translateX(-9px)}36%,72%{transform:translateX(9px)}90%{transform:translateX(-4px)}}
-.otp-stage.phase1 .otp-tile,.otp-stage.phase2 .otp-tile{background:rgba(132,204,22,.36);border-color:rgba(197,232,58,.85)}
+.otp-stage.phase1 .otp-tile,.otp-stage.phase2 .otp-tile{background:rgba(226,86,28,.36);border-color:rgba(242,107,42,.85)}
 .otp-stage.phase3 .otp-tile{--tx:0px!important;--ty:0px!important;--sc:.28;opacity:0;transition:transform .28s ease-in,opacity .22s ease-in}
 .otp-check-wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.5);width:94px;height:94px;border-radius:24px;
   display:grid;place-items:center;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);opacity:0;pointer-events:none;z-index:3;
   transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s ease}
 .otp-stage.phase3 .otp-check-wrap{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .otp-check-box{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;
-  background:linear-gradient(160deg,#c5e83a,#84cc16);border:1px solid rgba(255,255,255,.5);
-  box-shadow:0 12px 28px rgba(132,204,22,.45)}
+  background:linear-gradient(160deg,#f26b2a,#e2561c);border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 12px 28px rgba(226,86,28,.45)}
 .otp-check-box svg{width:32px;height:32px;stroke:#14161a;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .otp-check-box path{stroke-dasharray:38;stroke-dashoffset:38}
 .otp-stage.phase3 .otp-check-box path{animation:otp-draw .42s .12s ease forwards}
@@ -610,8 +591,8 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 .otp-btn{width:100%;height:48px;border:1px solid rgba(255,255,255,.16);border-radius:16px;font-weight:700;font-size:15px;cursor:pointer;
   display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;transition:.25s;background:rgba(255,255,255,.14);color:rgba(255,255,255,.85)}
 .otp-btn:hover:not(:disabled){background:rgba(255,255,255,.22);color:#fff}
-.otp-btn.ready{background:var(--lime);border-color:var(--lime);color:var(--obsidian)}
-.otp-btn.verified{background:linear-gradient(180deg,#c5e83a,#99cc18);border-color:var(--lime);color:var(--obsidian)}
+.otp-btn.ready{background:var(--lime);border-color:var(--lime);color:#fff}
+.otp-btn.verified{background:linear-gradient(180deg,#f26b2a,#e2561c);border-color:var(--lime);color:#fff}
 .otp-btn:disabled{cursor:default;opacity:.78}
 .otp-err{color:#fca5a5;font-size:13px;min-height:20px;margin-top:10px}
 .otp-footer{margin-top:10px;font-size:12px;color:rgba(255,255,255,.64);display:flex;align-items:center;justify-content:center;gap:6px}
@@ -625,7 +606,7 @@ button.tg:hover{background:rgba(0,0,0,.06)}
   box-shadow:0 12px 30px rgba(0,0,0,.28);max-width:calc(100vw - 24px);overflow-x:auto}
 .dock button{border:0;background:transparent;display:flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;cursor:pointer;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.72);white-space:nowrap}
 .dock button.on{background:#fff;color:var(--obsidian)}
-.dock .plus{width:38px;height:38px;padding:0;justify-content:center;background:var(--lime);color:var(--obsidian);border-radius:50%;flex:none}
+.dock .plus{width:38px;height:38px;padding:0;justify-content:center;background:var(--lime);color:#fff;border-radius:50%;flex:none}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--obsidian);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:70;box-shadow:0 12px 30px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.15)}
 .loading{padding:60px;text-align:center;color:var(--muted)}
 
@@ -713,7 +694,7 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 .fk .d{font-size:11px;color:var(--soft)}
 .fk.hot{background:var(--obsidian);color:#fff;border-color:var(--obsidian)}
 .fk.hot .k,.fk.hot .d{color:rgba(255,255,255,.7)}
-.fk.hot .v{color:var(--lime)}
+.fk.hot .v{color:#d1d5db}
 .fbox{background:rgba(241,244,248,.9);border:1px solid rgba(20,22,26,.06);border-radius:14px;padding:12px 14px;font-size:13px;display:grid;gap:4px}
 .flim{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .flim label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
@@ -740,13 +721,13 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 .fl-list{display:grid;gap:12px}
 .fl-card{background:rgba(255,255,255,.92);border:1px solid var(--edge);border-radius:22px;padding:16px;display:grid;gap:10px;box-shadow:var(--shadow-card)}
 .fl-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px}
-.fl-id{background:var(--obsidian);color:var(--lime);border-radius:10px;padding:3px 10px;font-weight:800;font-size:15px}
+.fl-id{background:#2e3239;color:#e5e7eb;border-radius:10px;padding:3px 10px;font-weight:800;font-size:15px}
 .fl-mid{font-size:16px}
 .fl-rem{color:var(--orange);font-weight:800}
 .fl-dots{display:flex;gap:6px;flex-wrap:wrap}
 .fl-dots span{width:26px;height:12px;border-radius:6px;background:rgba(20,22,26,.12)}
 .fl-dots span.on{background:var(--green)}
-.fl-btn{border:0;border-radius:18px;background:var(--lime);color:var(--obsidian);font-weight:800;font-size:19px;min-height:64px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;width:100%}
+.fl-btn{border:0;border-radius:18px;background:linear-gradient(180deg,#7b818b,#c2410c);color:#fff;font-weight:800;font-size:19px;min-height:64px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;width:100%}
 .fl-btn svg.i{width:24px;height:24px}
 .fl-btn.big{background:var(--green);color:#fff;min-height:72px;font-size:21px;margin-top:14px}
 .fl-btn:disabled{opacity:.6}
@@ -757,7 +738,7 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 .fl-form{display:grid;gap:12px;margin-top:12px}
 .fl-form label{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--ink-2)}
 .fl-form input{border:1.5px solid #cfd5df;border-radius:16px;padding:14px 16px;font-size:20px;font-weight:700;background:#fff;outline:none;width:100%}
-.fl-form input:focus{border-color:var(--obsidian);box-shadow:0 0 0 4px rgba(197,232,58,.4)}
+.fl-form input:focus{border-color:var(--obsidian);box-shadow:0 0 0 4px rgba(242,107,42,.4)}
 .fl-step{display:grid;grid-template-columns:64px 1fr 64px;gap:8px}
 .fl-step button{border:0;border-radius:16px;background:var(--obsidian);color:#fff;font-size:28px;font-weight:800;cursor:pointer}
 .fl-step input{text-align:center}
@@ -778,6 +759,148 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 @media (max-width:640px){
   .fdl{grid-template-columns:1fr}
   .fprod .big{font-size:28px}
+}
+/* ---------- Ember theme: top nav, white cards on light gray, black active pill, orange accent ---------- */
+:root{--lime:#f26b2a;--lime-soft:rgba(242,107,42,.13);--lime-deep:#c2410c;--em-bg:#eceef1;--em-card:#fff;--em-soft:#f5f6f8;--r:22px}
+body{background:var(--em-bg)!important;padding:14px 18px 30px!important}
+.oc-shell{display:block!important;max-width:1440px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-height:0}
+.oc-rail,.oc-side,.co-bar-wrap,.dock{display:none!important}
+.oc-main{padding:0 0 20px;gap:0}
+.oc-head{display:block!important;padding:0!important}
+.em-bar{display:flex;align-items:center;gap:10px}
+.em-pop-wrap{position:relative;flex:none}
+.em-brand{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px 0 16px;border:0;border-radius:999px;background:var(--em-card);cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.em-logo{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#f7884a,#ec5a1c);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:12px}
+.em-bn{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;max-width:170px}
+.em-bn b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.em-bn small{font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;color:var(--muted);font-weight:700}
+.em-caret{width:15px;height:15px;transform:rotate(-90deg);color:var(--muted)}
+.em-nav{flex:0 1 auto;min-width:0;margin-inline:auto;display:flex;gap:2px;padding:5px;background:var(--em-card);border-radius:999px;overflow-x:auto;scrollbar-width:none;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.em-nav::-webkit-scrollbar{display:none}
+.em-nav button{flex:none;border:0;background:transparent;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;color:#3b3f46;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.em-nav button:hover{background:var(--em-soft)}
+.em-nav button.on{background:#141414;color:#fff}
+.em-nav button i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--lime);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.em-tools{display:flex;align-items:center;gap:8px;flex:none}
+.em-ic,.em-ava{width:46px;height:46px;border-radius:50%;border:0;background:var(--em-card);display:grid;place-items:center;cursor:pointer;position:relative;color:#2b2e34;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.em-ic:hover{background:#fff;color:#000}
+.em-ic.on{background:#141414;color:#fff}
+.em-ava{background:linear-gradient(150deg,#3a3d44,#141414);color:#fff;font-weight:800}
+.em-badge{position:absolute;top:6px;left:7px;min-width:17px;height:17px;border-radius:9px;background:var(--lime);color:#fff;font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid #fff}
+.em-search label{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border-radius:999px;background:var(--em-card);color:var(--muted);width:190px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.em-search svg{width:17px;height:17px}
+.em-search input{border:0;outline:none;background:transparent;width:100%;font-size:13px}
+.em-search .oc-qdrop{min-width:280px;left:auto;right:0}
+.em-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:60;min-width:240px;background:#fff;border-radius:18px;padding:6px;box-shadow:0 18px 40px rgba(16,24,40,.16);border:1px solid rgba(16,24,40,.06)}
+.em-pop.left{right:auto;left:0}
+.em-pop-h{font-size:11px;font-weight:800;color:var(--muted);padding:8px 10px 4px}
+.em-pop-i{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:12px;padding:9px 10px;cursor:pointer;font-size:13px;font-weight:600;text-align:right}
+.em-pop-i:hover{background:var(--em-soft)}
+.em-pop-i.on{background:#141414;color:#fff}
+.em-pop-i small{margin-inline-start:auto;font-size:10.5px;padding:1px 7px;border-radius:999px;background:var(--lime-soft);color:var(--lime-deep);font-weight:800}
+.em-pop-i.on small{background:rgba(255,255,255,.16);color:#fff}
+.em-pop-i.add{color:var(--lime-deep)}
+.em-pop-i svg{width:16px;height:16px}
+.em-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.em-me{display:flex;flex-direction:column;padding:8px 10px 10px;border-bottom:1px solid rgba(16,24,40,.06);margin-bottom:4px}
+.em-me span{font-size:11.5px;color:var(--muted)}
+.em-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;margin:24px 6px 18px}
+.em-title{min-width:0}
+.em-title h1{margin:0;font-size:34px;font-weight:500;letter-spacing:-.6px;line-height:1.15}
+.em-sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+.em-kpis{display:flex;gap:30px;margin-inline-start:auto;flex-wrap:wrap}
+.em-kpi span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.em-kpi b{display:flex;align-items:center;gap:6px;font-family:'Plus Jakarta Sans','Cairo',sans-serif;font-size:30px;font-weight:600;letter-spacing:-.6px;line-height:1.1}
+.em-kpi i{font-style:normal;font-family:'Cairo',sans-serif;font-size:10.5px;font-weight:800;letter-spacing:0;padding:2px 7px;border-radius:7px;background:#e8e9ec;color:#3b3f46}
+.em-kpi i.up{background:#22c55e;color:#fff}.em-kpi i.down{background:#ef4444;color:#fff}.em-kpi i.warn{background:var(--lime);color:#fff}
+.em-head .oc-actions{margin-inline-start:0}
+.pill-select,.ibtn{background:var(--em-card)!important;border:0!important}
+.cta-pill{background:#141414!important;height:46px;padding:0 20px!important}
+/* surfaces */
+.card{background:var(--em-card)!important;border:0!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.sum,.field-inline,.fk,.fprod,.fl-card,.btn.ghost,.btn{border-color:transparent}
+.sum,.field-inline{background:var(--em-card)!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card .item,.card .tile,.card .fprod,.card .fk,.card .sum,.panel,.fbox,.fdl>div,.freceipt{background:var(--em-soft)!important;border-color:transparent!important}
+.tbl th{background:var(--em-soft)}
+.tbl td{border-top-color:rgba(16,24,40,.05)}
+.tbl tbody tr:hover{background:#fafafa}
+.m-tabs{border-bottom-color:rgba(16,24,40,.08)}
+.m-tab.on::after{background:var(--lime)}
+.seg{background:var(--em-card)}
+.seg button.on{background:#141414}
+.lime-pill{background:var(--lime-soft);color:var(--lime-deep)}
+.lime-pill::before{background:var(--lime)}
+.fk.hot{background:linear-gradient(160deg,#f7884a,#ec5a1c)!important;color:#fff;border:0}
+.fk.hot .k,.fk.hot .d{color:rgba(255,255,255,.82)}
+.fk.hot .v{color:#fff}
+.fl-btn{background:linear-gradient(160deg,#f7884a,#ec5a1c)!important;color:#fff!important}
+.fl-btn.big{background:#141414!important}
+.fl-id{background:#141414!important;color:#fff!important}
+.fl-search{border-color:#141414}
+.sheet{background:#fff!important;border:0!important}
+.btn.primary{background:#141414;border-color:#141414}
+.btn.ghost{background:var(--em-soft)}
+.otp-check-box svg{stroke:#fff}
+.notice{background:#fff4ec;border-color:#fed7bd}
+@media (max-width:1100px){
+  .em-search label{width:46px;padding:0;justify-content:center}
+  .em-search input{display:none}
+  .em-search label:focus-within{width:190px;padding:0 14px;justify-content:flex-start}
+  .em-search label:focus-within input{display:block}
+}
+@media (max-width:860px){
+  body{padding:10px 10px 24px!important}
+  .em-bar{flex-wrap:wrap}
+  .em-nav{order:3;flex:1 1 100%;margin:0}
+  .em-tools{margin-inline-start:auto}
+  .em-title h1{font-size:26px}
+  .em-kpi b{font-size:22px}
+  .em-kpis{gap:18px}
+  .toast{bottom:24px!important}
+}
+@media (max-width:520px){
+  .em-bn{max-width:110px}
+  .em-ic,.em-ava,.em-search label{width:40px;height:40px}
+  .em-brand{height:46px}
+  .em-tools{gap:6px}
+  .em-tools #btn-refresh{display:none}
+}
+/* ---------- Ember sidebar ---------- */
+.oc-shell{display:grid!important;grid-template-columns:264px minmax(0,1fr)!important;gap:18px}
+.oc-side{display:block!important;position:sticky;top:14px;height:calc(100vh - 28px);background:none!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important}
+.es{height:100%;display:flex;flex-direction:column;gap:10px;background:var(--em-card);border-radius:26px;padding:14px;box-shadow:0 1px 2px rgba(16,24,40,.04);overflow-y:auto;scrollbar-width:none}
+.es::-webkit-scrollbar{display:none}
+.es .em-pop-wrap{width:100%}
+.es .em-brand{width:100%;background:var(--em-soft);box-shadow:none;padding:0 8px 0 10px}
+.es .em-bn{flex:1;max-width:none}
+.es .em-pop{left:0;right:0;min-width:0}
+.es-search label{width:100%!important;background:var(--em-soft)!important;box-shadow:none!important;height:42px!important;padding:0 14px!important;justify-content:flex-start!important}
+.es-search input{display:block!important}
+.es-search .oc-qdrop{right:0;left:0;min-width:0}
+.es-sec{font-size:11px;font-weight:800;color:var(--soft);padding:6px 8px 0}
+.es-nav{display:flex;flex-direction:column;gap:3px}
+.es-item{display:flex;align-items:center;gap:11px;width:100%;height:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#3b3f46;font-size:13.5px;font-weight:600;cursor:pointer;text-align:right;transition:background .15s,color .15s}
+.es-item svg.i{width:18px;height:18px}
+.es-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.es-item:hover{background:var(--em-soft)}
+.es-item.on{background:#141414;color:#fff}
+.es-item i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--lime);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.es .spacer{flex:1;min-height:8px}
+.es-user{display:flex;align-items:center;gap:10px;background:var(--em-soft);border-radius:20px;padding:8px}
+.es-user .em-ava{width:40px;height:40px;flex:none;cursor:default}
+.es-uinfo{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.es-uinfo b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.es-uinfo span{font-size:11px;color:var(--muted)}
+.es-out{width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.es-out:hover{background:#fee2e2;color:#dc2626}
+.em-mbar,.em-mnav{display:none!important}
+.em-head{margin:6px 4px 18px!important}
+.em-head .oc-actions{display:flex;align-items:center;gap:8px}
+@media (max-width:860px){
+  .oc-shell{grid-template-columns:minmax(0,1fr)!important}
+  .oc-side{display:none!important}
+  .em-mbar{display:flex!important;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .em-mnav{display:flex!important;margin:0 0 4px!important}
 }
 #print-root{display:none}
 @media print{
@@ -851,7 +974,6 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 <div id="print-root"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 const OC_CONFIG = {
   supabaseUrl: 'https://mhexxfxebsbkffujhoqt.supabase.co',
@@ -907,7 +1029,8 @@ const sb = (window.supabase && OC_CONFIG.supabaseUrl)
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const COMPANY_DEFAULT = { name: '', vatNo: '', crNo: '', currency: 'ريال سعودي', vatRate: '15%', fiscalYear: '2026', notes: '', partners: '', phone: '', address: '' };
 const WORKER_TYPES = ['راتب','سلفة','تصفية','مكافأة','أخرى'];
-const ACCENT_CHOICES = ['#5ef2d6', '#c5e83a', '#60a5fa', '#34d399', '#f59e0b', '#a78bfa'];
+const ACCENT_CHOICES = ['#f26b2a', '#141414', '#a78bfa', '#34d399', '#f59e0b', '#f472b6'];
+const accentOf = c => ({ '#c5e83a': '#f26b2a', '#5ef2d6': '#141414' }[String(c || '').toLowerCase()] || c || '#f26b2a');
 
 const S = {
   key: '',
@@ -1113,7 +1236,7 @@ async function apiCall(req) {
   if (act === 'createCompany') {
     const { data, error } = await sb.rpc('create_company', {
       p_name: req.name, p_subtitle: req.subtitle || req.name,
-      p_vat_no: req.vatNo || '', p_cr_no: req.crNo || '', p_accent: req.accent || '#5ef2d6', p_kind: req.kind === 'factory' ? 'factory' : 'standard'
+      p_vat_no: req.vatNo || '', p_cr_no: req.crNo || '', p_accent: req.accent || '#9ca3af', p_kind: req.kind === 'factory' ? 'factory' : 'standard'
     });
     if (error) throw new Error(error.message || 'تعذر إنشاء الشركة');
     return data;
@@ -1371,7 +1494,7 @@ function updateCoPill() {
   if (!co) return;
   const nm = $('#co-pill-nm'), dot = $('#co-pill-dot');
   if (nm) nm.textContent = co.name;
-  if (dot) { dot.style.background = co.accent || '#5ef2d6'; dot.style.color = co.accent || '#5ef2d6'; }
+  if (dot) { dot.style.background = accentOf(co.accent); dot.style.color = accentOf(co.accent); }
 }
 
 function updateCoBarIndicator(animate) {
@@ -1397,11 +1520,11 @@ function updateCoBarIndicator(animate) {
 function renderCoBar(animate) {
   const bar = $('#co-bar');
   if (!bar) return;
-  const activeCo = S.companies.find(c => c.id === S.companyId) || S.companies[0] || { name: CO(), accent: '#5ef2d6' };
+  const activeCo = S.companies.find(c => c.id === S.companyId) || S.companies[0] || { name: CO(), accent: '#9ca3af' };
   bar.innerHTML = `
     <button type="button" class="co-pill" id="co-pill" aria-label="تبديل الشركة">
       <span class="co-pill-orb">
-        <span class="co-pill-dot" id="co-pill-dot" style="background:${escA(activeCo.accent || '#5ef2d6')};color:${escA(activeCo.accent || '#5ef2d6')}"></span>
+        <span class="co-pill-dot" id="co-pill-dot" style="background:${escA(accentOf(activeCo.accent))};color:${escA(accentOf(activeCo.accent))}"></span>
         ${ic('building')}
       </span>
       <span class="co-pill-txt">
@@ -1416,13 +1539,13 @@ function renderCoBar(animate) {
             <svg id="co-bar-svg" class="co-bar-svg ${animate ? 'anim' : ''}" viewBox="0 0 2600 68" width="2600" height="68" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <radialGradient id="v5-glow" cx="50%" cy="15%" r="60%">
-                  <stop offset="0%" stop-color="rgba(94,242,214,0.44)"/>
-                  <stop offset="55%" stop-color="rgba(94,242,214,0.12)"/>
-                  <stop offset="100%" stop-color="rgba(94,242,214,0)"/>
+                  <stop offset="0%" stop-color="rgba(156,163,175,0.44)"/>
+                  <stop offset="55%" stop-color="rgba(156,163,175,0.12)"/>
+                  <stop offset="100%" stop-color="rgba(156,163,175,0)"/>
                 </radialGradient>
                 <linearGradient id="v5-cone" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="rgba(167,255,235,0.28)"/>
-                  <stop offset="100%" stop-color="rgba(94,242,214,0.03)"/>
+                  <stop offset="0%" stop-color="rgba(229,231,235,0.28)"/>
+                  <stop offset="100%" stop-color="rgba(156,163,175,0.03)"/>
                 </linearGradient>
                 <filter id="v5-blur" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="3.5"/>
@@ -1430,12 +1553,12 @@ function renderCoBar(animate) {
               </defs>
               <path d="M1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 Z" fill="url(#v5-cone)"/>
               <ellipse cx="1300" cy="36" rx="58" ry="30" fill="url(#v5-glow)"/>
-              <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#5ef2d6" stroke-width="5" opacity="0.55" filter="url(#v5-blur)"/>
-              <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#7cfbe3" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#9ca3af" stroke-width="5" opacity="0.55" filter="url(#v5-blur)"/>
+              <path d="M0,66 L1236,66 C1256,66 1262,6 1300,6 C1338,6 1344,66 1364,66 L2600,66" fill="none" stroke="#d1d5db" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
           </div>
           ${S.companies.map(c => `<button type="button" class="co-v5-tab ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}">
-            <span class="v5-ic"><span class="v5-dot" style="background:${escA(c.accent || '#5ef2d6')};color:${escA(c.accent || '#5ef2d6')}"></span>${ic('building')}</span>
+            <span class="v5-ic"><span class="v5-dot" style="background:${escA(accentOf(c.accent))};color:${escA(accentOf(c.accent))}"></span>${ic('building')}</span>
             <span class="v5-nm">${esc(c.name)}</span>
           </button>`).join('')}
         </div>
@@ -1496,56 +1619,46 @@ function renderShell(keepBar) {
 
   if (!keepBar || !$('#co-bar').innerHTML) renderCoBar(false);
 
-  $('#rail').innerHTML = `<div class="mark" title="Opulent Crest">OC</div>` +
-    visibleViews.map(([k, l, i]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}" title="${l}">${ic(i)}</button>`).join('') +
-    (isAdmin() ? `<button data-v="settings" class="${S.view === 'settings' ? 'on' : ''}" title="الإعدادات">${ic('gear')}</button>` : '') +
-    `<div class="spacer"></div>` +
-    `<button id="rail-refresh" title="تحديث كل الشركات">${ic('refresh')}</button>` +
-    `<button id="rail-out" title="تسجيل الخروج">${ic('out')}</button>`;
-
   const sqPrev = ($('#side-q') && $('#side-q').value) || (S.filters[S.view] && S.filters[S.view].q) || '';
-  $('#side').innerHTML = `
-    <div class="oc-brand-row">
-      <div class="oc-brand-ic">OC</div>
-      <div class="oc-brand-txt">
-        <div class="en">Opulent Crest</div>
-        <div class="ar">${esc(CO())}</div>
-      </div>
-    </div>
-    <div class="oc-search-wrap">
-      <label class="oc-search">${ic('search')}<input id="side-q" placeholder="بحث سريع…" value="${escA(sqPrev)}" autocomplete="off"></label>
-      <div class="oc-qdrop" id="side-qdrop" hidden></div>
-    </div>
-    <div>
-      <div class="sec-lbl"><span>مساحة العمل</span></div>
-      <div class="nav-list">
-        ${visibleViews.map(([k, l, i]) => {
-          const cnt = viewCount(k);
-          return `<button class="nav-item ${S.view === k ? 'on' : ''}" data-v="${k}">${ic(i)}<span>${l}</span>${cnt !== '' ? `<span class="cnt">${num(cnt)}</span>` : ''}</button>`;
-        }).join('')}
-        ${isAdmin() ? `<button class="nav-item ${S.view === 'settings' ? 'on' : ''}" data-v="settings">${ic('gear')}<span>الإعدادات والشركة</span></button>` : ''}
-      </div>
-    </div>
-    <div class="side-user">
-      <div class="side-ava">${esc(initial(S.userName))}</div>
-      <div class="side-uinfo">
-        <div class="nm">${esc(S.userName)}</div>
-        <div class="rl">${S.isSuperAdmin ? 'مدير النظام العام' : isFactory() ? (FROLE_LABEL[fRole()] || fRole()) : isAdmin() ? 'محاسب / مدير' : 'اطلاع فقط'}</div>
-      </div>
-      <button class="side-out" id="side-out" title="خروج">${ic('out')}</button>
-    </div>`;
-
+  const roleTxt = S.isSuperAdmin ? 'مدير النظام العام' : isFactory() ? (FROLE_LABEL[fRole()] || fRole()) : isAdmin() ? 'محاسب / مدير' : 'اطلاع فقط';
+  const navAll = visibleViews.concat(isAdmin() ? [['settings', 'الإعدادات والشركة', 'gear']] : []);
+  const curLabel = (navAll.find(x => x[0] === S.view) || vMeta)[1];
+  $('#rail').innerHTML = '';
+  const kpis = isFactory()
+    ? FD().products.filter(p => p.is_active).slice(0, 3).map(p => { const n = fStock(p).trailers; return { l: `متاح ${p.size_label || p.name}`, v: fmt0(n), b: n ? 'ترلة' : 'خلص', c: n ? 'up' : 'down' }; })
+    : [{ l: 'صافي الربح', v: fmt0(t.profit), b: Math.round(t.margin * 100) + '%', c: t.profit >= 0 ? 'up' : 'down' }, { l: 'قيمة الأعمال', v: fmt0(t.revNet), b: '', c: '' }, { l: 'المطلوب للضريبة', v: fmt0(vl), b: vl > 0.005 ? 'مستحق' : '', c: 'warn' }];
+  const crumb = isFactory() && (S.view[0] === 'f' || S.role === 'staff') ? fTopSub() : `${S.project ? esc(S.project) : 'كل المشاريع'} · ${esc(CO())}`;
+  const showPrj = !(S.role === 'staff' || (isFactory() && S.view[0] === 'f'));
+  const navBtn = ([k, l, i]) => { const cnt = viewCount(k); return `<button class="es-item ${S.view === k ? 'on' : ''}" data-v="${k}">${ic(i)}<span>${l}</span>${cnt !== '' && !['journal', 'accounts', 'expenses', 'custody', 'workers', 'invoices', 'vouchers'].includes(k) ? `<i>${num(cnt)}</i>` : ''}</button>`; };
+  const brand = `<div class="em-pop-wrap">
+      <button class="em-brand" id="em-brand" aria-haspopup="true"><span class="em-logo">OC</span><span class="em-bn"><b>${esc(CO())}</b><small>Opulent Crest</small></span>${S.companies.length > 1 || S.isSuperAdmin ? ic('chev', 'i em-caret') : ''}</button>
+      <div class="em-pop" id="em-cos" hidden>
+        <div class="em-pop-h">الشركات</div>
+        ${S.companies.map(c => `<button class="em-pop-i ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}"><span class="em-dot" style="background:${escA(accentOf(c.accent))}"></span><span>${esc(c.name)}</span>${c.kind === 'factory' ? '<small>مصنع</small>' : ''}</button>`).join('')}
+        ${S.isSuperAdmin ? `<button class="em-pop-i add" id="em-newco">${ic('plus')}<span>شركة جديدة</span></button>` : ''}
+      </div></div>`;
+  $('#side').innerHTML = `<div class="es">
+    ${brand}
+    <div class="em-search es-search oc-search-wrap"><label>${ic('search')}<input id="side-q" placeholder="بحث سريع…" value="${escA(sqPrev)}" autocomplete="off"></label><div class="oc-qdrop" id="side-qdrop" hidden></div></div>
+    <div class="es-sec">مساحة العمل</div>
+    <nav class="es-nav">${visibleViews.map(navBtn).join('')}</nav>
+    <div class="spacer"></div>
+    ${isAdmin() ? `<nav class="es-nav">${navBtn(['settings', 'الإعدادات والشركة', 'gear'])}</nav>` : ''}
+    <div class="es-user"><span class="em-ava">${esc(initial(S.userName))}</span><div class="es-uinfo"><b>${esc(S.userName)}</b><span>${esc(roleTxt)}</span></div><button class="es-out" id="rail-out" title="تسجيل الخروج">${ic('out')}</button></div>
+  </div>`;
   $('#topbar').innerHTML = `
-    <div>
-      <div class="oc-crumb">OPULENT CREST / ${esc(CO())} <span class="lime-pill" style="margin-inline-start:6px">نشط</span></div>
-      <h1 class="oc-title">${vMeta[1]}</h1>
-      <div class="oc-sub">${isFactory() && (S.view[0] === 'f' || S.role === 'staff') ? fTopSub() : `${S.project ? esc(S.project) : 'كل المشاريع'} · صافي الربح ${num(fmt(t.profit))} ر.س · المطلوب للضريبة ${num(fmt(vl))} ر.س`}</div>
-    </div>
-    <div class="oc-actions">
-      <div class="pill-select" ${S.role === 'staff' || (isFactory() && S.view[0] === 'f') ? 'hidden' : ''}>${ic('chart')}<select id="prj-select" aria-label="المشروع"><option value="">كل المشاريع</option>${prj.map(p => `<option ${p === S.project ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('')}</select></div>
-      <button class="ibtn" id="btn-refresh" title="تحديث من الخادم">${ic('refresh')}</button>
-      <button class="ibtn" id="btn-due" title="المطلوب سداده">${ic('bell')}${owed ? `<span class="badge">${owed}</span>` : ''}</button>
-      ${fcta ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${fcta[0]}</button>` : isAdmin() && !(isFactory() && S.view[0] === 'f') ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${TABLES[S.view] ? TABLES[S.view].single + ' جديد' : S.view === 'journal' ? 'قيد جديد' : S.view === 'accounts' ? 'حساب جديد' : 'عملية جديدة'}</button>` : ''}
+    <div class="em-mbar">${brand.replace('id="em-brand"', 'id="em-brand-m"').replace('id="em-cos"', 'id="em-cos-m"').replace('id="em-newco"', 'id="em-newco-m"')}
+      <button class="em-ic" id="m-out" title="خروج">${ic('out')}</button></div>
+    <nav class="em-nav em-mnav">${navAll.map(([k, l]) => `<button class="${S.view === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</nav>
+    <div class="em-head">
+      <div class="em-title"><h1>${vMeta[1]}</h1><div class="em-sub">${crumb}</div></div>
+      <div class="em-kpis">${kpis.map(k => `<div class="em-kpi"><span>${esc(k.l)}</span><b>${num(k.v)}${k.b ? `<i class="${k.c}">${esc(k.b)}</i>` : ''}</b></div>`).join('')}</div>
+      <div class="oc-actions">
+        <div class="pill-select" ${showPrj ? '' : 'hidden'}>${ic('chart')}<select id="prj-select" aria-label="المشروع"><option value="">كل المشاريع</option>${prj.map(p => `<option ${p === S.project ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('')}</select></div>
+        <button class="em-ic" id="btn-refresh" title="تحديث من الخادم">${ic('refresh')}</button>
+        <button class="em-ic" id="btn-due" title="المطلوب">${ic('bell')}${owed ? `<span class="em-badge">${owed}</span>` : ''}</button>
+        ${fcta ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${fcta[0]}</button>` : isAdmin() && !(isFactory() && S.view[0] === 'f') ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${TABLES[S.view] ? TABLES[S.view].single + ' جديد' : S.view === 'journal' ? 'قيد جديد' : S.view === 'accounts' ? 'حساب جديد' : 'عملية جديدة'}</button>` : ''}
+      </div>
     </div>`;
 
   $('#dock').innerHTML = visibleViews.map(([k, l, i]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}">${ic(i)}<span>${l}</span></button>`).join('') +
@@ -1556,10 +1669,16 @@ function renderShell(keepBar) {
   $('#dock').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
   $('#prj-select').onchange = e => { S.project = e.target.value; store.set('oc_prj_' + S.companyId, S.project); render(true); };
   $('#btn-refresh').onclick = () => boot(true);
-  $('#rail-refresh').onclick = () => boot(true);
   $('#btn-due').onclick = () => (isFactory() ? go(allowedView('fpay') && fc && (fc.payPending || fc.taxReq) ? 'fpay' : allowedView('fsales') && fc && fc.custPending ? 'fsales' : defaultView()) : go('home', '#due'));
   $('#rail-out').onclick = logout;
-  $('#side-out').onclick = logout;
+  $('#topbar').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
+  const pop = (btn, box) => { if (!$(btn)) return; $(btn).onclick = e => { e.stopPropagation(); const h = !$(box).hidden; document.querySelectorAll('.em-pop').forEach(x => (x.hidden = true)); $(box).hidden = h; }; };
+  pop('#em-brand', '#em-cos'); pop('#em-brand-m', '#em-cos-m');
+  document.querySelectorAll('#side [data-co], #topbar [data-co]').forEach(b => (b.onclick = () => { document.querySelectorAll('.em-pop').forEach(x => (x.hidden = true)); switchCompany(b.dataset.co); }));
+  ['#em-newco', '#em-newco-m'].forEach(id => { if ($(id)) $(id).onclick = () => { document.querySelectorAll('.em-pop').forEach(x => (x.hidden = true)); openNewCompanyModal(); }; });
+  $('#m-out').onclick = logout;
+  if (!renderShell._doc) { renderShell._doc = true; document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('.em-pop-wrap')) document.querySelectorAll('.em-pop').forEach(x => (x.hidden = true)); }); }
+  const onNav = $('.em-mnav .on'); if (onNav && onNav.offsetParent) { const n = $('.em-mnav'); n.scrollLeft = onNav.offsetLeft - (n.clientWidth - onNav.offsetWidth) / 2; }
   if (fcta) {
     if ($('#btn-cta')) $('#btn-cta').onclick = fcta[1];
     if ($('#dock-plus')) $('#dock-plus').onclick = fcta[1];
@@ -1693,9 +1812,9 @@ function openNewCompanyModal() {
 function renderHome() {
   const t = totals(), ex = T('expenses'), cats = byCategory(ex), months = byMonth();
   const costTotal = r2(t.expGross + t.wk) || 1;
-  const ringColors = ['#c5e83a', '#60a5fa'];
+  const ringColors = ['#f26b2a', '#60a5fa'];
   const ringsData = [{ l: 'رواتب العمال', v: t.wk, c: '#14161a' }].concat(cats.slice(0, 2).map((c, i) => ({ l: c.k, v: c.g, c: ringColors[i] })));
-  if (ringsData.length < 2) ringsData.push({ l: 'مصروفات تشغيلية', v: 0, c: '#c5e83a' });
+  if (ringsData.length < 2) ringsData.push({ l: 'مصروفات تشغيلية', v: 0, c: '#f26b2a' });
   if (ringsData.length < 3) ringsData.push({ l: 'مصروفات أخرى', v: 0, c: '#60a5fa' });
 
   const m = S.home.metric, g = S.home.gross;
@@ -1731,7 +1850,7 @@ function renderHome() {
         <div><h3>صافي الربح</h3><div class="sub">${num(dmy(todayIso()))} · هامش ${num(Math.round(t.margin * 100) + '%')}</div></div>
         <div class="bigval">${num(fmt(t.profit))}<small>ر.س</small></div>
       </div>
-      <div class="panel">${bars([{ l: 'الأعمال', v: t.revNet, c: '#14161a' }, { l: 'التكلفة', v: t.costNet, c: '#94a3b8' }, { l: 'الضريبة', v: t.vatDue, c: '#ea580c' }, { l: 'الربح', v: t.profit, c: '#c5e83a' }])}</div>
+      <div class="panel">${bars([{ l: 'الأعمال', v: t.revNet, c: '#14161a' }, { l: 'التكلفة', v: t.costNet, c: '#94a3b8' }, { l: 'الضريبة', v: t.vatDue, c: '#ea580c' }, { l: 'الربح', v: t.profit, c: '#f26b2a' }])}</div>
       <div class="lime-bar-row">
         <div class="lime-bar-top"><span>نسبة المصروفات للإيرادات</span><span>${num(costPct + '%')}</span></div>
         <div class="lime-track"><div class="lime-fill" style="width:${costPct}%"></div></div>
@@ -1772,7 +1891,7 @@ function renderHome() {
         </div>
         <div class="watch"><svg width="96" height="96" viewBox="0 0 96 96">
           ${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI, f = t.vatOut ? t.vatIn / t.vatOut : 0, on = i / 24 < f;
-            return `<line x1="${48 + 30 * Math.sin(a)}" y1="${48 - 30 * Math.cos(a)}" x2="${48 + 42 * Math.sin(a)}" y2="${48 - 42 * Math.cos(a)}" stroke="${on ? '#c5e83a' : '#3a404c'}" stroke-width="3" stroke-linecap="round"/>`; }).join('')}
+            return `<line x1="${48 + 30 * Math.sin(a)}" y1="${48 - 30 * Math.cos(a)}" x2="${48 + 42 * Math.sin(a)}" y2="${48 - 42 * Math.cos(a)}" stroke="${on ? '#f26b2a' : '#3a404c'}" stroke-width="3" stroke-linecap="round"/>`; }).join('')}
           <text x="48" y="45" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Cairo">مطلوب</text>
           <text x="48" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Cairo">${(t.vatDue / 1000).toFixed(1)}k</text></svg></div>
       </div>
@@ -3062,7 +3181,7 @@ function renderSettings() {
         ${S.isSuperAdmin ? `<button class="btn primary" id="st-new-co">${ic('plus')} شركة جديدة</button>` : ''}</div>
       <div class="due">
         ${S.companies.map(c => `<div class="item">
-          <span class="v5-dot" style="width:12px;height:12px;border-radius:50%;background:${escA(c.accent || '#5ef2d6')}"></span>
+          <span class="v5-dot" style="width:12px;height:12px;border-radius:50%;background:${escA(accentOf(c.accent))}"></span>
           <div style="min-width:0"><div class="tt">${esc(c.name)}</div><div class="ss ltr">${esc(c.slug)}</div></div>
           ${c.id === S.companyId ? '<span class="lime-pill">النشطة</span>' : `<button class="btn ghost" data-sw="${escA(c.id)}" style="min-height:32px;padding:4px 12px">فتح</button>`}
         </div>`).join('')}
@@ -3238,7 +3357,7 @@ const dnLabel = l => 'DN-' + pad4(l.no);
 const ST_CUST = { pending: ['بانتظار الموافقة', 'no'], approved: ['معتمد', 'ok'], suspended: ['موقوف', ''] };
 const ST_BOOK = { active: ['نشط', 'td'], completed: ['منتهي', 'ok'], cancelled: ['ملغي', ''] };
 const ST_PAY = { pending: ['بانتظار المراجعة', 'no'], approved: ['معتمد', 'ok'], rejected: ['مرفوض', ''] };
-const ST_TAX = { requested: ['طلب جديد', 'no'], issued: ['صادرة', 'ok'], rejected: ['مرفوض', ''] };
+const ST_TAX = { requested: ['طلب جديد', 'no'], issued: ['مرفوعة', 'ok'], rejected: ['مرفوض / ملغاة', ''] };
 const stTag = (map, k) => { const s = map[k] || [k, '']; return `<span class="tag ${s[1]}">${esc(s[0])}</span>`; };
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
 
@@ -3277,7 +3396,7 @@ function fStatement(c) {
     const p = fProd(l.product_id);
     rows.push({ date: l.loading_date, ref: dnLabel(l), desc: `سند تسليم · ${p.name} · ${fN(l.trailers_count)} ترلة · ${fmt0(l.blocks_loaded)} بلوكة`, sub: `لوحة ${l.truck_plate || '—'} · السند الورقي ${l.paper_slip_no || '—'}${l.driver_name ? ' · ' + l.driver_name : ''}`, dr: fN(l.net_amount), cr: 0, l });
   });
-  F.taxInvoices.filter(t => t.customer_id === c.id && t.status === 'issued').forEach(t => rows.push({ date: t.issue_date, ref: t.invoice_no, desc: `ضريبة القيمة المضافة ${fN(t.vat_rate)}% – فاتورة ${t.invoice_no}`, sub: '', dr: fN(t.vat_amount), cr: 0 }));
+  F.taxInvoices.filter(t => t.customer_id === c.id && t.status === 'issued').forEach(t => rows.push({ date: t.issue_date, ref: t.invoice_no, desc: `فاتورة ضريبية ${t.invoice_no} – قيمة الضريبة`, sub: `إجمالي الفاتورة ${fmt(t.total_amount)}`, dr: fN(t.vat_amount), cr: 0, file: t.file_path }));
   F.payments.filter(p => p.customer_id === c.id && p.status === 'approved').forEach(p => rows.push({ date: p.payment_date, ref: 'تح-' + pad4(p.no), desc: 'تحويل بنكي معتمد', sub: p.reference_no ? 'رقم العملية ' + p.reference_no : '', dr: 0, cr: fN(p.amount) }));
   rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   let bal = fN(c.opening_balance);
@@ -3572,11 +3691,12 @@ function openFCustomer(id) {
   if ($('#fcu-book')) $('#fcu-book').onclick = () => openFBooking(c.id);
   if ($('#fcu-print')) $('#fcu-print').onclick = () => printNow(fStatementReport(c));
   if ($('#fcu-pw')) $('#fcu-pw').onclick = () => openFResetPw(c);
+  $('#sheet').querySelectorAll('[data-file]').forEach(b => (b.onclick = () => fOpenFile(b.dataset.file)));
 }
 function fStatementTable(st) {
   return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th class="n">مدين</th><th class="n">دائن</th><th class="n">الرصيد</th></tr></thead><tbody>
     <tr style="cursor:default"><td colspan="5"><b>الرصيد الافتتاحي</b></td><td class="n"><b>${num(fmt(st.opening))}</b></td></tr>
-    ${st.rows.map(r => `<tr style="cursor:default"><td>${num(dmy(r.date))}</td><td class="ltr"><b>${esc(r.ref)}</b></td><td>${esc(r.desc)}${r.sub ? `<span class="small">${esc(r.sub)}</span>` : ''}</td><td class="n">${r.dr ? num(fmt(r.dr)) : ''}</td><td class="n">${r.cr ? num(fmt(r.cr)) : ''}</td><td class="n"><b>${num(fmt(r.bal))}</b></td></tr>`).join('')}
+    ${st.rows.map(r => `<tr style="cursor:default"><td>${num(dmy(r.date))}</td><td class="ltr">${r.file ? `<button class="linkbtn" style="padding:0" data-file="${escA(r.file)}">${ic('file')} ${esc(r.ref)}</button>` : `<b>${esc(r.ref)}</b>`}</td><td>${esc(r.desc)}${r.sub ? `<span class="small">${esc(r.sub)}</span>` : ''}</td><td class="n">${r.dr ? num(fmt(r.dr)) : ''}</td><td class="n">${r.cr ? num(fmt(r.cr)) : ''}</td><td class="n"><b>${num(fmt(r.bal))}</b></td></tr>`).join('')}
     </tbody></table></div>`;
 }
 function fStatementReport(c) {
@@ -3805,8 +3925,8 @@ function renderFPay() {
       ['الإجمالي شامل الضريبة', t => num(fmt(t.total_amount)), 'n'], ['الحالة', t => stTag(ST_TAX, t.status)]], list, 'tq', 'مفيش طلبات فواتير')}</div>`;
   } else if (f.tab === 'iv') {
     const list = F.taxInvoices.filter(t => t.status === 'issued');
-    body = `<div class="toolbar"><div class="spacer"></div><button class="btn primary" id="ft-new">${ic('plus')} إصدار فاتورة بدون طلب</button></div>
-      <div class="card" style="padding:8px">${fTable([['الفاتورة', t => `<b class="ltr">${esc(t.invoice_no)}</b>`], ['التاريخ', t => num(dmy(t.issue_date))], ['العميل', t => `<b>${esc(fCustName(t.customer_id))}</b>`],
+    body = `<div class="toolbar"><div class="spacer"></div><button class="btn primary" id="ft-new">${ic('plus')} رفع فاتورة</button></div>
+      <div class="card" style="padding:8px">${fTable([['الفاتورة', t => `<b class="ltr">${esc(t.invoice_no)}</b>${t.file_path ? '' : '<span class="small">مفيش ملف</span>'}`], ['التاريخ', t => num(dmy(t.issue_date))], ['العميل', t => `<b>${esc(fCustName(t.customer_id))}</b>`],
       ['قبل الضريبة', t => num(fmt(t.net_amount)), 'n'], ['الضريبة', t => num(fmt(t.vat_amount)), 'n'], ['الإجمالي', t => `<b>${num(fmt(t.total_amount))}</b>`, 'n']], list, 'ti', 'لسه مفيش فواتير صادرة')}</div>`;
   }
   $('#view').innerHTML = fTabs(f.tab, [['tr', 'مراجعة التحويلات', cnt.payPending], ['rq', 'طلبات الفواتير', cnt.taxReq], ['iv', 'الفواتير الضريبية']], 'ytab') + body;
@@ -3814,7 +3934,7 @@ function renderFPay() {
   $('#view').querySelectorAll('[data-pst]').forEach(b => (b.onclick = () => { f.st = b.dataset.pst; renderFPay(); }));
   $('#view').querySelectorAll('tr[data-pa]').forEach(tr => (tr.onclick = () => openFPayment(tr.dataset.pa)));
   $('#view').querySelectorAll('tr[data-tq]').forEach(tr => (tr.onclick = () => openFTaxRequest(tr.dataset.tq)));
-  $('#view').querySelectorAll('tr[data-ti]').forEach(tr => (tr.onclick = () => { const t = F.taxInvoices.find(x => x.id === tr.dataset.ti); if (t) printNow(fTaxInvoiceHtml(t)); }));
+  $('#view').querySelectorAll('tr[data-ti]').forEach(tr => (tr.onclick = () => openFInvoice(tr.dataset.ti)));
   if ($('#ft-new')) $('#ft-new').onclick = () => openFTaxRequest(null);
 }
 async function openFPayment(id) {
@@ -3847,71 +3967,93 @@ async function openFPayment(id) {
     } catch (e) { const box = $('#fp-rc'); if (box) box.textContent = 'تعذر فتح الصورة: ' + e.message; }
   }
 }
+function fFileExt(f) { return ((f && f.name ? f.name.split('.').pop() : '') || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '') || 'pdf'; }
+async function fOpenFile(path) {
+  if (!path) return toast('مفيش ملف مرفوع');
+  const w = window.open('', '_blank');
+  try {
+    const { data, error } = await sb.storage.from('factory-receipts').createSignedUrl(path, 900);
+    if (error) throw error;
+    if (w) w.location = data.signedUrl; else location.href = data.signedUrl;
+  } catch (e) { if (w) w.close(); toast('تعذر فتح الملف: ' + e.message); }
+}
 function openFTaxRequest(id) {
   const F = FD(), t = id ? F.taxInvoices.find(x => x.id === id) : null;
-  const canIssue = ['admin', 'accountant'].includes(fRole());
-  const state = { cust: t ? t.customer_id : '', sel: new Set(t ? t.loading_ids : []) };
+  const canUp = ['admin', 'accountant'].includes(fRole()), vr = fN((F.settings || {}).vat_rate || 15);
+  const st = { cust: t ? t.customer_id : '', sel: new Set(t ? t.loading_ids : []), no: '', date: todayIso(), net: '', vat: '', file: null, touched: false, notes: '' };
   const draw = () => {
-    const c = fCust(state.cust);
-    const loads = c ? F.loadings.filter(l => l.customer_id === c.id && (!l.tax_invoice_id || (t && l.tax_invoice_id === t.id))) : [];
-    const chosen = loads.filter(l => state.sel.has(l.id)), net = sum(chosen, 'net_amount'), vr = fN((F.settings || {}).vat_rate || 15), vat = r2(net * vr / 100);
-    openSheet(`<h3>${t ? `طلب فاتورة رقم ${num(t.no)} ${stTag(ST_TAX, t.status)}` : 'إصدار فاتورة ضريبية'}</h3>
-      ${t ? `<div class="sub" style="margin:-8px 0 10px">${esc(fCustName(t.customer_id))} · طلب بتاريخ ${num(dmy(t.request_date))}${t.customer_notes ? ' · ملاحظة العميل: ' + esc(t.customer_notes) : ''}${t.admin_notes ? ' · ' + esc(t.admin_notes) : ''}</div>`
-        : `<form class="form"><label class="wide">العميل<select id="ft-c"><option value="">— اختر —</option>${F.customers.map(x => `<option value="${x.id}" ${x.id === state.cust ? 'selected' : ''}>${esc(x.code)} – ${esc(x.company_name)}</option>`).join('')}</select></label></form>`}
-      <div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th></th><th>السند</th><th>التاريخ</th><th>المقاس</th><th class="c">ترلات</th><th>السند الورقي</th><th class="n">الصافي</th></tr></thead><tbody>
-        ${loads.map(l => `<tr data-sel="${l.id}"><td><input type="checkbox" ${state.sel.has(l.id) ? 'checked' : ''} ${t && t.status !== 'requested' ? 'disabled' : ''}></td><td class="ltr"><b>${dnLabel(l)}</b></td><td>${num(dmy(l.loading_date))}</td><td>${esc(fProd(l.product_id).name)}</td><td class="c">${num(l.trailers_count)}</td><td class="ltr">${esc(l.paper_slip_no)}</td><td class="n">${num(fmt(l.net_amount))}</td></tr>`).join('') || `<tr><td colspan="7"><div class="empty">${c ? 'مفيش سندات تسليم من غير فاتورة' : 'اختر العميل'}</div></td></tr>`}
-      </tbody></table></div>
-      <div class="sums" style="margin-top:10px">${[['السندات', chosen.length], ['قبل الضريبة', fmt(net)], [`الضريبة ${vr}%`, fmt(vat)], ['الإجمالي', fmt(net + vat)]].map(([k, v]) => `<div class="sum"><div class="k">${k}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
-      ${t && t.status === 'requested' && canIssue ? `<form class="form" id="ft-n"><label class="wide">ملاحظة (لو هترفض الطلب اكتب السبب)<input name="n"></label></form>` : ''}
+    const c = fCust(st.cust), open = !t || t.status === 'requested';
+    const loads = c ? F.loadings.filter(l => l.customer_id === c.id && !l.tax_invoice_id) : [];
+    const chosen = loads.filter(l => st.sel.has(l.id));
+    if (!st.touched) { st.net = chosen.length ? r2(sum(chosen, 'net_amount')).toFixed(2) : st.net; st.vat = st.net !== '' ? r2(Number(st.net) * vr / 100).toFixed(2) : ''; }
+    openSheet(`<h3>${t ? `طلب فاتورة رقم ${num(t.no)} ${stTag(ST_TAX, t.status)}` : 'رفع فاتورة ضريبية'}</h3>
+      <div class="sub" style="margin:-8px 0 10px">${t ? `${esc(fCustName(t.customer_id))} · طلب بتاريخ ${num(dmy(t.request_date))}${t.customer_notes ? ' · ملاحظة العميل: ' + esc(t.customer_notes) : ''}${t.admin_notes ? ' · ' + esc(t.admin_notes) : ''}` : 'الفاتورة بتطلع من برنامج الفوترة، وهنا بترفع الملف على حساب العميل فيظهر في كشف حسابه ويقدر يفتحه.'}</div>
+      ${t ? '' : `<form class="form"><label class="wide">العميل *<select id="ft-c"><option value="">— اختر —</option>${F.customers.map(x => `<option value="${x.id}" ${x.id === st.cust ? 'selected' : ''}>${esc(x.code)} – ${esc(x.company_name)}</option>`).join('')}</select></label></form>`}
+      ${c ? `<h4 style="margin:12px 0 6px">سندات التسليم اللي الفاتورة دي بتغطيها <span class="muted" style="font-weight:600;font-size:12px">(اختياري – عشان السند ما يتفوترش مرتين)</span></h4>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th></th><th>السند</th><th>التاريخ</th><th>المقاس</th><th class="c">ترلات</th><th>السند الورقي</th><th class="n">الصافي</th></tr></thead><tbody>
+        ${loads.map(l => `<tr data-sel="${l.id}"><td><input type="checkbox" ${st.sel.has(l.id) ? 'checked' : ''} ${open ? '' : 'disabled'}></td><td class="ltr"><b>${dnLabel(l)}</b></td><td>${num(dmy(l.loading_date))}</td><td>${esc(fProd(l.product_id).name)}</td><td class="c">${num(l.trailers_count)}</td><td class="ltr">${esc(l.paper_slip_no)}</td><td class="n">${num(fmt(l.net_amount))}</td></tr>`).join('') || '<tr><td colspan="7"><div class="empty">مفيش سندات تسليم من غير فاتورة</div></td></tr>'}
+      </tbody></table></div>` : ''}
+      ${open && canUp && c ? `<form class="form" id="ft-f" style="margin-top:12px">
+        <label>رقم الفاتورة (من برنامج الفوترة) *<input name="no" dir="ltr" value="${escA(st.no)}" required></label>
+        <label>تاريخ الفاتورة *<input name="date" type="date" value="${escA(st.date)}" required></label>
+        <label>المبلغ قبل الضريبة *<input name="net" type="number" step="0.01" min="0" value="${escA(st.net)}" required></label>
+        <label>الضريبة<input name="vat" type="number" step="0.01" min="0" value="${escA(st.vat)}"></label>
+        <label class="wide">ملف الفاتورة (PDF أو صورة) *<input name="file" type="file" accept="application/pdf,image/*" required></label>
+        ${t ? `<label class="wide">ملاحظة (لو هترفض الطلب اكتب السبب)<input name="notes" value="${escA(st.notes)}"></label>` : ''}
+      </form><div class="fbox" style="margin-top:10px">الإجمالي شامل الضريبة <b>${num(fmt(Number(st.net || 0) + Number(st.vat || 0)))}</b> ر.س — الضريبة بس هي اللي بتنزل على كشف العميل، لأن السندات متسجلة عليه بالصافي.</div>` : ''}
       <div class="err" id="form-err"></div>
-      <div class="foot">${(!t || t.status === 'requested') && canIssue ? `<button class="btn green" id="ft-issue">${ic('file')} إصدار فاتورة</button>` : ''}
-        ${t && t.status === 'requested' && canIssue ? `<button class="btn danger" id="ft-rej">رفض الطلب</button>` : ''}
+      <div class="foot">${open && canUp && c ? `<button class="btn green" id="ft-up">${ic('file')} رفع الفاتورة</button>` : ''}
+        ${t && t.status === 'requested' && canUp ? `<button class="btn danger" id="ft-rej">رفض الطلب</button>` : ''}
         <div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
-    if ($('#ft-c')) $('#ft-c').onchange = e => { state.cust = e.target.value; state.sel = new Set(); draw(); };
-    $('#sheet').querySelectorAll('tr[data-sel]').forEach(tr => (tr.onclick = () => { if (t && t.status !== 'requested') return; const k = tr.dataset.sel; state.sel.has(k) ? state.sel.delete(k) : state.sel.add(k); draw(); }));
-    if ($('#ft-issue')) $('#ft-issue').onclick = async () => {
-      if (!state.sel.size) return fErr('اختر سند تسليم واحد على الأقل');
-      const done = fBusy($('#ft-issue'), 'جاري الإصدار…');
+    const ff = $('#ft-f');
+    const keep = () => { if (!ff) return; const e = ff.elements; st.no = e.no.value; st.date = e.date.value; st.net = e.net.value; st.vat = e.vat.value; st.file = e.file.files[0] || st.file; if (e.notes) st.notes = e.notes.value; };
+    if (ff) {
+      ff.elements.net.oninput = () => { st.touched = true; ff.elements.vat.value = r2(Number(ff.elements.net.value || 0) * vr / 100).toFixed(2); };
+      ff.elements.vat.oninput = () => (st.touched = true);
+    }
+    if ($('#ft-c')) $('#ft-c').onchange = e => { keep(); st.cust = e.target.value; st.sel = new Set(); st.touched = false; st.net = ''; draw(); };
+    $('#sheet').querySelectorAll('tr[data-sel]').forEach(tr => (tr.onclick = () => { if (!open) return; keep(); const k = tr.dataset.sel; st.sel.has(k) ? st.sel.delete(k) : st.sel.add(k); st.touched = false; draw(); }));
+    if ($('#ft-up')) $('#ft-up').onclick = async () => {
+      keep();
+      const file = ff.elements.file.files[0] || st.file;
+      if (!st.no.trim()) return fErr('اكتب رقم الفاتورة');
+      if (!(Number(st.net) + Number(st.vat || 0) > 0)) return fErr('اكتب مبلغ الفاتورة');
+      if (!file) return fErr('اختار ملف الفاتورة');
+      if (file.size > 10 * 1024 * 1024) return fErr('الملف أكبر من 10 ميجا');
+      const done = fBusy($('#ft-up'), 'جاري الرفع…');
       try {
-        const inv = await fMutate('issue_factory_tax_invoice', { p_company_id: S.companyId, p_request_id: t ? t.id : null, p_customer_id: t ? null : state.cust, p_loading_ids: [...state.sel], p_issue_date: todayIso(), p_admin_notes: $('#ft-n') ? $('#ft-n').elements.n.value : '' }, 'اتصدرت الفاتورة الضريبية');
-        closeSheet(); const fresh = FD().taxInvoices.find(x => x.id === inv.id) || inv; printNow(fTaxInvoiceHtml(fresh));
+        const path = `${S.companyId}/${st.cust}/invoices/${Date.now()}.${fFileExt(file)}`;
+        const { error } = await sb.storage.from('factory-receipts').upload(path, file, { contentType: file.type || undefined, upsert: false });
+        if (error) throw new Error(error.message);
+        await fMutate('attach_factory_tax_invoice', { p_company_id: S.companyId, p_request_id: t ? t.id : null, p_customer_id: t ? null : st.cust, p_loading_ids: [...st.sel],
+          p_invoice_no: st.no.trim(), p_issue_date: st.date || todayIso(), p_net: Number(st.net || 0), p_vat: Number(st.vat || 0), p_file_path: path, p_admin_notes: st.notes || '' }, 'اترفعت الفاتورة وظهرت في كشف العميل');
+        closeSheet();
       } catch (e) { done(); fErr(e.message); }
     };
     if ($('#ft-rej')) $('#ft-rej').onclick = async () => {
-      const n = $('#ft-n').elements.n.value.trim();
-      if (!n) return fErr('اكتب سبب الرفض');
-      try { await fMutate('reject_factory_tax_invoice_request', { p_company_id: S.companyId, p_request_id: t.id, p_admin_notes: n }, 'اترفض الطلب'); closeSheet(); } catch (e) { fErr(e.message); }
+      keep();
+      if (!st.notes.trim()) return fErr('اكتب سبب الرفض في خانة الملاحظة');
+      try { await fMutate('reject_factory_tax_invoice_request', { p_company_id: S.companyId, p_request_id: t.id, p_admin_notes: st.notes }, 'اترفض الطلب'); closeSheet(); } catch (e) { fErr(e.message); }
     };
   };
   draw();
 }
-
-/* ---------- ZATCA phase-1 QR + tax invoice ---------- */
-function zatcaTlv(fields) {
-  const enc = new TextEncoder(), bytes = [];
-  fields.forEach((v, i) => { const b = enc.encode(String(v)); bytes.push(i + 1, b.length); b.forEach(x => bytes.push(x)); });
-  let s = ''; bytes.forEach(x => (s += String.fromCharCode(x)));
-  return btoa(s);
-}
-function qrSvg(text) {
-  if (typeof qrcode !== 'function') return '<div style="width:30mm;height:30mm;border:1pt dashed #999;display:grid;place-items:center;font-size:7pt">QR</div>';
-  const q = qrcode(0, 'M'); q.addData(text); q.make();
-  return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
-}
-function fTaxInvoiceHtml(t) {
-  const F = FD(), co = company(), c = fCust(t.customer_id) || {}, loads = F.loadings.filter(l => (t.loading_ids || []).includes(l.id));
-  const seller = co.name || CO(), vatNo = co.vatNo || '', ts = `${t.issue_date}T12:00:00Z`;
-  const qr = zatcaTlv([seller, vatNo, ts, fN(t.total_amount).toFixed(2), fN(t.vat_amount).toFixed(2)]);
-  return `<div class="ftax">
-    <div class="ftax-top"><div><div class="ftax-t">فاتورة ضريبية</div><div class="ftax-en">TAX INVOICE</div></div><div class="ftax-qr">${qrSvg(qr)}</div></div>
-    <div class="r-meta"><div><span class="l">رقم الفاتورة:</span><b><bdi>${esc(t.invoice_no)}</bdi></b></div><div><span class="l">تاريخ الإصدار:</span><b>${num(dmy(t.issue_date))}</b></div><div><span class="l">العملة:</span><b>ريال سعودي</b></div></div>
-    <div class="ftax-parties"><div><h4>البائع</h4><b>${esc(seller)}</b><div>الرقم الضريبي: ${num(esc(vatNo || '—'))}</div><div>السجل التجاري: ${num(esc(co.crNo || '—'))}</div>${co.address ? `<div>${esc(co.address)}</div>` : ''}</div>
-      <div><h4>المشتري</h4><b>${esc(c.company_name || '—')}</b><div>الرقم الضريبي: ${num(esc(c.vat_no || '—'))}</div><div>السجل التجاري: ${num(esc(c.cr_no || '—'))}</div><div>رقم العميل: ${num(esc(c.code || ''))}</div></div></div>
-    ${rTable([{ h: 'م', c: 'c', w: '5%' }, { h: 'سند التسليم', w: '13%' }, { h: 'التاريخ', w: '11%' }, { h: 'الصنف' }, { h: 'ترلات', c: 'c', w: '7%' }, { h: 'الكمية (بلوكة)', c: 'n', w: '13%' }, { h: 'سعر الوحدة', c: 'n', w: '11%' }, { h: 'الصافي', c: 'n', w: '13%' }],
-      loads.map((l, i) => [i + 1, `<bdi>${dnLabel(l)}</bdi><span class="sm">سند ورقي ${esc(l.paper_slip_no)}</span>`, num(dmy(l.loading_date)), esc(fProd(l.product_id).name), num(l.trailers_count), num(fmt0(l.blocks_loaded)), num(fmt(l.unit_price)), num(fmt(l.net_amount))]))}
-    <div class="ftax-tot"><div><span>الإجمالي قبل الضريبة</span><b>${num(fmt(t.net_amount))}</b></div><div><span>ضريبة القيمة المضافة ${num(fN(t.vat_rate) + '%')}</span><b>${num(fmt(t.vat_amount))}</b></div><div class="g"><span>الإجمالي شامل الضريبة</span><b>${num(fmt(t.total_amount))}</b></div></div>
-    <div class="ftax-words">${esc(tafqeet(t.total_amount))}</div>
-  </div>`;
+function openFInvoice(id) {
+  const t = FD().taxInvoices.find(x => x.id === id); if (!t) return;
+  const loads = FD().loadings.filter(l => (t.loading_ids || []).includes(l.id)), canUp = ['admin', 'accountant'].includes(fRole());
+  openSheet(`<h3>فاتورة <span class="ltr">${esc(t.invoice_no)}</span> ${stTag(ST_TAX, t.status)}</h3>
+    <div class="fdl"><div><span>العميل</span><b>${esc(fCustName(t.customer_id))}</b></div><div><span>التاريخ</span><b>${num(dmy(t.issue_date))}</b></div>
+      <div><span>قبل الضريبة</span><b>${num(fmt(t.net_amount))}</b></div><div><span>الضريبة</span><b>${num(fmt(t.vat_amount))}</b></div>
+      <div class="wide"><span>الإجمالي</span><b>${num(fmt(t.total_amount))} ر.س</b></div>
+      <div class="wide"><span>السندات</span><b class="ltr">${loads.map(dnLabel).join('، ') || '—'}</b></div></div>
+    ${canUp ? `<form class="form" id="fv-f" style="margin-top:10px"><label class="wide">سبب الإلغاء (لو رفعتها غلط)<input name="r"></label></form>` : ''}
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="fv-open">${ic('file')} فتح الفاتورة</button>${canUp ? '<button class="btn danger" id="fv-void">إلغاء الفاتورة</button>' : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`);
+  $('#fv-open').onclick = () => fOpenFile(t.file_path);
+  if ($('#fv-void')) $('#fv-void').onclick = async () => {
+    if (!confirm('تلغي الفاتورة دي؟ هتختفي من كشف العميل والسندات هترجع من غير فاتورة.')) return;
+    try { await fMutate('void_factory_tax_invoice', { p_company_id: S.companyId, p_id: t.id, p_reason: $('#fv-f').elements.r.value }, 'اتلغت الفاتورة'); closeSheet(); } catch (e) { fErr(e.message); }
+  };
 }
 
 /* =================== 8) FACTORY SETTINGS =================== */
@@ -3987,7 +4129,7 @@ function renderFSet() {
 const FRENDER = { fdash: renderFDash, fsales: renderFSales, fload: renderFLoad, fprod: renderFProd, fpurch: renderFPurch, fstock: renderFStock, fpay: renderFPay, fset: renderFSet };
 const FCTA = {
   fsales: ['حجز لعميل', () => openFBooking()], fprod: ['تسجيل إنتاج', () => openFProduction()], fpurch: ['شحنة مواد', () => openFPurchase()],
-  fpay: ['إصدار فاتورة', () => openFTaxRequest(null)]
+  fpay: ['رفع فاتورة', () => openFTaxRequest(null)]
 };
 function fCtaAllowed(v) {
   const r = fRole();

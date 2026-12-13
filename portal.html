@@ -128,6 +128,8 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .chart{width:100%;height:150px;display:block}
 .trow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 2px;border-bottom:1px solid var(--line)}
 .trow:last-child{border-bottom:0}
+a.trow,a.li{color:inherit;text-decoration:none}
+a.trow.inv{background:rgba(79,70,229,.05);border-radius:14px;padding:10px 8px}
 .trow .d{font-size:11.5px;color:var(--muted)}
 .trow .a{font-weight:800;text-align:left}
 .trow .b{font-size:11.5px;color:var(--muted);text-align:left}
@@ -196,7 +198,6 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 <div id="print-root"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 const CFG = { url: 'https://mhexxfxebsbkffujhoqt.supabase.co', key: 'sb_publishable_zp5t5w_ya7DIJgF4hl8-xQ_lWY9zIGF' };
 const sb = window.supabase ? window.supabase.createClient(CFG.url, CFG.key, { auth: { storageKey: 'oc_portal_auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }) : null;
@@ -239,7 +240,7 @@ const IC = {
 };
 const ic = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24">${IC[n] || ''}</svg>`;
 
-const P = { view: 'auth', authTab: 'login', d: null, factories: [], factoryId: '', book: null, sel: new Set(), file: null };
+const P = { view: 'auth', authTab: 'login', d: null, factories: [], factoryId: '', book: null, sel: new Set(), file: null, urls: {} };
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), 3200); }
 function busy(btn, txt) { if (!btn) return () => {}; const o = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin" style="width:18px;height:18px;margin:0;border-width:2px;border-color:rgba(255,255,255,.3);border-top-color:#fff"></span> ${txt || ''}`; return () => { btn.disabled = false; btn.innerHTML = o; }; }
@@ -350,11 +351,22 @@ async function load(keepView) {
     $('#app').innerHTML = `<div class="state"><div class="big">${ic('warn')}</div><h2>مش قادرين نحمّل بياناتك</h2><p>${esc(m)}</p><button class="btn" onclick="load()">حاول تاني</button></div>`;
     return;
   }
+  await signInvoices();
   const st = P.d.customer.status;
   if (st !== 'approved') return renderPending(st);
   if (!keepView || P.view === 'auth') P.view = 'home';
   render();
 }
+async function signInvoices() {
+  P.urls = {};
+  const paths = (P.d.taxInvoices || []).filter(t => t.status === 'issued' && t.file_path).map(t => t.file_path);
+  if (!paths.length || !sb) return;
+  try {
+    const { data } = await sb.storage.from('factory-receipts').createSignedUrls(paths, 3600);
+    (data || []).forEach(x => { if (x && x.signedUrl) P.urls[x.path] = x.signedUrl; });
+  } catch (_) {}
+}
+const invHref = t => (t && t.file_path && P.urls[t.file_path]) || '';
 async function logout() { try { await sb.auth.signOut(); } catch (_) {} P.d = null; P.authTab = 'login'; renderAuth(); }
 
 function renderPending(st) {
@@ -384,7 +396,7 @@ function allowedFor(p, date) {
 function statement() {
   const d = P.d, rows = [];
   (d.loadings || []).forEach(l => { const p = prodBy(l.product_id); rows.push({ date: l.loading_date, ref: dnLabel(l), t: 'load', title: `${N(l.trailers_count)} ترلة ${p.size_label || p.name}`, sub: `${fmt0(l.blocks_loaded)} بلوكة · لوحة ${l.truck_plate || '—'} · سند ${l.paper_slip_no || '—'}`, dr: N(l.net_amount), cr: 0, l }); });
-  (d.taxInvoices || []).filter(t => t.status === 'issued').forEach(t => rows.push({ date: t.issue_date, ref: t.invoice_no, t: 'vat', title: 'ضريبة القيمة المضافة', sub: `${N(t.vat_rate)}% على ${fmt(t.net_amount)}`, dr: N(t.vat_amount), cr: 0 }));
+  (d.taxInvoices || []).filter(t => t.status === 'issued').forEach(t => rows.push({ date: t.issue_date, ref: t.invoice_no, t: 'vat', title: 'فاتورة ضريبية – قيمة الضريبة', sub: `إجمالي الفاتورة ${fmt(t.total_amount)} · اضغط لفتح الفاتورة`, dr: N(t.vat_amount), cr: 0, href: invHref(t) }));
   (d.payments || []).filter(p => p.status === 'approved').forEach(p => rows.push({ date: p.payment_date, ref: 'تح-' + pad4(p.no), t: 'pay', title: 'تحويل معتمد', sub: p.reference_no ? 'عملية ' + p.reference_no : '', dr: 0, cr: N(p.amount) }));
   rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   let bal = N(d.customer.opening_balance); rows.forEach(r => { bal = r2(bal + r.dr - r.cr); r.bal = bal; });
@@ -512,8 +524,8 @@ function renderStmt() {
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><h4 style="margin:0">حركة الرصيد</h4><span class="muted" style="font-size:12px">${num(st.rows.length)} حركة</span></div>${lineChart(pts)}</div>
     <button class="btn light" id="s-print" style="margin-bottom:14px">${ic('print')} طباعة / حفظ PDF</button>
     <div class="card"><h4>الحركات</h4>
-      ${rows.map(r => `<div class="trow"><div><b>${esc(r.title)}</b> <span class="ltr muted" style="font-size:11px">${esc(r.ref)}</span><div class="d">${num(dmy(r.date))}${r.sub ? ' · ' + esc(r.sub) : ''}</div></div>
-        <div><div class="a ${r.cr ? 'up' : ''}">${num((r.cr ? '−' : '+') + fmt(r.cr || r.dr))}</div><div class="b">الرصيد ${num(fmt(r.bal))}</div></div></div>`).join('')}
+      ${rows.map(r => `<${r.href ? `a href="${esc(r.href)}" target="_blank" rel="noopener"` : 'div'} class="trow${r.href ? ' inv' : ''}"><div><b>${r.href ? ic('doc') + ' ' : ''}${esc(r.title)}</b> <span class="ltr muted" style="font-size:11px">${esc(r.ref)}</span><div class="d">${num(dmy(r.date))}${r.sub ? ' · ' + esc(r.sub) : ''}</div></div>
+        <div><div class="a ${r.cr ? 'up' : ''}">${num((r.cr ? '−' : '+') + fmt(r.cr || r.dr))}</div><div class="b">الرصيد ${num(fmt(r.bal))}</div></div></${r.href ? 'a' : 'div'}>`).join('')}
       <div class="trow"><div><b>الرصيد الافتتاحي</b></div><div class="a">${num(fmt(st.opening))}</div></div></div>`;
   wireBack();
   $('#s-print').onclick = () => printHtml(statementPrint(st));
@@ -571,7 +583,7 @@ function renderInv() {
   [...P.sel].forEach(id => { if (!avail.find(l => l.id === id)) P.sel.delete(id); });
   const chosen = avail.filter(l => P.sel.has(l.id)), net = chosen.reduce((s, l) => s + N(l.net_amount), 0), vr = N(d.factory.vat_rate) || 15;
   $('#app').innerHTML = `${pageHead('الفواتير الضريبية')}
-    <div class="insight"><div class="ic">${ic('doc')}</div><p>سندات التسليم بتتسجل على حسابك بالصافي. لو محتاج فاتورة ضريبية، اختار السندات واطلبها، والمحاسب هيصدرها وتنزلها من هنا PDF.</p></div>
+    <div class="insight"><div class="ic">${ic('doc')}</div><p>سندات التسليم بتتسجل على حسابك بالصافي. لو محتاج فاتورة ضريبية اختار السندات واطلبها، وأول ما المحاسب يرفعها هتلاقيها هنا وفي كشف حسابك، اضغط عليها تفتح.</p></div>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h4 style="margin:0">سندات من غير فاتورة</h4>${avail.length ? `<button class="btn sm light" id="i-all">${chosen.length === avail.length ? 'إلغاء الكل' : 'اختيار الكل'}</button>` : ''}</div>
       ${avail.map(l => { const p = prodBy(l.product_id); return `<div class="trow" data-l="${l.id}" style="cursor:pointer;grid-template-columns:auto 1fr auto;align-items:center"><span class="check ${P.sel.has(l.id) ? 'on' : ''}">${P.sel.has(l.id) ? ic('check') : ''}</span>
         <div><b>${dnLabel(l)}</b> · ${num(N(l.trailers_count))} ترلة ${esc(p.size_label || p.name)}<div class="d">${num(dmy(l.loading_date))} · سند ${esc(l.paper_slip_no)}</div></div><div class="a">${num(fmt(l.net_amount))}</div></div>`; }).join('') || '<div class="empty">كل سنداتك عليها فواتير أو في طلب</div>'}
@@ -579,10 +591,10 @@ function renderInv() {
         <label class="fld" style="margin-top:8px">ملاحظة للمحاسب (اختياري)<input id="i-notes"></label><button class="btn" id="i-go">اطلب فاتورة من الدعم (${num(chosen.length)} سند)</button>` : ''}
       <div class="err" id="i-err"></div></div>
     <div class="sec"><h3>طلباتك وفواتيرك</h3></div>
-    <div class="list">${(d.taxInvoices || []).map(t => `<div class="li ${t.status === 'issued' ? 'tap' : ''}" data-t="${t.id}"><div class="ic">${ic('doc')}</div><div style="min-width:0;flex:1">
-      <div class="tt">${t.status === 'issued' ? `<span class="ltr">${esc(t.invoice_no)}</span>` : 'طلب فاتورة'} ${t.status === 'issued' ? '<span class="chip ok">صادرة</span>' : t.status === 'rejected' ? '<span class="chip no">مرفوض</span>' : '<span class="chip wait">قيد المراجعة</span>'}</div>
+    <div class="list">${(d.taxInvoices || []).map(t => `<${invHref(t) ? `a href="${esc(invHref(t))}" target="_blank" rel="noopener"` : 'div'} class="li ${invHref(t) ? 'tap' : ''}"><div class="ic">${ic('doc')}</div><div style="min-width:0;flex:1">
+      <div class="tt">${t.status === 'issued' ? `<span class="ltr">${esc(t.invoice_no)}</span>` : 'طلب فاتورة'} ${t.status === 'issued' ? '<span class="chip ok">جاهزة</span>' : t.status === 'rejected' ? '<span class="chip no">مرفوض</span>' : '<span class="chip wait">قيد المراجعة</span>'}</div>
       <div class="ss">${num(dmy(t.issue_date || t.request_date))} · ${num((t.loading_ids || []).length)} سند${t.status === 'rejected' && t.admin_notes ? ' · ' + esc(t.admin_notes) : ''}</div></div>
-      <div class="am">${num(fmt(t.total_amount))}<small>${t.status === 'issued' ? 'تنزيل PDF' : 'ر.س'}</small></div></div>`).join('') || '<div class="empty">لسه مفيش طلبات</div>'}</div>`;
+      <div class="am">${num(fmt(t.total_amount))}<small>${invHref(t) ? 'افتح الفاتورة' : 'ر.س'}</small></div></${invHref(t) ? 'a' : 'div'}>`).join('') || '<div class="empty">لسه مفيش طلبات</div>'}</div>`;
   wireBack();
   $('#app').querySelectorAll('[data-l]').forEach(r => (r.onclick = () => { const k = r.dataset.l; P.sel.has(k) ? P.sel.delete(k) : P.sel.add(k); renderInv(); }));
   if ($('#i-all')) $('#i-all').onclick = () => { if (chosen.length === avail.length) P.sel.clear(); else avail.forEach(l => P.sel.add(l.id)); renderInv(); };
@@ -591,7 +603,6 @@ function renderInv() {
     try { await rpc('request_customer_tax_invoice', { p_company_id: d.factory.id, p_loading_ids: [...P.sel], p_notes: $('#i-notes').value }); P.sel.clear(); await load(true); toast('اتبعت طلب الفاتورة ✓'); }
     catch (e) { done(); $('#i-err').textContent = cleanErr(e.message); }
   };
-  $('#app').querySelectorAll('[data-t]').forEach(r => (r.onclick = () => { const t = d.taxInvoices.find(x => x.id === r.dataset.t); if (t && t.status === 'issued') printHtml(invoicePrint(t)); }));
 }
 
 /* ================= print ================= */
@@ -606,22 +617,6 @@ function statementPrint(st) {
       ${st.rows.map(r => `<tr><td>${num(dmy(r.date))}</td><td class="ltr">${esc(r.ref)}</td><td>${esc(r.title)}<span class="sm">${esc(r.sub)}</span></td><td class="n">${r.dr ? num(fmt(r.dr)) : ''}</td><td class="n">${r.cr ? num(fmt(r.cr)) : ''}</td><td class="n">${num(fmt(r.bal))}</td></tr>`).join('')}
       <tr class="tot"><td></td><td></td><td>الرصيد المستحق</td><td></td><td></td><td class="n">${num(fmt(st.balance))}</td></tr></tbody></table>`;
 }
-function zatcaTlv(fields) { const enc = new TextEncoder(), b = []; fields.forEach((v, i) => { const x = enc.encode(String(v)); b.push(i + 1, x.length); x.forEach(y => b.push(y)); }); let s = ''; b.forEach(x => (s += String.fromCharCode(x))); return btoa(s); }
-function qrSvg(text) { if (typeof qrcode !== 'function') return ''; const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); }
-function invoicePrint(t) {
-  const d = P.d, f = d.factory, c = d.customer, loads = (d.loadings || []).filter(l => (t.loading_ids || []).includes(l.id));
-  const qr = zatcaTlv([f.name, f.vat_no || '', `${t.issue_date}T12:00:00Z`, N(t.total_amount).toFixed(2), N(t.vat_amount).toFixed(2)]);
-  return `<div class="head"><div><h1 style="margin:0">فاتورة ضريبية</h1><div style="font-family:'Plus Jakarta Sans';font-weight:800;color:#68707e;letter-spacing:1pt">TAX INVOICE</div></div><div class="qr">${qrSvg(qr)}</div></div>
-    <div class="meta"><div><span>رقم الفاتورة:</span><b class="ltr">${esc(t.invoice_no)}</b></div><div><span>تاريخ الإصدار:</span><b>${num(dmy(t.issue_date))}</b></div><div><span>العملة:</span><b>ريال سعودي</b></div></div>
-    <div class="parties"><div><h4>البائع</h4><b>${esc(f.name)}</b><div>الرقم الضريبي: ${num(esc(f.vat_no || '—'))}</div><div>السجل التجاري: ${num(esc(f.cr_no || '—'))}</div></div>
-      <div><h4>المشتري</h4><b>${esc(c.company_name)}</b><div>الرقم الضريبي: ${num(esc(c.vat_no || '—'))}</div><div>السجل التجاري: ${num(esc(c.cr_no || '—'))}</div><div>رقم العميل: ${num(esc(c.code))}</div></div></div>
-    <table><thead><tr><th class="c">م</th><th>سند التسليم</th><th>التاريخ</th><th>الصنف</th><th class="c">ترلات</th><th class="n">الكمية</th><th class="n">سعر الوحدة</th><th class="n">الصافي</th></tr></thead><tbody>
-      ${loads.map((l, i) => `<tr><td class="c">${i + 1}</td><td class="ltr">${dnLabel(l)}<span class="sm">سند ورقي ${esc(l.paper_slip_no)}</span></td><td>${num(dmy(l.loading_date))}</td><td>${esc(prodBy(l.product_id).name)}</td><td class="c">${num(l.trailers_count)}</td><td class="n">${num(fmt0(l.blocks_loaded))}</td><td class="n">${num(fmt(l.unit_price))}</td><td class="n">${num(fmt(l.net_amount))}</td></tr>`).join('')}
-    </tbody></table>
-    <div class="tot"><div><span>الإجمالي قبل الضريبة</span><b>${num(fmt(t.net_amount))}</b></div><div><span>ضريبة القيمة المضافة ${num(N(t.vat_rate) + '%')}</span><b>${num(fmt(t.vat_amount))}</b></div><div class="g"><span>الإجمالي شامل الضريبة</span><b>${num(fmt(t.total_amount))}</b></div></div>
-    <div class="words">${tafqeetLite(t.total_amount)}</div>`;
-}
-
 /* ================= sheet ================= */
 function sheet(html) {
   const s = $('#sheet'); s.hidden = false;
