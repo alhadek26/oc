@@ -697,6 +697,88 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 .rep .vch-amt .box{border:1.2pt solid var(--navy);border-radius:4pt;padding:3mm 5mm;font-size:15pt;font-weight:800;color:var(--navy);white-space:nowrap}
 .rep .vch-amt .words{flex:1;background:#f4f5f8;border-radius:4pt;padding:3mm 5mm;font-size:10.5pt;font-weight:700;display:flex;align-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
+/* ---------- factory module ---------- */
+.fbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--orange);color:#fff;font-size:10.5px;font-weight:800;margin-inline-start:4px}
+.fprods{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fprod{background:rgba(255,255,255,.86);border:1px solid var(--edge);border-radius:18px;padding:14px 16px}
+.fprod .nm{font-weight:800;font-size:13.5px}
+.fprod .big{font-size:34px;font-weight:800;line-height:1.1;margin:6px 0 8px}
+.fprod .big small{font-size:12px;color:var(--muted);font-weight:600;margin-inline-start:6px}
+.fprod .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:2px 0}
+.fprod .row b{color:var(--ink)}
+.fkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fk{background:rgba(255,255,255,.84);border:1px solid var(--edge);border-radius:16px;padding:12px 14px}
+.fk .k{font-size:11.5px;color:var(--muted);font-weight:600}
+.fk .v{font-size:22px;font-weight:800;margin-top:2px}
+.fk .d{font-size:11px;color:var(--soft)}
+.fk.hot{background:var(--obsidian);color:#fff;border-color:var(--obsidian)}
+.fk.hot .k,.fk.hot .d{color:rgba(255,255,255,.7)}
+.fk.hot .v{color:var(--lime)}
+.fbox{background:rgba(241,244,248,.9);border:1px solid rgba(20,22,26,.06);border-radius:14px;padding:12px 14px;font-size:13px;display:grid;gap:4px}
+.flim{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.flim label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.flim input{border:1px solid #d9dde5;background:#fff;border-radius:10px;padding:7px 10px;font-size:14px;width:100%}
+.fdl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fdl>div{background:rgba(241,244,248,.85);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.fdl>div.wide{grid-column:1/-1}
+.fdl span{font-size:11px;color:var(--muted)}
+.fprev{display:grid;grid-template-columns:1fr auto auto;gap:12px;padding:4px 0;border-bottom:1px dashed rgba(20,22,26,.1)}
+.fprev.bad{color:var(--red);font-weight:700}
+.freceipt{margin-top:12px;background:rgba(241,244,248,.9);border-radius:14px;padding:12px;text-align:center;color:var(--muted);font-size:13px}
+.freceipt img{max-width:100%;max-height:60vh;border-radius:10px;display:block;margin:auto}
+.fs-tbl input{width:100%;min-width:80px;border:1px solid #d9dde5;background:#fff;border-radius:9px;padding:6px 8px;font-size:13px}
+.fs-tbl input[type=checkbox]{width:18px;min-width:0;height:18px}
+.fs-tbl input.warn{border-color:var(--orange);background:#fff7ed}
+.fcount{width:120px;border:1px solid #d9dde5;background:#fff;border-radius:9px;padding:6px 8px}
+/* loader – big touch targets for phone/tablet */
+.floader{display:grid;gap:14px;max-width:760px;margin:0 auto;width:100%}
+.fl-search{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--obsidian);border-radius:20px;padding:6px 16px;min-height:64px}
+.fl-search svg{width:24px;height:24px}
+.fl-search input{border:0;outline:none;font-size:20px;font-weight:700;width:100%;background:transparent}
+.fl-seg{justify-self:start}
+.fl-seg button{padding:10px 18px;font-size:14px}
+.fl-list{display:grid;gap:12px}
+.fl-card{background:rgba(255,255,255,.92);border:1px solid var(--edge);border-radius:22px;padding:16px;display:grid;gap:10px;box-shadow:var(--shadow-card)}
+.fl-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:17px}
+.fl-id{background:var(--obsidian);color:var(--lime);border-radius:10px;padding:3px 10px;font-weight:800;font-size:15px}
+.fl-mid{font-size:16px}
+.fl-rem{color:var(--orange);font-weight:800}
+.fl-dots{display:flex;gap:6px;flex-wrap:wrap}
+.fl-dots span{width:26px;height:12px;border-radius:6px;background:rgba(20,22,26,.12)}
+.fl-dots span.on{background:var(--green)}
+.fl-btn{border:0;border-radius:18px;background:var(--lime);color:var(--obsidian);font-weight:800;font-size:19px;min-height:64px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;width:100%}
+.fl-btn svg.i{width:24px;height:24px}
+.fl-btn.big{background:var(--green);color:#fff;min-height:72px;font-size:21px;margin-top:14px}
+.fl-btn:disabled{opacity:.6}
+.fl-h{margin:8px 0 0;font-size:15px}
+.fl-done{display:grid;gap:8px}
+.fl-empty{background:rgba(255,255,255,.7);border-radius:20px;font-size:16px}
+.fl-sheet h3{font-size:20px}
+.fl-form{display:grid;gap:12px;margin-top:12px}
+.fl-form label{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--ink-2)}
+.fl-form input{border:1.5px solid #cfd5df;border-radius:16px;padding:14px 16px;font-size:20px;font-weight:700;background:#fff;outline:none;width:100%}
+.fl-form input:focus{border-color:var(--obsidian);box-shadow:0 0 0 4px rgba(197,232,58,.4)}
+.fl-step{display:grid;grid-template-columns:64px 1fr 64px;gap:8px}
+.fl-step button{border:0;border-radius:16px;background:var(--obsidian);color:#fff;font-size:28px;font-weight:800;cursor:pointer}
+.fl-step input{text-align:center}
+/* tax invoice print */
+.ftax-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5mm}
+.ftax-t{font-size:20pt;font-weight:800;color:var(--navy)}
+.ftax-en{font-family:'Plus Jakarta Sans',sans-serif;font-size:10pt;font-weight:800;color:#68707e;letter-spacing:1pt}
+.ftax-qr{width:30mm;height:30mm}
+.ftax-qr svg{width:100%;height:100%}
+.ftax-parties{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:0 0 5mm}
+.ftax-parties>div{border:.8pt solid #d9dbe3;border-radius:4pt;padding:3mm 4mm;font-size:9pt;line-height:1.7}
+.ftax-parties h4{margin:0 0 1mm;font-size:9pt;color:#68707e}
+.ftax-parties b{font-size:11pt;color:var(--navy)}
+.ftax-tot{margin:4mm 0 0 auto;width:85mm;display:grid;gap:1mm}
+.ftax-tot>div{display:flex;justify-content:space-between;padding:2mm 3mm;border-bottom:.5pt solid #ececf1;font-size:10pt}
+.ftax-tot>div.g{background:var(--navy);color:#fff;font-weight:800;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ftax-words{margin-top:3mm;background:#f4f5f8;border-radius:4pt;padding:3mm 4mm;font-weight:700;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media (max-width:640px){
+  .fdl{grid-template-columns:1fr}
+  .fprod .big{font-size:28px}
+}
 #print-root{display:none}
 @media print{
   @page{size:A4;margin:0}
@@ -769,6 +851,7 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 <div id="print-root"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 const OC_CONFIG = {
   supabaseUrl: 'https://mhexxfxebsbkffujhoqt.supabase.co',
@@ -937,7 +1020,8 @@ function mapWorkspace(w) {
   const st = Object.assign({ projects: [], people: [], categories: [], workers: [], methods: [], clients: [] }, w.settings || {});
   ['projects', 'people', 'categories', 'workers', 'methods', 'clients'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
   return {
-    role: w.role === 'viewer' ? 'viewer' : 'admin',
+    role: w.role || 'viewer',
+    factory: w.factory ? normFactory(w.factory) : null,
     company: Object.assign({}, COMPANY_DEFAULT, w.company || {}),
     settings: st,
     members: Array.isArray(w.members) ? w.members : [],
@@ -1029,7 +1113,7 @@ async function apiCall(req) {
   if (act === 'createCompany') {
     const { data, error } = await sb.rpc('create_company', {
       p_name: req.name, p_subtitle: req.subtitle || req.name,
-      p_vat_no: req.vatNo || '', p_cr_no: req.crNo || '', p_accent: req.accent || '#5ef2d6'
+      p_vat_no: req.vatNo || '', p_cr_no: req.crNo || '', p_accent: req.accent || '#5ef2d6', p_kind: req.kind === 'factory' ? 'factory' : 'standard'
     });
     if (error) throw new Error(error.message || 'تعذر إنشاء الشركة');
     return data;
@@ -1040,7 +1124,7 @@ async function apiCall(req) {
       p_company_id: S.companyId,
       p_email: String(req.email || '').trim().toLowerCase(),
       p_full_name: String(req.fullName || '').trim(),
-      p_role: req.role === 'admin' ? 'admin' : 'viewer'
+      p_role: FACTORY_ROLES.includes(req.role) ? req.role : 'viewer'
     });
     if (error) throw new Error(error.message || 'تعذر حفظ العضو');
     return data;
@@ -1156,7 +1240,7 @@ function autoEntries(prj = S.project) {
     const amt = sum(g, i => sign(i) * i.total), main = g.find(i => sign(i) > 0) || g[0], cl = linkCode('client:' + main.client);
     add('col', main, main.collectedDate || main.date, collectDesc(g), [{ a: companyAcct('تحويل'), v: amt, memo: 'تحويل من ' + main.client }, { a: cl, v: -amt, memo: main.client }]);
   });
-  return out;
+  return out.concat(factoryEntries(prj));
 }
 function collectDesc(g) {
   const pos = g.filter(i => sign(i) > 0), neg = g.filter(i => sign(i) < 0), lst = a => a.map(i => `${i.kind} ${i.number}`).join(' و');
@@ -1253,6 +1337,7 @@ function viewCount(k) {
   if (k === 'vouchers') return allVouchers().length || '';
   if (k === 'journal') return allEntries().length || '';
   if (k === 'accounts') return (S.db.accounts || []).length || '';
+  if (isFactory()) { const c = fCounts(); if (k === 'fpay') return (c.payPending + c.taxReq) || ''; if (k === 'fsales') return c.custPending || ''; if (k === 'fload') return FD().bookings.filter(b => b.status === 'active' && b.booking_date <= todayIso()).length || ''; }
   return '';
 }
 
@@ -1383,9 +1468,10 @@ function switchCompany(cid) {
 
   if (S.workspaces[cid]) {
     S.db = S.workspaces[cid];
-    S.role = S.db.role === 'viewer' ? 'viewer' : 'admin';
+    S.role = baseRole(S.db.role);
     const savedPrj = store.get('oc_prj_' + cid);
     S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
+    if (isFactory() ? !String(S.view).startsWith('f') : String(S.view).startsWith('f')) S.view = defaultView();
     document.title = `${CO()} – Opulent Crest`;
     const bar = $('#co-bar');
     if (bar) {
@@ -1402,9 +1488,11 @@ function switchCompany(cid) {
 
 function renderShell(keepBar) {
   const t = totals(), prj = (S.db.settings && S.db.settings.projects) || [], vl = vatLiability();
-  const owed = people().filter(p => balance(p).bal < -0.005).length + (vl > 0.005 ? 1 : 0);
-  const vMeta = VIEWS.find(x => x[0] === S.view) || (S.view === 'settings' ? ['settings', 'الإعدادات', 'gear'] : ['home', 'الرئيسية', 'home']);
-  const visibleViews = VIEWS.filter(([k]) => isAdmin() || !ADMIN_VIEWS.includes(k));
+  const fc = isFactory() ? fCounts() : null;
+  const owed = fc ? fc.payPending + fc.custPending + fc.taxReq : people().filter(p => balance(p).bal < -0.005).length + (vl > 0.005 ? 1 : 0);
+  const vMeta = viewMeta(S.view) || (S.view === 'settings' ? ['settings', 'الإعدادات', 'gear'] : ['home', 'الرئيسية', 'home']);
+  const visibleViews = navViews();
+  const fcta = FCTA[S.view] && fCtaAllowed(S.view) ? FCTA[S.view] : null;
 
   if (!keepBar || !$('#co-bar').innerHTML) renderCoBar(false);
 
@@ -1442,7 +1530,7 @@ function renderShell(keepBar) {
       <div class="side-ava">${esc(initial(S.userName))}</div>
       <div class="side-uinfo">
         <div class="nm">${esc(S.userName)}</div>
-        <div class="rl">${S.isSuperAdmin ? 'مدير النظام العام' : isAdmin() ? 'محاسب / مدير' : 'اطلاع فقط'}</div>
+        <div class="rl">${S.isSuperAdmin ? 'مدير النظام العام' : isFactory() ? (FROLE_LABEL[fRole()] || fRole()) : isAdmin() ? 'محاسب / مدير' : 'اطلاع فقط'}</div>
       </div>
       <button class="side-out" id="side-out" title="خروج">${ic('out')}</button>
     </div>`;
@@ -1451,17 +1539,17 @@ function renderShell(keepBar) {
     <div>
       <div class="oc-crumb">OPULENT CREST / ${esc(CO())} <span class="lime-pill" style="margin-inline-start:6px">نشط</span></div>
       <h1 class="oc-title">${vMeta[1]}</h1>
-      <div class="oc-sub">${S.project ? esc(S.project) : 'كل المشاريع'} · صافي الربح ${num(fmt(t.profit))} ر.س · المطلوب للضريبة ${num(fmt(vl))} ر.س</div>
+      <div class="oc-sub">${isFactory() && (S.view[0] === 'f' || S.role === 'staff') ? fTopSub() : `${S.project ? esc(S.project) : 'كل المشاريع'} · صافي الربح ${num(fmt(t.profit))} ر.س · المطلوب للضريبة ${num(fmt(vl))} ر.س`}</div>
     </div>
     <div class="oc-actions">
-      <div class="pill-select">${ic('chart')}<select id="prj-select" aria-label="المشروع"><option value="">كل المشاريع</option>${prj.map(p => `<option ${p === S.project ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('')}</select></div>
+      <div class="pill-select" ${S.role === 'staff' || (isFactory() && S.view[0] === 'f') ? 'hidden' : ''}>${ic('chart')}<select id="prj-select" aria-label="المشروع"><option value="">كل المشاريع</option>${prj.map(p => `<option ${p === S.project ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('')}</select></div>
       <button class="ibtn" id="btn-refresh" title="تحديث من الخادم">${ic('refresh')}</button>
       <button class="ibtn" id="btn-due" title="المطلوب سداده">${ic('bell')}${owed ? `<span class="badge">${owed}</span>` : ''}</button>
-      ${isAdmin() ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${TABLES[S.view] ? TABLES[S.view].single + ' جديد' : S.view === 'journal' ? 'قيد جديد' : S.view === 'accounts' ? 'حساب جديد' : 'عملية جديدة'}</button>` : ''}
+      ${fcta ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${fcta[0]}</button>` : isAdmin() && !(isFactory() && S.view[0] === 'f') ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${TABLES[S.view] ? TABLES[S.view].single + ' جديد' : S.view === 'journal' ? 'قيد جديد' : S.view === 'accounts' ? 'حساب جديد' : 'عملية جديدة'}</button>` : ''}
     </div>`;
 
   $('#dock').innerHTML = visibleViews.map(([k, l, i]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}">${ic(i)}<span>${l}</span></button>`).join('') +
-    (isAdmin() ? `<button class="plus" id="dock-plus" title="إضافة">${ic('plus')}</button>` : '');
+    (fcta || (isAdmin() && !(isFactory() && S.view[0] === 'f')) ? `<button class="plus" id="dock-plus" title="إضافة">${ic('plus')}</button>` : '');
 
   $('#rail').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
   $('#side').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
@@ -1469,10 +1557,13 @@ function renderShell(keepBar) {
   $('#prj-select').onchange = e => { S.project = e.target.value; store.set('oc_prj_' + S.companyId, S.project); render(true); };
   $('#btn-refresh').onclick = () => boot(true);
   $('#rail-refresh').onclick = () => boot(true);
-  $('#btn-due').onclick = () => go('home', '#due');
+  $('#btn-due').onclick = () => (isFactory() ? go(allowedView('fpay') && fc && (fc.payPending || fc.taxReq) ? 'fpay' : allowedView('fsales') && fc && fc.custPending ? 'fsales' : defaultView()) : go('home', '#due'));
   $('#rail-out').onclick = logout;
   $('#side-out').onclick = logout;
-  if (isAdmin()) {
+  if (fcta) {
+    if ($('#btn-cta')) $('#btn-cta').onclick = fcta[1];
+    if ($('#dock-plus')) $('#dock-plus').onclick = fcta[1];
+  } else if (isAdmin()) {
     const triggerAdd = () => (TABLES[S.view] ? openForm(S.view) : S.view === 'journal' ? openEntry() : S.view === 'accounts' ? openAccount() : quickAdd());
     if ($('#btn-cta')) $('#btn-cta').onclick = triggerAdd;
     if ($('#dock-plus')) $('#dock-plus').onclick = triggerAdd;
@@ -1526,11 +1617,12 @@ function renderView() {
   else if (v === 'journal') renderJournal();
   else if (v === 'accounts') renderAccounts();
   else if (v === 'vouchers') renderVouchers();
+  else if (FRENDER[v] && isFactory()) FRENDER[v]();
 }
 
 function render(keepBar) {
   AX = acctIndex();
-  if (!isAdmin() && ADMIN_VIEWS.includes(S.view)) S.view = 'home';
+  if (!allowedView(S.view)) S.view = defaultView();
   if (!isAdmin() && S.report && ADMIN_REPORTS.includes(S.report.k)) S.report = null;
   renderShell(keepBar);
   renderView();
@@ -1558,6 +1650,7 @@ function openNewCompanyModal() {
   openSheet(`<h3>إضافة شركة أو مؤسسة جديدة</h3>
     <form class="form" id="co-new-form">
       <label class="wide">اسم الشركة أو المؤسسة *<input name="name" placeholder="مثلاً: شركة النور للمقاولات" required></label>
+      <label class="wide">النوع<select name="kind"><option value="standard">شركة / مؤسسة عادية</option><option value="factory">مصنع (مخزون + حجوزات + بوابة عملاء)</option></select></label>
       <label>الرقم الضريبي<input name="vatNo" dir="ltr" placeholder="300000000000003"></label>
       <label>السجل التجاري<input name="crNo" dir="ltr" placeholder="1010000000"></label>
       <label class="wide">لون المؤشر في القائمة
@@ -1584,7 +1677,8 @@ function openNewCompanyModal() {
         name: f.elements.name.value.trim(),
         vatNo: f.elements.vatNo.value.trim(),
         crNo: f.elements.crNo.value.trim(),
-        accent: f.elements.accent.value
+        accent: f.elements.accent.value,
+        kind: f.elements.kind.value
       });
       closeSheet();
       S.companyId = created.id;
@@ -2951,13 +3045,13 @@ function renderSettings() {
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
         <input id="mem-email" type="email" dir="ltr" placeholder="email@example.com" style="flex:1;min-width:180px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
         <input id="mem-name" placeholder="الاسم" style="width:160px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
-        <select id="mem-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff"><option value="viewer">اطلاع فقط</option><option value="admin">محاسب / مدير</option></select>
+        <select id="mem-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${isFactory() ? FACTORY_ROLES.map(r => `<option value="${r}" ${r === 'viewer' ? 'selected' : ''}>${FROLE_LABEL[r]}</option>`).join('') : '<option value="viewer">اطلاع فقط</option><option value="admin">محاسب / مدير</option>'}</select>
         <button class="btn primary" id="mem-add">حفظ العضو</button>
       </div>
       <div class="due">
         ${members.map(m => `<div class="item"><span class="ic ${m.role === 'admin' ? 'green' : 'blue'}">${ic('user')}</span>
           <div style="min-width:0"><div class="tt">${esc(m.full_name || m.email)}</div><div class="ss ltr">${esc(m.email)}</div></div>
-          <span class="tag ${m.role === 'admin' ? 'ok' : ''}">${m.role === 'admin' ? 'مدير' : 'اطلاع فقط'}</span>
+          <span class="tag ${m.role === 'admin' ? 'ok' : ''}">${FROLE_LABEL[m.role] || m.role}</span>
           ${String(m.email || '').toLowerCase() !== S.userEmail ? `<button class="btn ghost" data-rm="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">حذف</button>` : ''}
         </div>`).join('') || '<div class="empty">مفيش أعضاء إضافيين</div>'}
       </div>
@@ -3045,6 +3139,864 @@ function renderSettings() {
 
   if ($('#st-new-co')) $('#st-new-co').onclick = openNewCompanyModal;
   $('#view').querySelectorAll('[data-sw]').forEach(b => (b.onclick = () => switchCompany(b.dataset.sw)));
+}
+
+/* =====================================================================
+   FACTORY MODULE – مصنع الركن الغربي وأي مصنع يتضاف بعدين
+   ===================================================================== */
+Object.assign(ICONS, {
+  factory: '<path d="M3 21V10l6 4V10l6 4V5h4v16z"/><path d="M7 17h2M12 17h2M16 17h2"/>',
+  truck: '<path d="M2 6h11v10H2zM13 10h4l4 4v2h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  cart: '<path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  box: '<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
+  sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  check: '<path d="M5 13l4 4L19 7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>'
+});
+Object.assign(PFX, { fpu: 'مش', fpr: 'إن', fld: 'DN', ftx: 'FTAX', fpa: 'تح' });
+
+const FROLE_LABEL = { admin: 'مدير', accountant: 'محاسب', sales: 'مبيعات', loader: 'عامل الرافعة', production: 'الإنتاج', purchasing: 'المشتريات', viewer: 'اطلاع فقط' };
+const FACTORY_ROLES = ['admin', 'accountant', 'sales', 'loader', 'production', 'purchasing', 'viewer'];
+const baseRole = r => (r === 'viewer' ? 'viewer' : r === 'admin' || r === 'accountant' ? 'admin' : 'staff');
+const isFactory = () => !!(S.db && S.db.factory);
+const fRole = () => (S.db && S.db.role) || 'viewer';
+const FD = () => S.db.factory;
+
+const FVIEWS = [
+  ['fdash', 'لوحة المصنع', 'factory', ['admin', 'accountant', 'sales', 'viewer']],
+  ['fsales', 'المبيعات والعملاء', 'users', ['admin', 'sales', 'accountant']],
+  ['fload', 'شاشة التحميل', 'truck', ['admin', 'loader', 'sales']],
+  ['fprod', 'الإنتاج', 'layers', ['admin', 'production']],
+  ['fpurch', 'المشتريات', 'cart', ['admin', 'purchasing', 'accountant']],
+  ['fstock', 'المخزون', 'box', ['admin', 'accountant', 'sales', 'viewer']],
+  ['fpay', 'التحويلات والفواتير', 'receipt', ['admin', 'accountant']],
+  ['fset', 'إعدادات المصنع', 'sliders', ['admin']]
+];
+const FACTORY_HIDDEN_STD = ['invoices'];
+
+function navViews() {
+  const std = VIEWS.filter(([k]) => isAdmin() || !ADMIN_VIEWS.includes(k));
+  if (!isFactory()) return std;
+  const fv = FVIEWS.filter(v => v[3].includes(fRole())).map(v => v.slice(0, 3));
+  if (S.role === 'staff') return fv;
+  return fv.concat(std.filter(([k]) => !FACTORY_HIDDEN_STD.includes(k)));
+}
+const allowedView = v => navViews().some(x => x[0] === v) || (v === 'settings' && isAdmin());
+const defaultView = () => (navViews()[0] || ['home'])[0];
+const viewMeta = v => VIEWS.concat(FVIEWS).find(x => x[0] === v);
+
+function normFactory(f) {
+  const o = Object.assign({ settings: {}, products: [], materials: [], recipes: [], purchases: [], production: [], customers: [], bookings: [], loadings: [], payments: [], taxInvoices: [] }, f || {});
+  ['products', 'materials', 'recipes', 'purchases', 'production', 'customers', 'bookings', 'loadings', 'payments', 'taxInvoices'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  o.production.forEach(p => { if (!Array.isArray(p.consumed_materials)) p.consumed_materials = []; });
+  o.customers.forEach(c => { c.product_limits = c.product_limits || {}; c.custom_prices = c.custom_prices || {}; });
+  o.taxInvoices.forEach(t => { if (!Array.isArray(t.loading_ids)) t.loading_ids = []; });
+  return o;
+}
+
+/* ---------- data access ---------- */
+async function frpc(fn, args) {
+  if (!sb) throw new Error('الاتصال بقاعدة البيانات مش متاح');
+  const { data, error } = await sb.rpc(fn, args);
+  if (error) throw new Error(error.message || 'حصل خطأ');
+  return data;
+}
+async function fReload() {
+  const cid = S.companyId, q = (t, order, asc = false) => sb.from(t).select('*').eq('company_id', cid).order(order, { ascending: asc });
+  const res = await Promise.all([
+    sb.from('factory_settings').select('*').eq('company_id', cid).maybeSingle(),
+    q('factory_products', 'sort_order', true), q('factory_materials', 'sort_order', true), sb.from('factory_recipes').select('*').eq('company_id', cid),
+    q('factory_purchases', 'date'), q('factory_production', 'date'), q('factory_customers', 'no', true), q('factory_bookings', 'booking_date'),
+    q('factory_loadings', 'loading_date'), q('factory_payments', 'payment_date'), q('factory_tax_invoices', 'request_date'),
+    sb.from('accounts').select('id,code,name,parent,type,link').eq('company_id', cid).order('code')
+  ]);
+  const bad = res.find(r => r.error);
+  if (bad) throw new Error(bad.error.message);
+  const [st, pr, ma, re, pu, pd, cu, bk, lo, pa, tx, ac] = res.map(r => r.data);
+  if (S.companyId !== cid || !S.workspaces[cid]) return;
+  const w = S.workspaces[cid];
+  w.factory = normFactory({ settings: st || {}, products: pr, materials: ma, recipes: re, purchases: pu, production: pd, customers: cu, bookings: bk, loadings: lo, payments: pa, taxInvoices: tx });
+  w.accounts = ac || w.accounts;
+}
+async function fMutate(fn, args, okMsg) {
+  const out = await frpc(fn, args);
+  try { await fReload(); } catch (e) { toast(e.message); }
+  render(true);
+  if (okMsg) toast(okMsg);
+  return out;
+}
+
+/* ---------- lookups + calculations ---------- */
+const fProd = id => FD().products.find(p => p.id === id) || { id, name: '—', size_label: '', blocks_per_trailer: 1, unit_price: 0, recipe_batch_blocks: 1, opening_blocks: 0 };
+const fMat = id => FD().materials.find(m => m.id === id) || { id, name: '—', unit: '', opening_qty: 0, opening_unit_cost: 0 };
+const fCust = id => FD().customers.find(c => c.id === id);
+const fCustName = id => { const c = fCust(id); return c ? c.company_name : '—'; };
+const fN = v => Number(v) || 0;
+const dnLabel = l => 'DN-' + pad4(l.no);
+const ST_CUST = { pending: ['بانتظار الموافقة', 'no'], approved: ['معتمد', 'ok'], suspended: ['موقوف', ''] };
+const ST_BOOK = { active: ['نشط', 'td'], completed: ['منتهي', 'ok'], cancelled: ['ملغي', ''] };
+const ST_PAY = { pending: ['بانتظار المراجعة', 'no'], approved: ['معتمد', 'ok'], rejected: ['مرفوض', ''] };
+const ST_TAX = { requested: ['طلب جديد', 'no'], issued: ['صادرة', 'ok'], rejected: ['مرفوض', ''] };
+const stTag = (map, k) => { const s = map[k] || [k, '']; return `<span class="tag ${s[1]}">${esc(s[0])}</span>`; };
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+
+function fStock(p) {
+  const F = FD(), bpt = fN(p.blocks_per_trailer) || 1;
+  const produced = F.production.filter(x => x.product_id === p.id).reduce((s, x) => s + fN(x.blocks_produced), 0);
+  const loaded = F.loadings.filter(x => x.product_id === p.id).reduce((s, x) => s + fN(x.blocks_loaded), 0);
+  const reserved = F.bookings.filter(b => b.product_id === p.id && b.status === 'active').reduce((s, b) => s + Math.max(fN(b.trailers_booked) - fN(b.trailers_loaded), 0) * fN(b.blocks_per_trailer), 0);
+  const stock = fN(p.opening_blocks) + produced - loaded, avail = Math.max(stock - reserved, 0);
+  return { produced, loaded, reserved, stock, avail, trailers: Math.floor(avail / bpt), stockTrailers: Math.floor(Math.max(stock, 0) / bpt), reservedTrailers: reserved / bpt };
+}
+function fMatBal(m) {
+  const F = FD(), pur = F.purchases.filter(x => x.material_id === m.id);
+  const opening = fN(m.opening_qty), inQty = pur.reduce((s, x) => s + fN(x.qty), 0), inNet = pur.reduce((s, x) => s + fN(x.net), 0);
+  const used = F.production.reduce((s, p) => s + p.consumed_materials.filter(c => c.material_id === m.id).reduce((a, c) => a + fN(c.qty), 0), 0);
+  const avg = opening + inQty > 0 ? (opening * fN(m.opening_unit_cost) + inNet) / (opening + inQty) : 0;
+  const bal = opening + inQty - used;
+  return { opening, inQty, used, bal, avg, value: r2(Math.max(bal, 0) * avg) };
+}
+function fRecipe(p) { return FD().recipes.filter(r => r.product_id === p.id && fN(r.qty_per_batch) > 0); }
+function fCapacity(p) {
+  const rec = fRecipe(p);
+  if (!rec.length) return null;
+  let best = Infinity, lim = null;
+  rec.forEach(r => {
+    const m = fMat(r.material_id), per = fN(r.qty_per_batch) / (fN(p.recipe_batch_blocks) || 1);
+    const cap = per > 0 ? Math.max(0, Math.floor(fMatBal(m).bal / per)) : Infinity;
+    if (cap < best) { best = cap; lim = m; }
+  });
+  return { blocks: best, limit: lim, trailers: Math.floor(best / (fN(p.blocks_per_trailer) || 1)) };
+}
+const fUnitPrice = (c, p) => { const cp = c && c.custom_prices && c.custom_prices[p.id]; return cp !== undefined && cp !== '' && cp !== null ? fN(cp) : fN(p.unit_price); };
+function fStatement(c) {
+  const F = FD(), rows = [];
+  F.loadings.filter(l => l.customer_id === c.id).forEach(l => {
+    const p = fProd(l.product_id);
+    rows.push({ date: l.loading_date, ref: dnLabel(l), desc: `سند تسليم · ${p.name} · ${fN(l.trailers_count)} ترلة · ${fmt0(l.blocks_loaded)} بلوكة`, sub: `لوحة ${l.truck_plate || '—'} · السند الورقي ${l.paper_slip_no || '—'}${l.driver_name ? ' · ' + l.driver_name : ''}`, dr: fN(l.net_amount), cr: 0, l });
+  });
+  F.taxInvoices.filter(t => t.customer_id === c.id && t.status === 'issued').forEach(t => rows.push({ date: t.issue_date, ref: t.invoice_no, desc: `ضريبة القيمة المضافة ${fN(t.vat_rate)}% – فاتورة ${t.invoice_no}`, sub: '', dr: fN(t.vat_amount), cr: 0 }));
+  F.payments.filter(p => p.customer_id === c.id && p.status === 'approved').forEach(p => rows.push({ date: p.payment_date, ref: 'تح-' + pad4(p.no), desc: 'تحويل بنكي معتمد', sub: p.reference_no ? 'رقم العملية ' + p.reference_no : '', dr: 0, cr: fN(p.amount) }));
+  rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  let bal = fN(c.opening_balance);
+  rows.forEach(r => { bal = r2(bal + r.dr - r.cr); r.bal = bal; });
+  return { opening: fN(c.opening_balance), rows, dr: sum(rows, 'dr'), cr: sum(rows, 'cr'), balance: bal };
+}
+const fBalance = c => fStatement(c).balance;
+const fUsedToday = (c, date) => FD().bookings.filter(b => b.customer_id === c.id && b.booking_date === date && b.status !== 'cancelled').reduce((s, b) => s + fN(b.trailers_booked), 0);
+const fLimitTxt = c => {
+  const parts = [];
+  if (c.daily_trailer_limit !== null && c.daily_trailer_limit !== undefined) parts.push(`الإجمالي ${c.daily_trailer_limit}`);
+  Object.entries(c.product_limits || {}).forEach(([pid, v]) => { if (v !== '' && v !== null) parts.push(`${fProd(pid).size_label || fProd(pid).name} = ${v}`); });
+  return parts.length ? parts.join(' · ') + ' ترلة/يوم' : 'مفيش حد – مش هيقدر يحجز';
+};
+
+/* ---------- auto journal entries ---------- */
+function factoryEntries(prj) {
+  if (!isFactory() || prj) return [];
+  const F = FD(), out = [];
+  const push = (kind, r, date, desc, lines) => {
+    lines = lines.filter(l => l.a && Math.abs(l.v) > 0.0001).map(l => Object.assign(l, { v: r2(l.v) }));
+    if (lines.length < 2) return;
+    out.push({ key: kind + ':' + r.id, src: 'auto', kind, label: kind === 'ftx' ? r.invoice_no : `${PFX[kind]}-${pad4(r.no)}`, no: r.no, date, project: '', desc, lines });
+  };
+  const custAcct = id => { const c = fCust(id); return linkCode('fclient:' + (c ? c.code : ''), 'sys:suspense'); };
+  F.purchases.forEach(p => {
+    const m = fMat(p.material_id), credit = p.pay_status === 'آجل' ? linkCode('sys:suppliers') : companyAcct(p.pay_method);
+    push('fpu', p, p.date, `شراء ${m.name} ${fmt0(p.qty)} ${m.unit}${p.supplier ? ' – ' + p.supplier : ''}`, [
+      { a: linkCode('sys:raw_inv'), v: fN(p.net), memo: m.name }, { a: linkCode('sys:vat_in'), v: fN(p.vat), memo: 'ضريبة المدخلات' },
+      { a: credit, v: -fN(p.total), memo: p.pay_status === 'آجل' ? (p.supplier || 'مورد') : (p.pay_method || 'تحويل') }]);
+  });
+  F.production.forEach(p => {
+    const pr = fProd(p.product_id);
+    push('fpr', p, p.date, `إنتاج ${fmt0(p.blocks_produced)} بلوكة ${pr.name}`, [
+      { a: linkCode('sys:fg_inv'), v: fN(p.total_cost), memo: pr.name }, { a: linkCode('sys:raw_inv'), v: -fN(p.total_cost), memo: 'مواد خام مستهلكة بالمعادلة' }]);
+  });
+  F.loadings.forEach(l => {
+    const pr = fProd(l.product_id), cn = fCustName(l.customer_id);
+    push('fld', l, l.loading_date, `سند تسليم ${dnLabel(l)} – ${cn} – ${fN(l.trailers_count)} ترلة ${pr.name}`, [
+      { a: custAcct(l.customer_id), v: fN(l.net_amount), memo: cn }, { a: linkCode('sys:factory_rev'), v: -fN(l.net_amount), memo: 'مبيعات بلوك' },
+      { a: linkCode('sys:cogs'), v: fN(l.cost_amount), memo: 'تكلفة البلوك المباع' }, { a: linkCode('sys:fg_inv'), v: -fN(l.cost_amount), memo: pr.name }]);
+  });
+  F.taxInvoices.filter(t => t.status === 'issued').forEach(t => {
+    const cn = fCustName(t.customer_id);
+    push('ftx', t, t.issue_date, `فاتورة ضريبية ${t.invoice_no} – ${cn}`, [
+      { a: custAcct(t.customer_id), v: fN(t.vat_amount), memo: cn }, { a: linkCode('sys:vat_out'), v: -fN(t.vat_amount), memo: 'ضريبة المخرجات' }]);
+  });
+  F.payments.filter(p => p.status === 'approved').forEach(p => {
+    const cn = fCustName(p.customer_id);
+    push('fpa', p, p.payment_date, `تحويل من ${cn}${p.reference_no ? ' – عملية ' + p.reference_no : ''}`, [
+      { a: linkCode('sys:bank'), v: fN(p.amount), memo: 'تحويل بنكي' }, { a: custAcct(p.customer_id), v: -fN(p.amount), memo: cn }]);
+  });
+  return out;
+}
+
+/* ---------- shared UI bits ---------- */
+const fKpi = (k, v, d, cls = '') => `<div class="fk ${cls}"><div class="k">${k}</div><div class="v">${v}</div>${d ? `<div class="d">${d}</div>` : ''}</div>`;
+const fTabs = (cur, list, attr) => `<div class="m-tabs">${list.map(([k, l, n]) => `<button class="m-tab ${cur === k ? 'on' : ''}" data-${attr}="${k}">${l}${n ? ` <span class="fbadge">${n}</span>` : ''}</button>`).join('')}</div>`;
+const fTable = (cols, rows, keyAttr, empty) => rows.length ? `<div class="tbl-wrap"><table class="tbl" ${cols.length <= 3 ? 'style="min-width:0"' : ''}><thead><tr>${cols.map(c => `<th class="${c[2] || ''}">${c[0]}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(r => `<tr ${keyAttr ? `data-${keyAttr}="${escA(r.id)}"` : 'style="cursor:default"'}>${cols.map(c => `<td class="${c[2] || ''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : `<div class="empty">${empty || 'مفيش سجلات'}</div>`;
+const fErr = msg => { const e = $('#form-err'); if (e) e.textContent = msg; else toast(msg); };
+function fBusy(btn, txt) { if (!btn) return () => {}; const o = btn.innerHTML; btn.disabled = true; btn.textContent = txt || 'جاري…'; return () => { btn.disabled = false; btn.innerHTML = o; }; }
+function fCounts() {
+  const F = FD();
+  return {
+    payPending: F.payments.filter(p => p.status === 'pending').length,
+    custPending: F.customers.filter(c => c.status === 'pending').length,
+    taxReq: F.taxInvoices.filter(t => t.status === 'requested').length
+  };
+}
+function fSetupWarnings() {
+  const F = FD(), w = [];
+  const noPrice = F.products.filter(p => p.is_active && !(fN(p.unit_price) > 0));
+  const noRec = F.products.filter(p => p.is_active && !fRecipe(p).length);
+  if (noPrice.length) w.push(`سعر البيع مش متسجل لـ: ${noPrice.map(p => p.name).join('، ')} — التحميل هيتسجل بصفر وقيد المبيعات مش هيبقى مظبوط.`);
+  if (noRec.length) w.push(`معادلة الخلطة مش متسجلة لـ: ${noRec.map(p => p.name).join('، ')} — الإنتاج مش هيخصم مواد ولا هيتعمله قيد تكلفة.`);
+  return w;
+}
+const fWarnBox = () => { const w = fSetupWarnings(); return w.length && fRole() === 'admin' ? `<div class="notice s12" style="margin:0">${ic('sliders')}<div>${w.map(esc).join('<br>')} <button class="linkbtn" style="padding:0" data-go="fset">افتح إعدادات المصنع</button></div></div>` : ''; };
+function fWireGo() { $('#view').querySelectorAll('[data-go]').forEach(b => (b.onclick = () => go(b.dataset.go))); }
+
+/* =================== 1) DASHBOARD =================== */
+function renderFDash() {
+  const F = FD(), today = todayIso(), cnt = fCounts();
+  const prodToday = F.production.filter(p => p.date === today).reduce((s, p) => s + fN(p.blocks_produced), 0);
+  const loadsToday = F.loadings.filter(l => l.loading_date === today);
+  const bookToday = F.bookings.filter(b => b.booking_date === today && b.status !== 'cancelled');
+  const remToday = bookToday.reduce((s, b) => s + Math.max(fN(b.trailers_booked) - fN(b.trailers_loaded), 0), 0);
+  const recv = F.customers.reduce((s, c) => s + Math.max(fBalance(c), 0), 0);
+  $('#view').innerHTML = `<div class="grid">
+    ${fWarnBox()}
+    <section class="card s12">
+      <div class="card-head"><div><h3>المخزون والمتاح للحجز</h3><div class="sub">المتاح = المخزون الفعلي − المحجوز ولسه ما اتحملش</div></div></div>
+      <div class="fprods">${F.products.filter(p => p.is_active).map(p => { const s = fStock(p);
+        return `<div class="fprod"><div class="nm">${esc(p.name)}</div>
+          <div class="big">${num(s.trailers)}<small>ترلة متاحة</small></div>
+          <div class="row"><span>المخزون</span><b>${num(fmt0(s.stock))}</b></div>
+          <div class="row"><span>محجوز</span><b>${num(fmt0(s.reserved))}</b></div>
+          <div class="row"><span>متاح</span><b>${num(fmt0(s.avail))}</b></div>
+          <div class="lime-track" style="margin-top:8px"><div class="lime-fill" style="width:${s.stock > 0 ? Math.min(100, Math.round(s.avail / s.stock * 100)) : 0}%"></div></div></div>`; }).join('') || '<div class="empty">ضيف المنتجات من إعدادات المصنع</div>'}</div>
+    </section>
+    <section class="card s12"><div class="fkpis">
+      ${fKpi('إنتاج النهارده', num(fmt0(prodToday)), 'بلوكة')}
+      ${fKpi('ترلات اتحملت النهارده', num(loadsToday.reduce((s, l) => s + fN(l.trailers_count), 0)), `باقي ${num(remToday)} من حجوزات اليوم`)}
+      ${fKpi('تحويلات بانتظار المراجعة', num(cnt.payPending), '', cnt.payPending ? 'hot' : '')}
+      ${fKpi('عملاء بانتظار الموافقة', num(cnt.custPending), '', cnt.custPending ? 'hot' : '')}
+      ${fKpi('طلبات فواتير ضريبية', num(cnt.taxReq), '', cnt.taxReq ? 'hot' : '')}
+      ${fKpi('مستحق على العملاء', num(fmt0(recv)), 'ر.س')}
+    </div></section>
+    <section class="card s6"><div class="card-head"><div><h3>رصيد المواد الخام</h3><div class="sub">الافتتاحي + المشتريات − المستهلك بالمعادلة</div></div></div>
+      ${fTable([['المادة', m => `<b>${esc(m.name)}</b>`], ['الرصيد', m => num(fmt(fMatBal(m).bal)) + ' ' + esc(m.unit), 'n']], F.materials.filter(m => m.is_active), '', 'مفيش مواد')}
+    </section>
+    <section class="card s6"><div class="card-head"><div><h3>الطاقة الإنتاجية المتوقعة</h3><div class="sub">على حسب المواد اللي في المخزن والمعادلة</div></div></div>
+      ${fCapacityHtml()}
+    </section>
+  </div>`;
+  fWireGo();
+}
+function fCapacityHtml() {
+  const rows = FD().products.filter(p => p.is_active).map(p => {
+    const c = fCapacity(p);
+    return c ? `<div class="item"><span class="ic green">${ic('layers')}</span><div style="min-width:0"><div class="tt">${esc(p.name)}</div><div class="ss">المادة اللي هتخلص الأول: ${esc(c.limit ? c.limit.name : '—')}</div></div><div class="am">${num(fmt0(c.blocks))}<span class="muted" style="font-size:11px;font-weight:600"> بلوكة · ${num(c.trailers)} ترلة</span></div></div>`
+      : `<div class="item"><span class="ic amber">${ic('layers')}</span><div><div class="tt">${esc(p.name)}</div><div class="ss">مفيش معادلة خلطة متسجلة</div></div></div>`;
+  });
+  return `<div class="due" style="grid-template-columns:1fr">${rows.join('') || '<div class="empty">مفيش منتجات</div>'}</div>`;
+}
+
+/* =================== 2) SALES & CUSTOMERS =================== */
+function renderFSales() {
+  const F = FD(), f = S.filters.fsales = S.filters.fsales || { tab: 'bk', d: 'today', q: '' }, cnt = fCounts();
+  const today = todayIso(), tomorrow = addDays(today, 1);
+  let body = '';
+  if (f.tab === 'bk') {
+    let list = F.bookings.slice();
+    if (f.d === 'today') list = list.filter(b => b.booking_date === today);
+    else if (f.d === 'tomorrow') list = list.filter(b => b.booking_date === tomorrow);
+    else if (f.d === 'active') list = list.filter(b => b.status === 'active');
+    if (f.q) list = list.filter(b => { const c = fCust(b.customer_id) || {}; return [c.code, c.company_name, c.phone, fProd(b.product_id).name].join(' ').includes(f.q.trim()); });
+    list.sort((a, b) => (a.booking_date < b.booking_date ? 1 : a.booking_date > b.booking_date ? -1 : b.no - a.no));
+    const tb = list.filter(b => b.status !== 'cancelled');
+    body = `<div class="toolbar">
+        <div class="seg">${[['today', 'النهارده'], ['tomorrow', 'بكره'], ['active', 'كل النشط'], ['all', 'الكل']].map(([k, l]) => `<button data-d="${k}" class="${f.d === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <label class="field-inline">${ic('search')}<input id="fq" placeholder="ID العميل أو الاسم" value="${escA(f.q)}"></label>
+        <div class="spacer"></div><button class="btn primary" id="fb-new">${ic('plus')} حجز لعميل</button></div>
+      <div class="sums">${[['عدد الحجوزات', tb.length], ['ترلات محجوزة', sum(tb, 'trailers_booked')], ['اتحمل', sum(tb, 'trailers_loaded')], ['باقي', sum(tb.filter(b => b.status === 'active'), b => b.trailers_booked - b.trailers_loaded)]].map(([k, v]) => `<div class="sum"><div class="k">${k}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
+      <div class="card" style="padding:8px">${fTable([
+        ['م', b => num(b.no), 'c'], ['تاريخ التحميل', b => num(dmy(b.booking_date))],
+        ['العميل', b => { const c = fCust(b.customer_id) || {}; return `<b>${esc(c.company_name || '—')}</b><span class="small ltr">${esc(c.code || '')}</span>`; }],
+        ['المقاس', b => esc(fProd(b.product_id).name)],
+        ['الترلات', b => `<b>${num(b.trailers_booked)}</b> <span class="muted">— اتحمل ${num(b.trailers_loaded)} — باقي ${num(Math.max(b.trailers_booked - b.trailers_loaded, 0))}</span>`],
+        ['الحالة', b => stTag(ST_BOOK, b.status)]], list, 'bk', 'مفيش حجوزات في الفترة دي')}</div>`;
+  } else {
+    let list = F.customers.slice();
+    if (f.tab === 'pd') list = list.filter(c => c.status === 'pending');
+    if (f.q) list = list.filter(c => [c.code, c.company_name, c.phone, c.vat_no].join(' ').includes(f.q.trim()));
+    body = `<div class="toolbar">
+        <label class="field-inline">${ic('search')}<input id="fq" placeholder="بحث بالاسم أو الجوال أو ID" value="${escA(f.q)}"></label>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="fc-link">${ic('link')} رابط بوابة العملاء</button>
+        <button class="btn primary" id="fc-new">${ic('plus')} عميل جديد</button></div>
+      <div class="card" style="padding:8px">${fTable([
+        ['ID', c => `<b class="ltr">${esc(c.code)}</b>`], ['الشركة', c => `<b>${esc(c.company_name)}</b><span class="small">${esc(c.contact_name || '')}</span>`],
+        ['الجوال', c => `<span class="ltr">${esc(c.phone)}</span>`], ['الحد اليومي', c => `<span class="small" style="display:inline">${esc(fLimitTxt(c))}</span>`],
+        ['الرصيد المستحق', c => num(fmt(fBalance(c))), 'n'], ['الحالة', c => stTag(ST_CUST, c.status)]], list, 'cu', f.tab === 'pd' ? 'مفيش عملاء بانتظار الموافقة' : 'مفيش عملاء لسه')}</div>`;
+  }
+  $('#view').innerHTML = fTabs(f.tab, [['bk', 'الحجوزات'], ['cu', 'العملاء'], ['pd', 'بانتظار الموافقة', cnt.custPending]], 'stab2') + body;
+  $('#view').querySelectorAll('[data-stab2]').forEach(b => (b.onclick = () => { f.tab = b.dataset.stab2; f.q = ''; renderFSales(); }));
+  $('#view').querySelectorAll('[data-d]').forEach(b => (b.onclick = () => { f.d = b.dataset.d; renderFSales(); }));
+  const q = $('#fq'); if (q) q.oninput = () => { f.q = q.value; clearTimeout(renderFSales._t); renderFSales._t = setTimeout(() => { renderFSales(); const n = $('#fq'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 220); };
+  if ($('#fb-new')) $('#fb-new').onclick = () => openFBooking();
+  if ($('#fc-new')) $('#fc-new').onclick = () => openFCustomer();
+  if ($('#fc-link')) $('#fc-link').onclick = () => { const u = new URL('portal.html', location.href).href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('اتنسخ رابط البوابة'), () => prompt('رابط بوابة العملاء', u)); };
+  $('#view').querySelectorAll('tr[data-bk]').forEach(tr => (tr.onclick = () => openFBookingView(tr.dataset.bk)));
+  $('#view').querySelectorAll('tr[data-cu]').forEach(tr => (tr.onclick = () => openFCustomer(tr.dataset.cu)));
+}
+
+function openFBooking(custId) {
+  const F = FD(), custs = F.customers.filter(c => c.status === 'approved'), today = todayIso();
+  openSheet(`<h3>حجز ترلات لعميل</h3>
+    <form class="form" id="fbk"><label class="wide">العميل *<select name="c" required><option value="">— اختر —</option>${custs.map(c => `<option value="${c.id}" ${c.id === custId ? 'selected' : ''}>${esc(c.code)} – ${esc(c.company_name)}</option>`).join('')}</select></label>
+      <label>المقاس *<select name="p" required>${F.products.filter(p => p.is_active).map(p => { const s = fStock(p); return `<option value="${p.id}">${esc(p.name)} (متاح ${s.trailers} ترلة)</option>`; }).join('')}</select></label>
+      <label>عدد الترلات *<input name="n" type="number" min="1" step="1" value="1" required></label>
+      <label>تاريخ التحميل *<input name="d" type="date" value="${today}" required></label>
+      <label>ملاحظات<input name="notes"></label></form>
+    <div class="notice" style="margin-top:12px" id="fbk-hint"></div>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="fbk-save">تأكيد الحجز</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  const fm = $('#fbk'), hint = () => {
+    const c = fCust(fm.elements.c.value), p = fProd(fm.elements.p.value), s = fStock(p);
+    if (!c) { $('#fbk-hint').textContent = 'اختر العميل الأول'; return; }
+    const used = fUsedToday(c, fm.elements.d.value);
+    $('#fbk-hint').innerHTML = `المتاح من المخزون: <b>${num(s.trailers)}</b> ترلة · حد العميل: ${esc(fLimitTxt(c))} · محجوز له في اليوم ده: <b>${num(used)}</b>. (المبيعات تقدر تتعدى حد العميل، بس مش المخزون.)`;
+  };
+  ['c', 'p', 'd'].forEach(n => fm.elements[n].addEventListener('change', hint)); hint();
+  $('#fbk-save').onclick = async () => {
+    if (!fm.reportValidity()) return;
+    const done = fBusy($('#fbk-save'), 'جاري الحجز…');
+    try {
+      await fMutate('create_factory_booking', { p_company_id: S.companyId, p_product_id: fm.elements.p.value, p_booking_date: fm.elements.d.value, p_trailers: Number(fm.elements.n.value), p_notes: fm.elements.notes.value, p_customer_id: fm.elements.c.value }, 'اتسجل الحجز');
+      closeSheet();
+    } catch (e) { done(); fErr(e.message); }
+  };
+}
+function openFBookingView(id) {
+  const F = FD(), b = F.bookings.find(x => x.id === id); if (!b) return;
+  const c = fCust(b.customer_id) || {}, p = fProd(b.product_id), loads = F.loadings.filter(l => l.booking_id === b.id);
+  const canEdit = ['admin', 'sales'].includes(fRole());
+  openSheet(`<h3>حجز رقم ${num(b.no)} ${stTag(ST_BOOK, b.status)}</h3>
+    <div class="fdl"><div><span>العميل</span><b>${esc(c.company_name || '—')} <span class="ltr muted">${esc(c.code || '')}</span></b></div><div><span>تاريخ التحميل</span><b>${num(dmy(b.booking_date))}</b></div>
+      <div><span>المقاس</span><b>${esc(p.name)}</b></div><div><span>الترلات</span><b>${num(b.trailers_booked)} — اتحمل ${num(b.trailers_loaded)} — باقي ${num(Math.max(b.trailers_booked - b.trailers_loaded, 0))}</b></div>
+      ${b.notes ? `<div class="wide"><span>ملاحظات</span><b>${esc(b.notes)}</b></div>` : ''}</div>
+    <h4 style="margin:16px 0 6px">التحميلات</h4>
+    ${fTable([['السند', l => `<b class="ltr">${dnLabel(l)}</b>`], ['التاريخ', l => num(dmy(l.loading_date))], ['ترلات', l => num(l.trailers_count), 'c'], ['اللوحة', l => esc(l.truck_plate)], ['السند الورقي', l => `<span class="ltr">${esc(l.paper_slip_no)}</span>`], ['المبلغ', l => num(fmt(l.net_amount)), 'n']], loads, '', 'لسه ما اتحملش حاجة')}
+    <div class="err" id="form-err"></div>
+    <div class="foot">${b.status === 'active' && ['admin', 'loader', 'sales'].includes(fRole()) ? `<button class="btn green" id="fbv-load">${ic('truck')} تحميل ترلة</button>` : ''}
+      <div class="spacer"></div>${b.status === 'active' && canEdit ? `<button class="btn danger" id="fbv-cancel">${b.trailers_loaded > 0 ? 'إقفال الباقي' : 'إلغاء الحجز'}</button>` : ''}<button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+  if ($('#fbv-load')) $('#fbv-load').onclick = () => openFLoad(b.id);
+  if ($('#fbv-cancel')) $('#fbv-cancel').onclick = async () => {
+    const done = fBusy($('#fbv-cancel'));
+    try { await fMutate('cancel_factory_booking', { p_booking_id: b.id }, b.trailers_loaded > 0 ? 'اتقفل الحجز' : 'اتلغى الحجز'); closeSheet(); } catch (e) { done(); fErr(e.message); }
+  };
+}
+
+function openFCustomer(id) {
+  const F = FD(), c = id ? fCust(id) : null, isNew = !c, rec = c || { status: 'approved', product_limits: {}, custom_prices: {}, opening_balance: 0 };
+  const canEdit = ['admin', 'sales', 'accountant'].includes(fRole());
+  const prods = F.products.filter(p => p.is_active);
+  const st = c ? fStatement(c) : null;
+  const bookings = c ? F.bookings.filter(b => b.customer_id === c.id).slice(0, 8) : [];
+  const cur = S.filters.fcard = (S.filters.fcard && S.filters.fcard.id === id) ? S.filters.fcard : { id, t: 'info' };
+  const tabsHtml = isNew ? '' : fTabs(cur.t, [['info', 'البيانات والحدود'], ['st', 'كشف الحساب'], ['bk', 'الحجوزات']], 'ct');
+  let inner = '';
+  if (isNew || cur.t === 'info') {
+    inner = `<form class="form" id="fcu">
+      <label>اسم الشركة *<input name="company_name" value="${escA(rec.company_name || '')}" required></label>
+      <label>رقم الجوال *<input name="phone" dir="ltr" inputmode="tel" value="${escA(rec.phone || '')}" required></label>
+      <label>اسم المسؤول<input name="contact_name" value="${escA(rec.contact_name || '')}"></label>
+      <label>الحالة<select name="status">${['approved', 'pending', 'suspended'].map(s => `<option value="${s}" ${rec.status === s ? 'selected' : ''}>${ST_CUST[s][0]}</option>`).join('')}</select></label>
+      <label>الرقم الضريبي<input name="vat_no" dir="ltr" value="${escA(rec.vat_no || '')}"></label>
+      <label>السجل التجاري<input name="cr_no" dir="ltr" value="${escA(rec.cr_no || '')}"></label>
+      <div class="wide fbox"><b>الحد اليومي للحجز (ترلات)</b><div class="muted" style="font-size:12px;margin:2px 0 8px">سيبه فاضي = مفيش حد. العميل اللي مالوش أي حد مش هيقدر يحجز من البوابة.</div>
+        <div class="flim"><label>كل المقاسات مع بعض<input name="daily_trailer_limit" type="number" min="0" step="1" value="${rec.daily_trailer_limit ?? ''}"></label>
+        ${prods.map(p => `<label>${esc(p.size_label || p.name)}<input data-lim="${p.id}" type="number" min="0" step="1" value="${escA(rec.product_limits[p.id] ?? '')}"></label>`).join('')}</div></div>
+      <div class="wide fbox"><b>سعر خاص للعميل (ر.س للبلوكة، بدون ضريبة)</b><div class="muted" style="font-size:12px;margin:2px 0 8px">فاضي = سعر المصنع العادي</div>
+        <div class="flim">${prods.map(p => `<label>${esc(p.size_label || p.name)} <span class="muted">(${fmt(p.unit_price)})</span><input data-price="${p.id}" type="number" min="0" step="0.0001" value="${escA(rec.custom_prices[p.id] ?? '')}"></label>`).join('')}</div></div>
+      <label>الرصيد الافتتاحي<input name="opening_balance" type="number" step="0.01" value="${escA(rec.opening_balance ?? 0)}"></label>
+      <label>ملاحظات<input name="notes" value="${escA(rec.notes || '')}"></label>
+    </form>`;
+  } else if (cur.t === 'st') {
+    inner = `<div class="sums">${[['المسحوبات', fmt(st.dr)], ['المدفوع', fmt(st.cr)], ['الرصيد المستحق', fmt(st.balance)]].map(([k, v]) => `<div class="sum"><div class="k">${k}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
+      ${fStatementTable(st)}`;
+  } else {
+    inner = fTable([['م', b => num(b.no), 'c'], ['التاريخ', b => num(dmy(b.booking_date))], ['المقاس', b => esc(fProd(b.product_id).name)], ['ترلات', b => `${num(b.trailers_booked)} / اتحمل ${num(b.trailers_loaded)}`], ['الحالة', b => stTag(ST_BOOK, b.status)]], bookings, '', 'مفيش حجوزات');
+  }
+  openSheet(`<h3>${isNew ? 'عميل جديد' : `كارت العميل <span class="ltr muted" style="font-size:14px">${esc(c.code)}</span> ${stTag(ST_CUST, c.status)}`}</h3>
+    ${!isNew ? `<div class="sub" style="margin:-8px 0 10px">${esc(c.company_name)} · الرصيد المستحق <b>${num(fmt(st.balance))}</b> ر.س · ${c.user_id ? 'له دخول على البوابة' : 'مالوش دخول على البوابة لسه'}</div>` : ''}
+    ${tabsHtml}${inner}
+    <div class="err" id="form-err"></div>
+    <div class="foot">
+      ${(isNew || cur.t === 'info') && canEdit ? `<button class="btn primary" id="fcu-save">حفظ الكارت</button>` : ''}
+      ${!isNew && c.status === 'pending' && canEdit ? `<button class="btn green" id="fcu-ok">${ic('check')} موافقة وتفعيل</button>` : ''}
+      ${!isNew && c.status === 'approved' && canEdit ? `<button class="btn ghost" id="fcu-stop">إيقاف</button>` : ''}
+      ${!isNew && c.status === 'suspended' && canEdit ? `<button class="btn green" id="fcu-ok">إعادة التفعيل</button>` : ''}
+      ${!isNew && ['admin', 'sales'].includes(fRole()) ? `<button class="btn dark" id="fcu-pw">${ic('key')} كلمة سر جديدة</button>` : ''}
+      ${!isNew && cur.t === 'st' ? `<button class="btn dark" id="fcu-print">${ic('print')} طباعة الكشف</button>` : ''}
+      ${!isNew && c.status === 'approved' && ['admin', 'sales'].includes(fRole()) ? `<button class="btn ghost" id="fcu-book">${ic('plus')} حجز</button>` : ''}
+      <div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+  $('#sheet').querySelectorAll('[data-ct]').forEach(b => (b.onclick = () => { cur.t = b.dataset.ct; openFCustomer(id); }));
+  const collect = statusOverride => {
+    const fm = $('#fcu');
+    if (!fm) return { id: c.id, company_name: c.company_name, phone: c.phone, contact_name: c.contact_name || '', status: statusOverride || c.status, vat_no: c.vat_no || '', cr_no: c.cr_no || '',
+      daily_trailer_limit: c.daily_trailer_limit === null || c.daily_trailer_limit === undefined ? '' : c.daily_trailer_limit, product_limits: c.product_limits || {}, custom_prices: c.custom_prices || {}, opening_balance: fN(c.opening_balance), notes: c.notes || '' };
+    const e = fm.elements, lim = {}, pr = {};
+    fm.querySelectorAll('[data-lim]').forEach(i => { if (i.value !== '') lim[i.dataset.lim] = Number(i.value); });
+    fm.querySelectorAll('[data-price]').forEach(i => { if (i.value !== '') pr[i.dataset.price] = Number(i.value); });
+    return { id: c ? c.id : '', company_name: e.company_name.value.trim(), phone: e.phone.value.trim(), contact_name: e.contact_name.value.trim(), status: statusOverride || e.status.value,
+      vat_no: e.vat_no.value.trim(), cr_no: e.cr_no.value.trim(), daily_trailer_limit: e.daily_trailer_limit.value === '' ? '' : Number(e.daily_trailer_limit.value),
+      product_limits: lim, custom_prices: pr, opening_balance: Number(e.opening_balance.value || 0), notes: e.notes.value.trim() };
+  };
+  const save = async (btn, statusOverride, msg) => {
+    const r = collect(statusOverride);
+    if (!r.company_name || !r.phone) return fErr('اكتب اسم الشركة ورقم الجوال');
+    if (r.status === 'approved' && r.daily_trailer_limit === '' && !Object.keys(r.product_limits).length && statusOverride) {
+      if (!confirm('العميل ده مالوش حد يومي، فمش هيقدر يحجز من البوابة. تكمل الموافقة؟')) return;
+    }
+    const done = fBusy(btn);
+    try { const saved = await fMutate('save_factory_customer_card', { p_company_id: S.companyId, p_record: r }, msg || 'اتحفظ كارت العميل'); openFCustomer(saved.id); } catch (e) { done(); fErr(e.message); }
+  };
+  if ($('#fcu-save')) $('#fcu-save').onclick = () => save($('#fcu-save'));
+  if ($('#fcu-ok')) $('#fcu-ok').onclick = () => save($('#fcu-ok'), 'approved', 'اتفعّل حساب العميل');
+  if ($('#fcu-stop')) $('#fcu-stop').onclick = () => save($('#fcu-stop'), 'suspended', 'اتوقف حساب العميل');
+  if ($('#fcu-book')) $('#fcu-book').onclick = () => openFBooking(c.id);
+  if ($('#fcu-print')) $('#fcu-print').onclick = () => printNow(fStatementReport(c));
+  if ($('#fcu-pw')) $('#fcu-pw').onclick = () => openFResetPw(c);
+}
+function fStatementTable(st) {
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th class="n">مدين</th><th class="n">دائن</th><th class="n">الرصيد</th></tr></thead><tbody>
+    <tr style="cursor:default"><td colspan="5"><b>الرصيد الافتتاحي</b></td><td class="n"><b>${num(fmt(st.opening))}</b></td></tr>
+    ${st.rows.map(r => `<tr style="cursor:default"><td>${num(dmy(r.date))}</td><td class="ltr"><b>${esc(r.ref)}</b></td><td>${esc(r.desc)}${r.sub ? `<span class="small">${esc(r.sub)}</span>` : ''}</td><td class="n">${r.dr ? num(fmt(r.dr)) : ''}</td><td class="n">${r.cr ? num(fmt(r.cr)) : ''}</td><td class="n"><b>${num(fmt(r.bal))}</b></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function fStatementReport(c) {
+  const st = fStatement(c);
+  return `${rHead('كشف حساب عميل', st.rows.length ? `${dmy(st.rows[0].date)} – ${dmy(todayIso())}` : dmy(todayIso()))}
+    <div class="r-meta"><div><span class="l">العميل:</span><b>${esc(c.company_name)}</b></div><div><span class="l">ID:</span><b>${esc(c.code)}</b></div><div><span class="l">الرقم الضريبي:</span><b>${num(esc(c.vat_no || '—'))}</b></div></div>
+    ${rTable([{ h: 'التاريخ', w: '12%' }, { h: 'المرجع', w: '13%' }, { h: 'البيان' }, { h: 'مدين', c: 'n', w: '13%' }, { h: 'دائن', c: 'n', w: '13%' }, { h: 'الرصيد', c: 'n', w: '14%' }],
+      [['', '', '<b>الرصيد الافتتاحي</b>', '', '', num(fmt(st.opening))]].concat(st.rows.map(r => [num(dmy(r.date)), `<bdi>${esc(r.ref)}</bdi>`, esc(r.desc) + (r.sub ? `<span class="sm">${esc(r.sub)}</span>` : ''), r.dr ? num(fmt(r.dr)) : '', r.cr ? num(fmt(r.cr)) : '', num(fmt(r.bal))])),
+      ['', '', 'الإجمالي', num(fmt(st.dr)), num(fmt(st.cr)), num(fmt(st.balance))])}
+    ${rNet('الرصيد المستحق على العميل', st.balance)}`;
+}
+function openFResetPw(c) {
+  openSheet(`<h3>كلمة سر جديدة لـ ${esc(c.company_name)}</h3>
+    <p class="sub">العميل هيدخل البوابة برقم الجوال <b class="ltr">${esc(c.phone)}</b> وكلمة السر دي. ${c.user_id ? '' : 'ده هيعمل له حساب دخول جديد.'}</p>
+    <form class="form" id="fpw"><label class="wide">كلمة السر الجديدة (٦ حروف على الأقل)<input name="pw" dir="ltr" minlength="6" required value="${Math.random().toString(36).slice(2, 8)}"></label></form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="fpw-save">حفظ كلمة السر</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  $('#fpw-save').onclick = async () => {
+    const pw = $('#fpw').elements.pw.value.trim();
+    if (pw.length < 6) return fErr('كلمة السر لازم ٦ حروف على الأقل');
+    const done = fBusy($('#fpw-save'));
+    try {
+      const { data, error } = await sb.functions.invoke('portal-auth', { body: { action: 'reset_password', customerId: c.id, newPassword: pw } });
+      if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (_) {} throw new Error(m); }
+      if (data && data.error) throw new Error(data.error);
+      try { await fReload(); } catch (_) {}
+      closeSheet(); render(true);
+      openSheet(`<h3>اتغيرت كلمة السر ✓</h3><p>ابعت للعميل البيانات دي:</p><div class="fbox"><div>الرابط: <b class="ltr">${esc(new URL('portal.html', location.href).href)}</b></div><div>الجوال: <b class="ltr">${esc(c.phone)}</b></div><div>كلمة السر: <b class="ltr">${esc(pw)}</b></div></div><div class="foot"><button class="btn primary" data-close>تمام</button></div>`);
+    } catch (e) { done(); fErr(e.message); }
+  };
+}
+
+/* =================== 3) LOADER SCREEN =================== */
+function renderFLoad() {
+  const F = FD(), f = S.filters.fload = S.filters.fload || { q: '', day: 'today' }, today = todayIso();
+  const target = f.day === 'today' ? today : addDays(today, 1);
+  let list = F.bookings.filter(b => b.status === 'active' && (f.day === 'today' ? b.booking_date <= today : b.booking_date === target));
+  const q = f.q.trim().toUpperCase();
+  if (q) list = F.bookings.filter(b => b.status === 'active').filter(b => { const c = fCust(b.customer_id) || {}; return String(c.code || '').toUpperCase().includes(q) || String(c.code || '').replace(/\D/g, '').replace(/^0+/, '') === q.replace(/\D/g, '').replace(/^0+/, '') || String(c.company_name || '').includes(f.q.trim()); });
+  list.sort((a, b) => (a.booking_date < b.booking_date ? -1 : a.booking_date > b.booking_date ? 1 : a.no - b.no));
+  const doneToday = F.loadings.filter(l => l.loading_date === today);
+  $('#view').innerHTML = `<div class="floader">
+    <label class="fl-search">${ic('search')}<input id="fl-q" placeholder="اكتب ID العميل… مثلاً 12 أو C-0012" value="${escA(f.q)}" inputmode="text" autocomplete="off"></label>
+    <div class="seg fl-seg">${[['today', 'حجوزات النهارده'], ['tomorrow', 'بكره']].map(([k, l]) => `<button data-day="${k}" class="${f.day === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="fl-list">${list.map(b => { const c = fCust(b.customer_id) || {}, p = fProd(b.product_id), rem = b.trailers_booked - b.trailers_loaded;
+      return `<div class="fl-card"><div class="fl-top"><span class="fl-id ltr">${esc(c.code || '')}</span><b>${esc(c.company_name || '—')}</b>${b.booking_date < today ? `<span class="tag no">متأخر من ${num(dm(b.booking_date))}</span>` : ''}</div>
+        <div class="fl-mid"><b>${num(b.trailers_booked)} ترلات بلوك ${esc(p.size_label || p.name)}</b> — اتحمل ${num(b.trailers_loaded)} — <span class="fl-rem">باقي ${num(rem)}</span></div>
+        <div class="fl-dots">${Array.from({ length: b.trailers_booked }, (_, i) => `<span class="${i < b.trailers_loaded ? 'on' : ''}"></span>`).join('')}</div>
+        <button class="fl-btn" data-load="${b.id}">${ic('truck')} تحميل ترلة</button></div>`; }).join('') || `<div class="empty fl-empty">${q ? 'مفيش حجز نشط للعميل ده' : 'مفيش حجوزات للتحميل'}</div>`}</div>
+    <h3 class="fl-h">اتحمل النهارده (${num(doneToday.reduce((s, l) => s + fN(l.trailers_count), 0))} ترلة)</h3>
+    <div class="fl-done">${doneToday.map(l => `<div class="item"><span class="ic green">${ic('check')}</span><div style="min-width:0"><div class="tt">${esc(fCustName(l.customer_id))}</div><div class="ss">${esc(fProd(l.product_id).name)} · لوحة ${esc(l.truck_plate || '—')} · سند ${esc(l.paper_slip_no)}</div></div><div class="am ltr">${dnLabel(l)}</div></div>`).join('') || '<div class="empty">لسه مفيش</div>'}</div>
+  </div>`;
+  const inp = $('#fl-q');
+  inp.oninput = () => { f.q = inp.value; clearTimeout(renderFLoad._t); renderFLoad._t = setTimeout(() => { renderFLoad(); const n = $('#fl-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
+  $('#view').querySelectorAll('[data-day]').forEach(b => (b.onclick = () => { f.day = b.dataset.day; renderFLoad(); }));
+  $('#view').querySelectorAll('[data-load]').forEach(b => (b.onclick = () => openFLoad(b.dataset.load)));
+}
+function openFLoad(bookingId) {
+  const b = FD().bookings.find(x => x.id === bookingId); if (!b) return;
+  const c = fCust(b.customer_id) || {}, p = fProd(b.product_id), rem = b.trailers_booked - b.trailers_loaded;
+  openSheet(`<div class="fl-sheet"><h3>تحميل لـ ${esc(c.company_name || '')} <span class="ltr muted">${esc(c.code || '')}</span></h3>
+    <div class="fl-mid">${esc(p.name)} — باقي <b>${num(rem)}</b> من ${num(b.trailers_booked)}</div>
+    <form id="fld" class="fl-form">
+      <label>عدد الترلات<div class="fl-step"><button type="button" data-st="-1">−</button><input name="n" type="number" min="1" max="${rem}" value="1" readonly><button type="button" data-st="1">+</button></div></label>
+      <label>رقم السند الورقي *<input name="slip" inputmode="numeric" required autocomplete="off"></label>
+      <label>رقم اللوحة<input name="plate" autocomplete="off"></label>
+      <label>اسم السواق<input name="driver" autocomplete="off"></label>
+    </form>
+    <div class="err" id="form-err"></div>
+    <button class="fl-btn big" id="fld-ok">${ic('check')} تم التحميل</button>
+    <button class="btn ghost" data-close style="width:100%;justify-content:center;margin-top:8px">رجوع</button></div>`);
+  const fm = $('#fld');
+  fm.querySelectorAll('[data-st]').forEach(bt => (bt.onclick = () => { const n = fm.elements.n; n.value = Math.max(1, Math.min(rem, Number(n.value) + Number(bt.dataset.st))); }));
+  setTimeout(() => fm.elements.slip.focus(), 60);
+  $('#fld-ok').onclick = async () => {
+    if (!fm.elements.slip.value.trim()) return fErr('اكتب رقم السند الورقي');
+    const done = fBusy($('#fld-ok'), 'جاري التسجيل…');
+    try {
+      const r = await fMutate('record_factory_loading', { p_company_id: S.companyId, p_booking_id: b.id, p_trailers: Number(fm.elements.n.value), p_paper_slip_no: fm.elements.slip.value.trim(), p_truck_plate: fm.elements.plate.value.trim(), p_driver_name: fm.elements.driver.value.trim(), p_loading_date: todayIso(), p_notes: '' });
+      closeSheet();
+      toast(`اتسجل سند التسليم ${r && r.loading ? dnLabel(r.loading) : ''} ✓`);
+    } catch (e) { done(); fErr(e.message); }
+  };
+}
+
+/* =================== 4) PRODUCTION =================== */
+function renderFProd() {
+  const F = FD(), f = S.filters.fprod = S.filters.fprod || { tab: 'log' };
+  let body = '';
+  if (f.tab === 'log') {
+    body = `<div class="toolbar"><div class="spacer"></div><button class="btn primary" id="fp-new">${ic('plus')} تسجيل إنتاج اليوم</button></div>
+      <div class="card" style="padding:8px">${fTable([['م', p => num(p.no), 'c'], ['التاريخ', p => num(dmy(p.date))], ['المنتج', p => `<b>${esc(fProd(p.product_id).name)}</b>`],
+        ['البلوك', p => `<b>${num(fmt0(p.blocks_produced))}</b>`, 'n'], ['المواد المخصومة', p => `<span class="small" style="display:inline">${p.consumed_materials.map(m => `${esc(m.name)} ${fmt(m.qty)} ${esc(m.unit)}`).join(' · ') || '—'}</span>`],
+        ['التكلفة', p => num(fmt(p.total_cost)), 'n']], F.production, 'pr', 'لسه مفيش إنتاج متسجل')}</div>`;
+  } else {
+    const mats = F.materials.filter(m => m.is_active);
+    body = `<div class="notice">اكتب الجرد الفعلي لكل مادة، والجدول هيحسبلك الفرق بين الموجود فعلاً والمفروض يكون موجود حسب المعادلة. الفرق بالسالب = هدر أو استهلاك أكتر من المعادلة. (الأرقام دي للمقارنة بس ومش بتتحفظ.)</div>
+      <div class="card" style="padding:8px"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>المادة</th><th class="n">أول المدة</th><th class="n">المشتريات</th><th class="n">المستهلك بالمعادلة</th><th class="n">الرصيد الدفتري</th><th>الجرد الفعلي</th><th class="n">الفرق</th></tr></thead><tbody>
+      ${mats.map(m => { const b = fMatBal(m); return `<tr style="cursor:default"><td><b>${esc(m.name)}</b><span class="small">${esc(m.unit)}</span></td><td class="n">${num(fmt(b.opening))}</td><td class="n">${num(fmt(b.inQty))}</td><td class="n">${num(fmt(b.used))}</td><td class="n"><b>${num(fmt(b.bal))}</b></td>
+        <td><input class="fcount" data-bal="${b.bal}" data-used="${b.used}" type="number" step="0.01" placeholder="الكمية الفعلية"></td><td class="n fvar">—</td></tr>`; }).join('')}</tbody></table></div></div>`;
+  }
+  $('#view').innerHTML = fWarnBox() + fTabs(f.tab, [['log', 'سجل الإنتاج'], ['waste', 'الاستهلاك الفعلي مقابل المعادلة']], 'ptab') + body;
+  fWireGo();
+  $('#view').querySelectorAll('[data-ptab]').forEach(b => (b.onclick = () => { f.tab = b.dataset.ptab; renderFProd(); }));
+  if ($('#fp-new')) $('#fp-new').onclick = () => openFProduction();
+  $('#view').querySelectorAll('tr[data-pr]').forEach(tr => (tr.onclick = () => openFProduction(F.production.find(p => p.id === tr.dataset.pr))));
+  $('#view').querySelectorAll('.fcount').forEach(i => (i.oninput = () => {
+    const td = i.closest('tr').querySelector('.fvar');
+    if (i.value === '') { td.textContent = '—'; td.className = 'n fvar'; return; }
+    const v = r2(Number(i.value) - Number(i.dataset.bal)), used = Number(i.dataset.used);
+    td.innerHTML = `${num(fmt(v))}${used > 0 ? `<span class="small">${num((v / used * 100).toFixed(1) + '%')} من المستهلك</span>` : ''}`;
+    td.className = 'n fvar ' + (v < -0.005 ? 'diff-bad' : 'diff-ok');
+  }));
+}
+function openFProduction(rec) {
+  const F = FD(), isNew = !rec, prods = F.products.filter(p => p.is_active || (rec && p.id === rec.product_id));
+  rec = rec || { date: todayIso(), product_id: (prods[0] || {}).id, blocks_produced: '' };
+  openSheet(`<h3>${isNew ? 'تسجيل إنتاج' : 'تعديل إنتاج رقم ' + rec.no}</h3>
+    <form class="form" id="fpr"><label>التاريخ *<input name="date" type="date" value="${escA(rec.date)}" required></label>
+      <label>المنتج *<select name="product_id">${prods.map(p => `<option value="${p.id}" ${p.id === rec.product_id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label class="wide">عدد البلوك اللي اتنتج *<input name="blocks" type="number" min="1" step="1" inputmode="numeric" value="${escA(rec.blocks_produced)}" required></label>
+      <label class="wide">ملاحظات<input name="notes" value="${escA(rec.notes || '')}"></label></form>
+    <div id="fpr-prev" class="fbox" style="margin-top:12px"></div>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="fpr-save">حفظ</button><div class="spacer"></div>${isNew ? '' : '<button class="btn danger" id="fpr-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
+  const fm = $('#fpr'), prev = () => {
+    const p = fProd(fm.elements.product_id.value), n = Number(fm.elements.blocks.value || 0), rc = fRecipe(p);
+    if (!rc.length) { $('#fpr-prev').innerHTML = `<b>مفيش معادلة خلطة للمنتج ده</b><div class="muted">الإنتاج هيزود المخزون بس من غير ما يخصم مواد أو يتعمله قيد تكلفة.</div>`; return; }
+    $('#fpr-prev').innerHTML = `<b>المواد اللي هتتخصم تلقائي</b>` + rc.map(r => {
+      const m = fMat(r.material_id), need = n / (fN(p.recipe_batch_blocks) || 1) * fN(r.qty_per_batch);
+      const old = rec.id ? (rec.consumed_materials || []).filter(c => c.material_id === m.id).reduce((s, c) => s + fN(c.qty), 0) : 0;
+      const bal = fMatBal(m).bal + old, ok = need <= bal + 0.001;
+      return `<div class="fprev ${ok ? '' : 'bad'}"><span>${esc(m.name)}</span><span>${num(fmt(need))} ${esc(m.unit)}</span><span class="muted">المتاح ${num(fmt(bal))}</span></div>`;
+    }).join('');
+  };
+  fm.elements.product_id.onchange = prev; fm.elements.blocks.oninput = prev; prev();
+  $('#fpr-save').onclick = async () => {
+    if (!fm.reportValidity()) return;
+    const done = fBusy($('#fpr-save'));
+    try { await fMutate('save_factory_production', { p_company_id: S.companyId, p_record: { id: rec.id || '', date: fm.elements.date.value, product_id: fm.elements.product_id.value, blocks_produced: Number(fm.elements.blocks.value), notes: fm.elements.notes.value } }, 'اتسجل الإنتاج واتخصمت المواد'); closeSheet(); }
+    catch (e) { done(); fErr(e.message); }
+  };
+  if ($('#fpr-del')) $('#fpr-del').onclick = async () => {
+    if (!confirm('تحذف سجل الإنتاج ده؟ المواد هترجع للمخزون.')) return;
+    try { await fMutate('delete_factory_production', { p_company_id: S.companyId, p_id: rec.id }, 'اتحذف'); closeSheet(); } catch (e) { fErr(e.message); }
+  };
+}
+
+/* =================== 5) PURCHASES =================== */
+function renderFPurch() {
+  const F = FD();
+  $('#view').innerHTML = `<div class="grid">
+    <section class="card s12"><div class="card-head"><div><h3>حاسبة الطاقة الإنتاجية</h3><div class="sub">تقدر تنتج تقريباً كام بلوكة بالمواد اللي في المخزن دلوقتي</div></div></div>${fCapacityHtml()}</section>
+    <section class="s12"><div class="toolbar"><div class="sums" style="margin:0;flex:1">${[['عدد الشحنات', F.purchases.length], ['قبل الضريبة', fmt(sum(F.purchases, 'net'))], ['الضريبة', fmt(sum(F.purchases, 'vat'))], ['الإجمالي', fmt(sum(F.purchases, 'total'))]].map(([k, v]) => `<div class="sum"><div class="k">${k}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
+      <button class="btn primary" id="fu-new">${ic('plus')} تسجيل شحنة مواد</button></div>
+    <div class="card" style="padding:8px">${fTable([['م', p => num(p.no), 'c'], ['التاريخ', p => num(dmy(p.date))], ['المورد', p => esc(p.supplier || '—')], ['المادة', p => `<b>${esc(fMat(p.material_id).name)}</b>`],
+      ['الكمية', p => `${num(fmt(p.qty))} ${esc(fMat(p.material_id).unit)}`, 'n'], ['سعر الوحدة', p => num(fmt(p.unit_cost)), 'n'], ['الضريبة', p => num(fmt(p.vat)), 'n'], ['الإجمالي', p => `<b>${num(fmt(p.total))}</b>`, 'n'],
+      ['الدفع', p => `<span class="tag ${p.pay_status === 'آجل' ? 'no' : 'ok'}">${esc(p.pay_status)}</span><span class="small">${esc(p.pay_method)}</span>`]], F.purchases, 'pu', 'لسه مفيش مشتريات')}</div></section></div>`;
+  $('#fu-new').onclick = () => openFPurchase();
+  $('#view').querySelectorAll('tr[data-pu]').forEach(tr => (tr.onclick = () => openFPurchase(F.purchases.find(p => p.id === tr.dataset.pu))));
+}
+function openFPurchase(rec) {
+  const F = FD(), isNew = !rec, vr = fN((F.settings || {}).vat_rate || 15), mats = F.materials.filter(m => m.is_active || (rec && m.id === rec.material_id));
+  rec = rec || { date: todayIso(), material_id: (mats[0] || {}).id, qty: '', unit_cost: '', vat: 0, pay_status: 'مدفوع', pay_method: 'تحويل', supplier: '', doc_no: '' };
+  const methods = ['تحويل', 'نقدي', 'شيك'];
+  openSheet(`<h3>${isNew ? 'شحنة مواد خام داخلة' : 'تعديل شحنة رقم ' + rec.no}</h3>
+    <form class="form" id="fpu"><label>التاريخ *<input name="date" type="date" value="${escA(rec.date)}" required></label>
+      <label>المورد<input name="supplier" value="${escA(rec.supplier)}" list="fsup"><datalist id="fsup">${[...new Set(F.purchases.map(p => p.supplier).filter(Boolean))].map(s => `<option value="${escA(s)}">`).join('')}</datalist></label>
+      <label>المادة *<select name="material_id">${mats.map(m => `<option value="${m.id}" ${m.id === rec.material_id ? 'selected' : ''}>${esc(m.name)} (${esc(m.unit)})</option>`).join('')}</select></label>
+      <label>الكمية *<input name="qty" type="number" step="0.001" min="0" value="${escA(rec.qty)}" required></label>
+      <label>سعر الوحدة (بدون ضريبة) *<input name="unit_cost" type="number" step="0.0001" min="0" value="${escA(rec.unit_cost)}" required></label>
+      <label>الضريبة<input name="vat" type="number" step="0.01" min="0" value="${escA(rec.vat)}"></label>
+      <label class="check wide"><input type="checkbox" id="fpu-tax" ${isNew || fN(rec.vat) > 0 ? 'checked' : ''}> فاتورة ضريبية – احسب ${vr}% تلقائي</label>
+      <label>حالة الدفع<select name="pay_status">${['مدفوع', 'آجل'].map(s => `<option ${s === rec.pay_status ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
+      <label>طريقة الدفع<select name="pay_method">${options(methods, rec.pay_method)}</select></label>
+      <label class="wide">رقم الفاتورة / المستند<input name="doc_no" value="${escA(rec.doc_no || '')}"></label></form>
+    <div class="fbox" id="fpu-tot" style="margin-top:10px"></div>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="fpu-save">حفظ</button><div class="spacer"></div>${isNew ? '' : '<button class="btn danger" id="fpu-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
+  const fm = $('#fpu'), e = fm.elements, calc = () => {
+    const net = r2(Number(e.qty.value || 0) * Number(e.unit_cost.value || 0));
+    if ($('#fpu-tax').checked) e.vat.value = r2(net * vr / 100).toFixed(2);
+    $('#fpu-tot').innerHTML = `قبل الضريبة <b>${num(fmt(net))}</b> · الضريبة <b>${num(fmt(e.vat.value))}</b> · الإجمالي <b>${num(fmt(net + Number(e.vat.value || 0)))}</b> ر.س`;
+  };
+  [e.qty, e.unit_cost, e.vat].forEach(i => i.addEventListener('input', calc));
+  $('#fpu-tax').onchange = () => { if (!$('#fpu-tax').checked) e.vat.value = 0; calc(); };
+  calc();
+  $('#fpu-save').onclick = async () => {
+    if (!fm.reportValidity()) return;
+    const net = r2(Number(e.qty.value) * Number(e.unit_cost.value)), vat = r2(e.vat.value);
+    const done = fBusy($('#fpu-save'));
+    try { await fMutate('save_factory_purchase', { p_company_id: S.companyId, p_record: { id: rec.id || '', date: e.date.value, supplier: e.supplier.value, material_id: e.material_id.value, qty: Number(e.qty.value), unit_cost: Number(e.unit_cost.value), net, vat, total: r2(net + vat), pay_status: e.pay_status.value, pay_method: e.pay_method.value, doc_no: e.doc_no.value } }, 'اتسجلت الشحنة'); closeSheet(); }
+    catch (x) { done(); fErr(x.message); }
+  };
+  if ($('#fpu-del')) $('#fpu-del').onclick = async () => {
+    if (!confirm('تحذف الشحنة دي؟')) return;
+    try { await fMutate('delete_factory_purchase', { p_company_id: S.companyId, p_id: rec.id }, 'اتحذفت'); closeSheet(); } catch (x) { fErr(x.message); }
+  };
+}
+
+/* =================== 6) STOCK =================== */
+function renderFStock() {
+  const F = FD(), prods = F.products.filter(p => p.is_active), mats = F.materials.filter(m => m.is_active);
+  $('#view').innerHTML = `<div class="grid">
+    <section class="card s12"><div class="card-head"><div><h3>مخزون البلوك الجاهز</h3><div class="sub">أول المدة + الإنتاج − التحميل</div></div></div>
+      ${fTable([['المنتج', p => `<b>${esc(p.name)}</b><span class="small">الترلة = ${num(fmt0(p.blocks_per_trailer))} بلوكة</span>`], ['أول المدة', p => num(fmt0(p.opening_blocks)), 'n'], ['اتنتج', p => num(fmt0(fStock(p).produced)), 'n'], ['اتحمل', p => num(fmt0(fStock(p).loaded)), 'n'],
+        ['المخزون', p => `<b>${num(fmt0(fStock(p).stock))}</b>`, 'n'], ['محجوز', p => num(fmt0(fStock(p).reserved)), 'n'], ['متاح للحجز', p => `<b>${num(fmt0(fStock(p).avail))}</b><span class="small">${num(fStock(p).trailers)} ترلة</span>`, 'n']], prods, '', 'مفيش منتجات')}</section>
+    <section class="card s12"><div class="card-head"><div><h3>مخزون المواد الخام</h3><div class="sub">القيمة بمتوسط التكلفة المرجح</div></div></div>
+      ${fTable([['المادة', m => `<b>${esc(m.name)}</b>`], ['أول المدة', m => num(fmt(fMatBal(m).opening)), 'n'], ['المشتريات', m => num(fmt(fMatBal(m).inQty)), 'n'], ['المستهلك', m => num(fmt(fMatBal(m).used)), 'n'],
+        ['الرصيد', m => `<b>${num(fmt(fMatBal(m).bal))}</b> ${esc(m.unit)}`, 'n'], ['متوسط التكلفة', m => num(fmt(fMatBal(m).avg)), 'n'], ['القيمة', m => num(fmt(fMatBal(m).value)), 'n']], mats, '', 'مفيش مواد')}</section>
+    <section class="card s12"><div class="card-head"><div><h3>الطاقة الإنتاجية المتوقعة</h3></div></div>${fCapacityHtml()}</section></div>`;
+}
+
+/* =================== 7) PAYMENTS + TAX INVOICES =================== */
+function renderFPay() {
+  const F = FD(), f = S.filters.fpay = S.filters.fpay || { tab: 'tr', st: 'pending' }, cnt = fCounts();
+  let body = '';
+  if (f.tab === 'tr') {
+    const list = F.payments.filter(p => f.st === 'all' || p.status === f.st);
+    body = `<div class="toolbar"><div class="seg">${[['pending', 'بانتظار المراجعة'], ['approved', 'معتمد'], ['rejected', 'مرفوض'], ['all', 'الكل']].map(([k, l]) => `<button data-pst="${k}" class="${f.st === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+      <div class="card" style="padding:8px">${fTable([['م', p => num(p.no), 'c'], ['التاريخ', p => num(dmy(p.payment_date))], ['العميل', p => `<b>${esc(fCustName(p.customer_id))}</b><span class="small ltr">${esc((fCust(p.customer_id) || {}).code || '')}</span>`],
+        ['رقم العملية', p => `<span class="ltr">${esc(p.reference_no || '—')}</span>`], ['المبلغ', p => `<b>${num(fmt(p.amount))}</b>`, 'n'], ['الحالة', p => stTag(ST_PAY, p.status) + (p.reject_reason && p.status === 'rejected' ? `<span class="small">${esc(p.reject_reason)}</span>` : '')]], list, 'pa', 'مفيش تحويلات هنا')}</div>`;
+  } else if (f.tab === 'rq') {
+    const list = F.taxInvoices.filter(t => t.status !== 'issued');
+    body = `<div class="card" style="padding:8px">${fTable([['م', t => num(t.no), 'c'], ['تاريخ الطلب', t => num(dmy(t.request_date))], ['العميل', t => `<b>${esc(fCustName(t.customer_id))}</b>`], ['السندات', t => num(t.loading_ids.length), 'c'],
+      ['الإجمالي شامل الضريبة', t => num(fmt(t.total_amount)), 'n'], ['الحالة', t => stTag(ST_TAX, t.status)]], list, 'tq', 'مفيش طلبات فواتير')}</div>`;
+  } else if (f.tab === 'iv') {
+    const list = F.taxInvoices.filter(t => t.status === 'issued');
+    body = `<div class="toolbar"><div class="spacer"></div><button class="btn primary" id="ft-new">${ic('plus')} إصدار فاتورة بدون طلب</button></div>
+      <div class="card" style="padding:8px">${fTable([['الفاتورة', t => `<b class="ltr">${esc(t.invoice_no)}</b>`], ['التاريخ', t => num(dmy(t.issue_date))], ['العميل', t => `<b>${esc(fCustName(t.customer_id))}</b>`],
+      ['قبل الضريبة', t => num(fmt(t.net_amount)), 'n'], ['الضريبة', t => num(fmt(t.vat_amount)), 'n'], ['الإجمالي', t => `<b>${num(fmt(t.total_amount))}</b>`, 'n']], list, 'ti', 'لسه مفيش فواتير صادرة')}</div>`;
+  }
+  $('#view').innerHTML = fTabs(f.tab, [['tr', 'مراجعة التحويلات', cnt.payPending], ['rq', 'طلبات الفواتير', cnt.taxReq], ['iv', 'الفواتير الضريبية']], 'ytab') + body;
+  $('#view').querySelectorAll('[data-ytab]').forEach(b => (b.onclick = () => { f.tab = b.dataset.ytab; renderFPay(); }));
+  $('#view').querySelectorAll('[data-pst]').forEach(b => (b.onclick = () => { f.st = b.dataset.pst; renderFPay(); }));
+  $('#view').querySelectorAll('tr[data-pa]').forEach(tr => (tr.onclick = () => openFPayment(tr.dataset.pa)));
+  $('#view').querySelectorAll('tr[data-tq]').forEach(tr => (tr.onclick = () => openFTaxRequest(tr.dataset.tq)));
+  $('#view').querySelectorAll('tr[data-ti]').forEach(tr => (tr.onclick = () => { const t = F.taxInvoices.find(x => x.id === tr.dataset.ti); if (t) printNow(fTaxInvoiceHtml(t)); }));
+  if ($('#ft-new')) $('#ft-new').onclick = () => openFTaxRequest(null);
+}
+async function openFPayment(id) {
+  const p = FD().payments.find(x => x.id === id); if (!p) return;
+  const c = fCust(p.customer_id) || {}, canReview = ['admin', 'accountant'].includes(fRole());
+  openSheet(`<h3>تحويل رقم ${num(p.no)} ${stTag(ST_PAY, p.status)}</h3>
+    <div class="fdl"><div><span>العميل</span><b>${esc(c.company_name || '—')} <span class="ltr muted">${esc(c.code || '')}</span></b></div><div><span>المبلغ</span><b>${num(fmt(p.amount))} ر.س</b></div>
+      <div><span>تاريخ التحويل</span><b>${num(dmy(p.payment_date))}</b></div><div><span>رقم العملية</span><b class="ltr">${esc(p.reference_no || '—')}</b></div>
+      ${p.notes ? `<div class="wide"><span>ملاحظات العميل</span><b>${esc(p.notes)}</b></div>` : ''}
+      <div class="wide"><span>رصيد العميل الحالي</span><b>${num(fmt(fBalance(c)))} ر.س</b></div></div>
+    <div class="freceipt" id="fp-rc">${p.receipt_path ? 'جاري تحميل صورة التحويل…' : 'العميل ما رفعش صورة'}</div>
+    ${p.status === 'pending' && canReview ? `<form class="form" id="fp-rj" style="margin-top:10px"><label class="wide">سبب الرفض (لو هترفض)<input name="r" placeholder="مثلاً: المبلغ مش واصل الحساب"></label></form>` : ''}
+    <div class="err" id="form-err"></div>
+    <div class="foot">${p.status === 'pending' && canReview ? `<button class="btn green" id="fp-ok">${ic('check')} اعتماد</button><button class="btn danger" id="fp-no">رفض</button>` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+  const review = async (decision, btn) => {
+    const reason = decision === 'rejected' ? ($('#fp-rj').elements.r.value.trim()) : '';
+    if (decision === 'rejected' && !reason) return fErr('اكتب سبب الرفض عشان العميل يشوفه');
+    const done = fBusy(btn);
+    try { await fMutate('review_factory_payment', { p_company_id: S.companyId, p_payment_id: p.id, p_decision: decision, p_reject_reason: reason }, decision === 'approved' ? 'اتعتمد التحويل واتسجل القيد' : 'اترفض التحويل'); closeSheet(); }
+    catch (e) { done(); fErr(e.message); }
+  };
+  if ($('#fp-ok')) $('#fp-ok').onclick = () => review('approved', $('#fp-ok'));
+  if ($('#fp-no')) $('#fp-no').onclick = () => review('rejected', $('#fp-no'));
+  if (p.receipt_path) {
+    try {
+      const { data, error } = await sb.storage.from('factory-receipts').createSignedUrl(p.receipt_path, 600);
+      if (error) throw error;
+      const box = $('#fp-rc'); if (!box) return;
+      box.innerHTML = /\.pdf$/i.test(p.receipt_path) ? `<a class="btn dark" href="${escA(data.signedUrl)}" target="_blank" rel="noopener">${ic('file')} افتح ملف الـ PDF</a>` : `<a href="${escA(data.signedUrl)}" target="_blank" rel="noopener"><img src="${escA(data.signedUrl)}" alt="صورة التحويل"></a>`;
+    } catch (e) { const box = $('#fp-rc'); if (box) box.textContent = 'تعذر فتح الصورة: ' + e.message; }
+  }
+}
+function openFTaxRequest(id) {
+  const F = FD(), t = id ? F.taxInvoices.find(x => x.id === id) : null;
+  const canIssue = ['admin', 'accountant'].includes(fRole());
+  const state = { cust: t ? t.customer_id : '', sel: new Set(t ? t.loading_ids : []) };
+  const draw = () => {
+    const c = fCust(state.cust);
+    const loads = c ? F.loadings.filter(l => l.customer_id === c.id && (!l.tax_invoice_id || (t && l.tax_invoice_id === t.id))) : [];
+    const chosen = loads.filter(l => state.sel.has(l.id)), net = sum(chosen, 'net_amount'), vr = fN((F.settings || {}).vat_rate || 15), vat = r2(net * vr / 100);
+    openSheet(`<h3>${t ? `طلب فاتورة رقم ${num(t.no)} ${stTag(ST_TAX, t.status)}` : 'إصدار فاتورة ضريبية'}</h3>
+      ${t ? `<div class="sub" style="margin:-8px 0 10px">${esc(fCustName(t.customer_id))} · طلب بتاريخ ${num(dmy(t.request_date))}${t.customer_notes ? ' · ملاحظة العميل: ' + esc(t.customer_notes) : ''}${t.admin_notes ? ' · ' + esc(t.admin_notes) : ''}</div>`
+        : `<form class="form"><label class="wide">العميل<select id="ft-c"><option value="">— اختر —</option>${F.customers.map(x => `<option value="${x.id}" ${x.id === state.cust ? 'selected' : ''}>${esc(x.code)} – ${esc(x.company_name)}</option>`).join('')}</select></label></form>`}
+      <div class="tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th></th><th>السند</th><th>التاريخ</th><th>المقاس</th><th class="c">ترلات</th><th>السند الورقي</th><th class="n">الصافي</th></tr></thead><tbody>
+        ${loads.map(l => `<tr data-sel="${l.id}"><td><input type="checkbox" ${state.sel.has(l.id) ? 'checked' : ''} ${t && t.status !== 'requested' ? 'disabled' : ''}></td><td class="ltr"><b>${dnLabel(l)}</b></td><td>${num(dmy(l.loading_date))}</td><td>${esc(fProd(l.product_id).name)}</td><td class="c">${num(l.trailers_count)}</td><td class="ltr">${esc(l.paper_slip_no)}</td><td class="n">${num(fmt(l.net_amount))}</td></tr>`).join('') || `<tr><td colspan="7"><div class="empty">${c ? 'مفيش سندات تسليم من غير فاتورة' : 'اختر العميل'}</div></td></tr>`}
+      </tbody></table></div>
+      <div class="sums" style="margin-top:10px">${[['السندات', chosen.length], ['قبل الضريبة', fmt(net)], [`الضريبة ${vr}%`, fmt(vat)], ['الإجمالي', fmt(net + vat)]].map(([k, v]) => `<div class="sum"><div class="k">${k}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
+      ${t && t.status === 'requested' && canIssue ? `<form class="form" id="ft-n"><label class="wide">ملاحظة (لو هترفض الطلب اكتب السبب)<input name="n"></label></form>` : ''}
+      <div class="err" id="form-err"></div>
+      <div class="foot">${(!t || t.status === 'requested') && canIssue ? `<button class="btn green" id="ft-issue">${ic('file')} إصدار فاتورة</button>` : ''}
+        ${t && t.status === 'requested' && canIssue ? `<button class="btn danger" id="ft-rej">رفض الطلب</button>` : ''}
+        <div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+    if ($('#ft-c')) $('#ft-c').onchange = e => { state.cust = e.target.value; state.sel = new Set(); draw(); };
+    $('#sheet').querySelectorAll('tr[data-sel]').forEach(tr => (tr.onclick = () => { if (t && t.status !== 'requested') return; const k = tr.dataset.sel; state.sel.has(k) ? state.sel.delete(k) : state.sel.add(k); draw(); }));
+    if ($('#ft-issue')) $('#ft-issue').onclick = async () => {
+      if (!state.sel.size) return fErr('اختر سند تسليم واحد على الأقل');
+      const done = fBusy($('#ft-issue'), 'جاري الإصدار…');
+      try {
+        const inv = await fMutate('issue_factory_tax_invoice', { p_company_id: S.companyId, p_request_id: t ? t.id : null, p_customer_id: t ? null : state.cust, p_loading_ids: [...state.sel], p_issue_date: todayIso(), p_admin_notes: $('#ft-n') ? $('#ft-n').elements.n.value : '' }, 'اتصدرت الفاتورة الضريبية');
+        closeSheet(); const fresh = FD().taxInvoices.find(x => x.id === inv.id) || inv; printNow(fTaxInvoiceHtml(fresh));
+      } catch (e) { done(); fErr(e.message); }
+    };
+    if ($('#ft-rej')) $('#ft-rej').onclick = async () => {
+      const n = $('#ft-n').elements.n.value.trim();
+      if (!n) return fErr('اكتب سبب الرفض');
+      try { await fMutate('reject_factory_tax_invoice_request', { p_company_id: S.companyId, p_request_id: t.id, p_admin_notes: n }, 'اترفض الطلب'); closeSheet(); } catch (e) { fErr(e.message); }
+    };
+  };
+  draw();
+}
+
+/* ---------- ZATCA phase-1 QR + tax invoice ---------- */
+function zatcaTlv(fields) {
+  const enc = new TextEncoder(), bytes = [];
+  fields.forEach((v, i) => { const b = enc.encode(String(v)); bytes.push(i + 1, b.length); b.forEach(x => bytes.push(x)); });
+  let s = ''; bytes.forEach(x => (s += String.fromCharCode(x)));
+  return btoa(s);
+}
+function qrSvg(text) {
+  if (typeof qrcode !== 'function') return '<div style="width:30mm;height:30mm;border:1pt dashed #999;display:grid;place-items:center;font-size:7pt">QR</div>';
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
+}
+function fTaxInvoiceHtml(t) {
+  const F = FD(), co = company(), c = fCust(t.customer_id) || {}, loads = F.loadings.filter(l => (t.loading_ids || []).includes(l.id));
+  const seller = co.name || CO(), vatNo = co.vatNo || '', ts = `${t.issue_date}T12:00:00Z`;
+  const qr = zatcaTlv([seller, vatNo, ts, fN(t.total_amount).toFixed(2), fN(t.vat_amount).toFixed(2)]);
+  return `<div class="ftax">
+    <div class="ftax-top"><div><div class="ftax-t">فاتورة ضريبية</div><div class="ftax-en">TAX INVOICE</div></div><div class="ftax-qr">${qrSvg(qr)}</div></div>
+    <div class="r-meta"><div><span class="l">رقم الفاتورة:</span><b><bdi>${esc(t.invoice_no)}</bdi></b></div><div><span class="l">تاريخ الإصدار:</span><b>${num(dmy(t.issue_date))}</b></div><div><span class="l">العملة:</span><b>ريال سعودي</b></div></div>
+    <div class="ftax-parties"><div><h4>البائع</h4><b>${esc(seller)}</b><div>الرقم الضريبي: ${num(esc(vatNo || '—'))}</div><div>السجل التجاري: ${num(esc(co.crNo || '—'))}</div>${co.address ? `<div>${esc(co.address)}</div>` : ''}</div>
+      <div><h4>المشتري</h4><b>${esc(c.company_name || '—')}</b><div>الرقم الضريبي: ${num(esc(c.vat_no || '—'))}</div><div>السجل التجاري: ${num(esc(c.cr_no || '—'))}</div><div>رقم العميل: ${num(esc(c.code || ''))}</div></div></div>
+    ${rTable([{ h: 'م', c: 'c', w: '5%' }, { h: 'سند التسليم', w: '13%' }, { h: 'التاريخ', w: '11%' }, { h: 'الصنف' }, { h: 'ترلات', c: 'c', w: '7%' }, { h: 'الكمية (بلوكة)', c: 'n', w: '13%' }, { h: 'سعر الوحدة', c: 'n', w: '11%' }, { h: 'الصافي', c: 'n', w: '13%' }],
+      loads.map((l, i) => [i + 1, `<bdi>${dnLabel(l)}</bdi><span class="sm">سند ورقي ${esc(l.paper_slip_no)}</span>`, num(dmy(l.loading_date)), esc(fProd(l.product_id).name), num(l.trailers_count), num(fmt0(l.blocks_loaded)), num(fmt(l.unit_price)), num(fmt(l.net_amount))]))}
+    <div class="ftax-tot"><div><span>الإجمالي قبل الضريبة</span><b>${num(fmt(t.net_amount))}</b></div><div><span>ضريبة القيمة المضافة ${num(fN(t.vat_rate) + '%')}</span><b>${num(fmt(t.vat_amount))}</b></div><div class="g"><span>الإجمالي شامل الضريبة</span><b>${num(fmt(t.total_amount))}</b></div></div>
+    <div class="ftax-words">${esc(tafqeet(t.total_amount))}</div>
+  </div>`;
+}
+
+/* =================== 8) FACTORY SETTINGS =================== */
+function renderFSet() {
+  const F = FD(), f = S.filters.fset = S.filters.fset || { tab: 'gen' };
+  const draft = S.fsetDraft = S.fsetDraft && S.fsetDraft.cid === S.companyId ? S.fsetDraft : {
+    cid: S.companyId, settings: Object.assign({ cutoff_time: '', vat_rate: 15, allow_booking_days_ahead: 7, notes: '' }, F.settings || {}),
+    products: F.products.map(p => Object.assign({}, p)), materials: F.materials.map(m => Object.assign({}, m)),
+    recipes: F.recipes.map(r => ({ product_id: r.product_id, material_id: r.material_id, qty_per_batch: r.qty_per_batch }))
+  };
+  const s = draft.settings;
+  let body = '';
+  if (f.tab === 'gen') {
+    body = `<section class="card s12"><form class="form" id="fs-gen">
+      <label>نسبة الضريبة %<input name="vat_rate" type="number" step="0.01" value="${escA(s.vat_rate)}"></label>
+      <label>آخر ساعة للحجز في نفس اليوم (اختياري)<input name="cutoff_time" type="time" value="${escA(s.cutoff_time)}"></label>
+      <label>العميل يقدر يحجز لحد كام يوم قدام<input name="allow_booking_days_ahead" type="number" min="1" step="1" value="${escA(s.allow_booking_days_ahead)}"></label>
+      <label>ملاحظات تظهر للعملاء<input name="notes" value="${escA(s.notes)}"></label></form>
+      <div class="notice" style="margin-top:12px">الأرصدة الافتتاحية (مخزون أول المدة ورصيد العميل الافتتاحي) بتأثر على المخزون والكشف، لكن قيدها في الدفاتر سجّله مرة واحدة بقيد افتتاحي يدوي من شاشة القيود.</div></section>`;
+  } else if (f.tab === 'prod') {
+    body = `<section class="card s12"><div class="tbl-wrap"><table class="tbl fs-tbl"><thead><tr><th>الاسم</th><th>المقاس</th><th>بلوكة في الترلة</th><th>سعر البيع للبلوكة</th><th>المعادلة لكل كام بلوكة</th><th>مخزون أول المدة</th><th>تكلفة البلوكة أول المدة</th><th>مفعل</th></tr></thead><tbody>
+      ${draft.products.map((p, i) => `<tr style="cursor:default" data-pi="${i}"><td><input data-k="name" value="${escA(p.name)}"></td><td><input data-k="size_label" value="${escA(p.size_label)}"></td>
+        <td><input data-k="blocks_per_trailer" type="number" min="1" value="${escA(p.blocks_per_trailer)}"></td><td><input data-k="unit_price" type="number" step="0.0001" min="0" value="${escA(p.unit_price)}" class="${fN(p.unit_price) > 0 ? '' : 'warn'}"></td>
+        <td><input data-k="recipe_batch_blocks" type="number" min="1" value="${escA(p.recipe_batch_blocks)}"></td><td><input data-k="opening_blocks" type="number" value="${escA(p.opening_blocks)}"></td>
+        <td><input data-k="opening_unit_cost" type="number" step="0.0001" min="0" value="${escA(p.opening_unit_cost)}"></td><td class="c"><input data-k="is_active" type="checkbox" ${p.is_active !== false ? 'checked' : ''}></td></tr>`).join('')}
+      </tbody></table></div><button class="linkbtn" id="fs-addp">${ic('plus')} إضافة مقاس جديد</button></section>`;
+  } else if (f.tab === 'mat') {
+    body = `<section class="card s12"><div class="tbl-wrap"><table class="tbl fs-tbl"><thead><tr><th>المادة</th><th>الوحدة</th><th>رصيد أول المدة</th><th>تكلفة الوحدة أول المدة</th><th>مفعلة</th></tr></thead><tbody>
+      ${draft.materials.map((m, i) => `<tr style="cursor:default" data-mi="${i}"><td><input data-k="name" value="${escA(m.name)}"></td><td><input data-k="unit" value="${escA(m.unit)}" list="fs-units"></td>
+        <td><input data-k="opening_qty" type="number" step="0.001" value="${escA(m.opening_qty)}"></td><td><input data-k="opening_unit_cost" type="number" step="0.0001" min="0" value="${escA(m.opening_unit_cost)}"></td>
+        <td class="c"><input data-k="is_active" type="checkbox" ${m.is_active !== false ? 'checked' : ''}></td></tr>`).join('')}
+      </tbody></table><datalist id="fs-units">${['طن', 'كيس', 'م³', 'لتر', 'كجم'].map(u => `<option value="${u}">`).join('')}</datalist></div><button class="linkbtn" id="fs-addm">${ic('plus')} إضافة مادة خام</button></section>`;
+  } else {
+    const prods = draft.products.filter(p => p.id), mats = draft.materials.filter(m => m.id);
+    const val = (pid, mid) => { const r = draft.recipes.find(x => x.product_id === pid && x.material_id === mid); return r ? r.qty_per_batch : ''; };
+    body = `<section class="card s12"><div class="sub" style="margin-bottom:10px">كمية كل مادة لكل دفعة، وحجم الدفعة (عدد البلوك) بيتظبط من تبويب المنتجات. المنتجات والمواد الجديدة لازم تتحفظ الأول قبل ما تظهر هنا.</div>
+      <div class="tbl-wrap"><table class="tbl fs-tbl"><thead><tr><th>المنتج</th>${mats.map(m => `<th>${esc(m.name)} <span class="muted">(${esc(m.unit)})</span></th>`).join('')}</tr></thead><tbody>
+      ${prods.map(p => `<tr style="cursor:default"><td><b>${esc(p.name)}</b><span class="small">لكل ${num(fmt0(p.recipe_batch_blocks))} بلوكة</span></td>${mats.map(m => `<td><input data-rp="${p.id}" data-rm="${m.id}" type="number" step="0.001" min="0" value="${escA(val(p.id, m.id))}"></td>`).join('')}</tr>`).join('')}
+      </tbody></table></div></section>`;
+  }
+  $('#view').innerHTML = fTabs(f.tab, [['gen', 'عام'], ['prod', 'المنتجات والأسعار'], ['mat', 'المواد الخام'], ['rec', 'معادلة الخلطة']], 'ftab') +
+    `<div class="toolbar"><div class="spacer"></div><button class="btn ghost" id="fs-reset">تراجع</button><button class="btn primary" id="fs-save">حفظ إعدادات المصنع</button></div><div class="grid">${body}</div>`;
+  const sync = () => {
+    const g = $('#fs-gen'); if (g) ['vat_rate', 'cutoff_time', 'allow_booking_days_ahead', 'notes'].forEach(k => (s[k] = g.elements[k].value));
+    $('#view').querySelectorAll('[data-pi]').forEach(tr => tr.querySelectorAll('[data-k]').forEach(i => (draft.products[tr.dataset.pi][i.dataset.k] = i.type === 'checkbox' ? i.checked : i.value)));
+    $('#view').querySelectorAll('[data-mi]').forEach(tr => tr.querySelectorAll('[data-k]').forEach(i => (draft.materials[tr.dataset.mi][i.dataset.k] = i.type === 'checkbox' ? i.checked : i.value)));
+    $('#view').querySelectorAll('[data-rp]').forEach(i => {
+      const r = draft.recipes.find(x => x.product_id === i.dataset.rp && x.material_id === i.dataset.rm);
+      if (r) r.qty_per_batch = i.value === '' ? 0 : i.value; else if (i.value !== '') draft.recipes.push({ product_id: i.dataset.rp, material_id: i.dataset.rm, qty_per_batch: i.value });
+    });
+  };
+  $('#view').querySelectorAll('[data-ftab]').forEach(b => (b.onclick = () => { sync(); f.tab = b.dataset.ftab; renderFSet(); }));
+  if ($('#fs-addp')) $('#fs-addp').onclick = () => { sync(); draft.products.push({ id: '', name: 'بلوك جديد', size_label: '', blocks_per_trailer: 2016, unit_price: 0, recipe_batch_blocks: 20000, opening_blocks: 0, opening_unit_cost: 0, is_active: true }); renderFSet(); };
+  if ($('#fs-addm')) $('#fs-addm').onclick = () => { sync(); draft.materials.push({ id: '', name: 'مادة جديدة', unit: 'طن', opening_qty: 0, opening_unit_cost: 0, is_active: true }); renderFSet(); };
+  $('#fs-reset').onclick = () => { S.fsetDraft = null; renderFSet(); };
+  $('#fs-save').onclick = async () => {
+    sync();
+    const done = fBusy($('#fs-save'), 'جاري الحفظ…');
+    try {
+      const num0 = v => (v === '' || v === null || v === undefined ? 0 : Number(v));
+      await fMutate('save_factory_settings_bundle', { p_company_id: S.companyId, p_payload: {
+        settings: { vat_rate: num0(s.vat_rate), cutoff_time: s.cutoff_time || '', allow_booking_days_ahead: num0(s.allow_booking_days_ahead) || 7, notes: s.notes || '' },
+        products: draft.products.map(p => ({ id: p.id || '', name: p.name, size_label: p.size_label, blocks_per_trailer: num0(p.blocks_per_trailer), unit_price: num0(p.unit_price), recipe_batch_blocks: num0(p.recipe_batch_blocks) || 1, opening_blocks: num0(p.opening_blocks), opening_unit_cost: num0(p.opening_unit_cost), is_active: p.is_active !== false })),
+        materials: draft.materials.map(m => ({ id: m.id || '', name: m.name, unit: m.unit, opening_qty: num0(m.opening_qty), opening_unit_cost: num0(m.opening_unit_cost), is_active: m.is_active !== false })),
+        recipes: draft.recipes.map(r => ({ product_id: r.product_id, material_id: r.material_id, qty_per_batch: num0(r.qty_per_batch) }))
+      } }, 'اتحفظت إعدادات المصنع');
+      S.fsetDraft = null; renderFSet();
+    } catch (e) { done(); toast(e.message); }
+  };
+}
+
+/* ---------- registry used by the shell ---------- */
+const FRENDER = { fdash: renderFDash, fsales: renderFSales, fload: renderFLoad, fprod: renderFProd, fpurch: renderFPurch, fstock: renderFStock, fpay: renderFPay, fset: renderFSet };
+const FCTA = {
+  fsales: ['حجز لعميل', () => openFBooking()], fprod: ['تسجيل إنتاج', () => openFProduction()], fpurch: ['شحنة مواد', () => openFPurchase()],
+  fpay: ['إصدار فاتورة', () => openFTaxRequest(null)]
+};
+function fCtaAllowed(v) {
+  const r = fRole();
+  return { fsales: ['admin', 'sales'], fprod: ['admin', 'production'], fpurch: ['admin', 'purchasing', 'accountant'], fpay: ['admin', 'accountant'] }[v]?.includes(r);
+}
+function fTopSub() {
+  const F = FD(), cnt = fCounts();
+  const av = F.products.filter(p => p.is_active).map(p => `<bdi>${esc(p.size_label || p.name)}</bdi> ${num(fStock(p).trailers)} ترلة`).join(' · ');
+  return `المتاح للحجز: ${av || '—'}${['admin', 'accountant'].includes(fRole()) ? ` · تحويلات بانتظار المراجعة ${num(cnt.payPending)}` : ''}`;
 }
 
 /* ---------- Glassy OTP V15 + Boot ---------- */
@@ -3198,9 +4150,10 @@ async function boot(refresh) {
     S.companyName = activeCo.name;
     store.set('oc_company_id', S.companyId);
     S.db = S.workspaces[S.companyId];
-    S.role = S.db.role === 'viewer' ? 'viewer' : 'admin';
+    S.role = baseRole(S.db.role);
     const savedPrj = store.get('oc_prj_' + S.companyId);
     S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
+    if (!refresh && isFactory()) S.view = defaultView();
     document.title = `${CO()} – Opulent Crest`;
     $('#gate').hidden = true; $('#app').hidden = false; $('#dock').hidden = false;
     render(false);
