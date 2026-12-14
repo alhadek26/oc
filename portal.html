@@ -214,7 +214,7 @@ const dmy = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '';
 const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const todayIso = () => isoOf(new Date());
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoOf(d); };
-const DAYS = ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'];
+const DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const dnLabel = l => 'DN-' + pad4(l.no);
 
 const IC = {
@@ -251,7 +251,7 @@ async function fnCall(body) {
   return data;
 }
 async function rpc(fn, args) { const { data, error } = await sb.rpc(fn, args); if (error) throw new Error(error.message); return data; }
-const cleanErr = m => String(m || 'حصل خطأ').replace(/^.*?ERROR:\s*/, '');
+const cleanErr = m => String(m || 'حدث خطأ').replace(/^.*?ERROR:\s*/, '').replace('كلمة السر لازم تكون', 'يجب أن تكون كلمة المرور').replace('غير كافي', 'غير كافٍ');
 
 /* ================= iridescent dotted blob ================= */
 function startBlob() {
@@ -296,25 +296,25 @@ function renderAuth(msg) {
   const facName = (P.factories.find(f => f.id === P.factoryId) || P.factories[0] || {}).name || 'بوابة العملاء';
   $('#app').innerHTML = `<div class="auth">
     <div class="brand">${ic('spark', 'i spark')} ${esc(facName)}</div>
-    <div class="hello">أهلاً بيك! احجز <b>ترلاتك</b> وتابع<br><b>حسابك</b> من مكان واحد</div>
+    <div class="hello">أهلاً بك! احجز <b>تريلاتك</b> وتابع<br><b>حسابك</b> من مكان واحد</div>
     <canvas id="blob" aria-hidden="true"></canvas>
-    <p class="q">${login ? 'سجّل دخولك برقم الجوال' : 'افتح حساب لشركتك'}</p>
+    <p class="q">${login ? 'سجّل دخولك برقم الجوال' : 'أنشئ حساباً لشركتك'}</p>
     <div class="auth-card">
       <div class="seg"><button data-at="login" class="${login ? 'on' : ''}">دخول</button><button data-at="reg" class="${login ? '' : 'on'}">حساب جديد</button></div>
       <form id="a-form" autocomplete="on">
         ${login ? `
           <label class="fld">رقم الجوال<input name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" autocomplete="username" required></label>
-          <label class="fld">كلمة السر<input name="password" type="password" dir="ltr" autocomplete="current-password" required></label>` : `
+          <label class="fld">كلمة المرور<input name="password" type="password" dir="ltr" autocomplete="current-password" required></label>` : `
           ${facSel}
           <label class="fld">اسم الشركة *<input name="companyName" required autocomplete="organization"></label>
           <div class="row2"><label class="fld">اسم المسؤول<input name="contactName" autocomplete="name"></label>
           <label class="fld">رقم الجوال *<input name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" required autocomplete="tel"></label></div>
-          <label class="fld">كلمة السر * (٦ حروف على الأقل)<input name="password" type="password" dir="ltr" minlength="6" required autocomplete="new-password"></label>
+          <label class="fld">كلمة المرور * (٦ أحرف على الأقل)<input name="password" type="password" dir="ltr" minlength="6" required autocomplete="new-password"></label>
           <div class="row2"><label class="fld">الرقم الضريبي (اختياري)<input name="vatNo" dir="ltr" inputmode="numeric"></label>
           <label class="fld">السجل التجاري (اختياري)<input name="crNo" dir="ltr" inputmode="numeric"></label></div>`}
         <button class="btn" id="a-go" type="submit">${login ? 'دخول' : 'تسجيل الشركة'}</button>
         <div class="err" id="a-err">${esc(msg || '')}</div>
-        ${login ? '<div class="muted" style="font-size:12px;text-align:center">نسيت كلمة السر؟ كلّم مبيعات المصنع وهيعملولك كلمة سر جديدة.</div>' : ''}
+        ${login ? '<div class="muted" style="font-size:12px;text-align:center">نسيت كلمة المرور؟ تواصل مع مبيعات المصنع لتعيين كلمة مرور جديدة.</div>' : ''}
       </form>
     </div></div>`;
   startBlob();
@@ -325,11 +325,11 @@ function renderAuth(msg) {
     const f = e.target.elements, done = busy($('#a-go'));
     $('#a-err').textContent = '';
     try {
-      if (!sb) throw new Error('تعذر الاتصال بالخادم، جرّب تاني');
+      if (!sb) throw new Error('تعذّر الاتصال بالخادم، حاول مرة أخرى');
       if (login) {
         const m = await fnCall({ action: 'phone_to_email', phone: f.phone.value });
         const { error } = await sb.auth.signInWithPassword({ email: m.email, password: f.password.value });
-        if (error) throw new Error(/invalid/i.test(error.message) ? 'رقم الجوال أو كلمة السر غلط' : error.message);
+        if (error) throw new Error(/invalid/i.test(error.message) ? 'رقم الجوال أو كلمة المرور غير صحيحة' : error.message);
       } else {
         const cid = P.factoryId || (P.factories[0] || {}).id;
         const r = await fnCall({ action: 'register', companyId: cid, companyName: f.companyName.value, contactName: f.contactName.value, phone: f.phone.value, password: f.password.value, vatNo: f.vatNo.value, crNo: f.crNo.value });
@@ -347,8 +347,8 @@ async function load(keepView) {
     P.d = await rpc('get_portal_dashboard', { p_company_id: null });
   } catch (e) {
     const m = cleanErr(e.message);
-    if (/لا يوجد حساب عميل|سجّل دخولك|JWT/i.test(m)) { try { await sb.auth.signOut(); } catch (_) {} return renderAuth(/لا يوجد/.test(m) ? 'الدخول ده مش مربوط بحساب عميل' : ''); }
-    $('#app').innerHTML = `<div class="state"><div class="big">${ic('warn')}</div><h2>مش قادرين نحمّل بياناتك</h2><p>${esc(m)}</p><button class="btn" onclick="load()">حاول تاني</button></div>`;
+    if (/لا يوجد حساب عميل|سجّل دخولك|تسجيل الدخول أولاً|JWT/i.test(m)) { try { await sb.auth.signOut(); } catch (_) {} return renderAuth(/لا يوجد/.test(m) ? 'هذا الحساب غير مرتبط بحساب عميل' : ''); }
+    $('#app').innerHTML = `<div class="state"><div class="big">${ic('warn')}</div><h2>تعذّر تحميل بياناتك</h2><p>${esc(m)}</p><button class="btn" onclick="load()">حاول مرة أخرى</button></div>`;
     return;
   }
   await signInvoices();
@@ -375,7 +375,7 @@ function renderPending(st) {
   $('#app').innerHTML = `<div class="top"><div><div class="wb">${esc(P.d.factory.name)}</div><div class="who">${esc(c.company_name)}</div></div><button class="ibtn" id="lo" title="خروج">${ic('out')}</button></div>
     <div class="state"><div class="big">${ic(st === 'pending' ? 'clock' : 'warn')}</div>
       <h2>${st === 'pending' ? 'حسابك بانتظار موافقة المصنع' : 'حسابك موقوف حالياً'}</h2>
-      <p>${st === 'pending' ? 'اتسجلت بياناتك. أول ما المبيعات توافق وتحدد حدك اليومي، هتقدر تحجز من هنا.' : 'تواصل مع مبيعات المصنع عشان تعرف السبب وتعيد تفعيله.'}</p>
+      <p>${st === 'pending' ? 'تم تسجيل بياناتك. بمجرد موافقة قسم المبيعات وتحديد حدك اليومي، ستتمكن من الحجز من هنا.' : 'يرجى التواصل مع مبيعات المصنع لمعرفة السبب وإعادة تفعيله.'}</p>
       <div class="card" style="text-align:right"><div class="kv"><span>رقم العميل</span><b class="ltr">${esc(c.code)}</b></div><div class="kv"><span>الجوال</span><b class="ltr">${esc(c.phone)}</b></div><div class="kv" style="border:0"><span>الشركة</span><b>${esc(c.company_name)}</b></div></div>
       <button class="btn" id="rf">${ic('check')} تحديث الحالة</button></div>`;
   $('#lo').onclick = logout; $('#rf').onclick = () => load();
@@ -395,7 +395,7 @@ function allowedFor(p, date) {
 }
 function statement() {
   const d = P.d, rows = [];
-  (d.loadings || []).forEach(l => { const p = prodBy(l.product_id); rows.push({ date: l.loading_date, ref: dnLabel(l), t: 'load', title: `${N(l.trailers_count)} ترلة ${p.size_label || p.name}`, sub: `${fmt0(l.blocks_loaded)} بلوكة · لوحة ${l.truck_plate || '—'} · سند ${l.paper_slip_no || '—'}`, dr: N(l.net_amount), cr: 0, l }); });
+  (d.loadings || []).forEach(l => { const p = prodBy(l.product_id); rows.push({ date: l.loading_date, ref: dnLabel(l), t: 'load', title: `${N(l.trailers_count)} تريلة ${p.size_label || p.name}`, sub: `${fmt0(l.blocks_loaded)} بلوكة · لوحة ${l.truck_plate || '—'} · سند ${l.paper_slip_no || '—'}`, dr: N(l.net_amount), cr: 0, l }); });
   (d.taxInvoices || []).filter(t => t.status === 'issued').forEach(t => rows.push({ date: t.issue_date, ref: t.invoice_no, t: 'vat', title: 'فاتورة ضريبية – قيمة الضريبة', sub: `إجمالي الفاتورة ${fmt(t.total_amount)} · اضغط لفتح الفاتورة`, dr: N(t.vat_amount), cr: 0, href: invHref(t) }));
   (d.payments || []).filter(p => p.status === 'approved').forEach(p => rows.push({ date: p.payment_date, ref: 'تح-' + pad4(p.no), t: 'pay', title: 'تحويل معتمد', sub: p.reference_no ? 'عملية ' + p.reference_no : '', dr: 0, cr: N(p.amount) }));
   rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
@@ -433,41 +433,41 @@ function renderHome() {
       <button class="act" data-v="pay">${ic('send')}تحويل</button>
       <button class="act" data-v="stmt">${ic('chart')}كشف</button>
       <button class="act" data-v="inv">${ic('doc')}فاتورة</button></div>
-    <div class="sec"><h3>المتاح النهارده</h3><button data-v="book">احجز</button></div>
+    <div class="sec"><h3>المتاح اليوم</h3><button data-v="book">احجز</button></div>
     <div class="list">${prods().map(p => { const a = allowedFor(p, today);
       return `<div class="li tap" data-bp="${p.id}"><div class="ic">${ic('box')}</div><div style="min-width:0"><div class="tt">${esc(p.size_label || p.name)}</div>
-        <div class="ss">${a.has ? (a.allowed ? `<span class="up">مسموح لك ${num(a.allowed)} ترلة</span>` : `<span class="down">مش متاح لك النهارده</span>`) : '<span>مفيش حد محدد لك</span>'}</div></div>
-        <div class="am">${num(N(p.available_trailers))}<small>ترلة في المخزن</small></div></div>`; }).join('') || '<div class="empty">مفيش منتجات متاحة</div>'}</div>
-    <div class="insight"><div class="ic">${ic('spark')}</div><p>${!anyLimit ? 'لسه المصنع ما حددلكش حد يومي للحجز، كلّم المبيعات عشان يفعّلوه.' : totalAllowed ? `تقدر تحجز النهارده لحد <b>${num(totalAllowed)}</b> ترلة حسب حدك والمخزون المتاح.` : 'حدك النهارده خلص أو المخزون مش كفاية، تقدر تحجز ليوم تاني.'}${d.factory.cutoff_time ? ` آخر موعد لحجز نفس اليوم <b class="ltr">${esc(d.factory.cutoff_time)}</b>.` : ''}</p>
+        <div class="ss">${a.has ? (a.allowed ? `<span class="up">مسموح لك ${num(a.allowed)} تريلة</span>` : `<span class="down">غير متاح لك اليوم</span>`) : '<span>لم يُحدَّد لك حد</span>'}</div></div>
+        <div class="am">${num(N(p.available_trailers))}<small>تريلة في المخزن</small></div></div>`; }).join('') || '<div class="empty">لا توجد منتجات متاحة</div>'}</div>
+    <div class="insight"><div class="ic">${ic('spark')}</div><p>${!anyLimit ? 'لم يحدد المصنع حدك اليومي للحجز بعد، يرجى التواصل مع المبيعات لتفعيله.' : totalAllowed ? `يمكنك الحجز اليوم بحد أقصى <b>${num(totalAllowed)}</b> تريلة حسب حدك والمخزون المتاح.` : 'استنفدت حدك اليومي أو المخزون غير كافٍ، ويمكنك الحجز ليوم آخر.'}${d.factory.cutoff_time ? ` آخر موعد لحجز نفس اليوم <b class="ltr">${esc(d.factory.cutoff_time)}</b>.` : ''}</p>
       ${anyLimit ? '<button class="btn sm" data-v="book">احجز</button>' : ''}</div>
-    <div class="sec"><h3>حجوزاتك الجاية</h3><button data-v="book">الكل</button></div>
-    <div class="list">${upcoming.map(bookingLi).join('') || '<div class="empty">مفيش حجوزات نشطة</div>'}</div>`;
+    <div class="sec"><h3>حجوزاتك القادمة</h3><button data-v="book">الكل</button></div>
+    <div class="list">${upcoming.map(bookingLi).join('') || '<div class="empty">لا توجد حجوزات نشطة</div>'}</div>`;
   $('#app').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
   $('#app').querySelectorAll('[data-bp]').forEach(b => (b.onclick = () => { P.book = { pid: b.dataset.bp, n: 1, date: today, notes: '' }; go('book'); }));
   $('#app').querySelectorAll('[data-bk]').forEach(b => (b.onclick = () => openBooking(b.dataset.bk)));
   $('#h-out').onclick = logout;
-  $('#h-ref').onclick = async () => { await load(true); toast('اتحدثت البيانات'); };
+  $('#h-ref').onclick = async () => { await load(true); toast('تم تحديث البيانات'); };
 }
 function bookingLi(b) {
   const p = prodBy(b.product_id), rem = N(b.trailers_booked) - N(b.trailers_loaded), pct = Math.round(N(b.trailers_loaded) / Math.max(1, N(b.trailers_booked)) * 100);
-  const chip = b.status === 'active' ? (N(b.trailers_loaded) ? '<span class="chip info">بيتحمل</span>' : '<span class="chip wait">محجوز</span>') : b.status === 'completed' ? '<span class="chip ok">منتهي</span>' : '<span class="chip no">ملغي</span>';
+  const chip = b.status === 'active' ? (N(b.trailers_loaded) ? '<span class="chip info">جارٍ التحميل</span>' : '<span class="chip wait">محجوز</span>') : b.status === 'completed' ? '<span class="chip ok">منتهي</span>' : '<span class="chip no">ملغي</span>';
   const d = new Date(b.booking_date + 'T12:00:00');
-  return `<div class="li tap" data-bk="${b.id}"><div class="ic">${ic('truck')}</div><div style="min-width:0;flex:1"><div class="tt">${num(b.trailers_booked)} ترلة ${esc(p.size_label || p.name)} ${chip}</div>
-    <div class="ss">${DAYS[d.getDay()]} ${num(dmy(b.booking_date))} · اتحمل ${num(b.trailers_loaded)} · باقي ${num(Math.max(rem, 0))}</div><div class="bar"><i style="width:${pct}%"></i></div></div></div>`;
+  return `<div class="li tap" data-bk="${b.id}"><div class="ic">${ic('truck')}</div><div style="min-width:0;flex:1"><div class="tt">${num(b.trailers_booked)} تريلة ${esc(p.size_label || p.name)} ${chip}</div>
+    <div class="ss">${DAYS[d.getDay()]} ${num(dmy(b.booking_date))} · تم تحميل ${num(b.trailers_loaded)} · المتبقي ${num(Math.max(rem, 0))}</div><div class="bar"><i style="width:${pct}%"></i></div></div></div>`;
 }
 function openBooking(id) {
   const b = (P.d.bookings || []).find(x => x.id === id); if (!b) return;
   const p = prodBy(b.product_id), loads = (P.d.loadings || []).filter(l => l.booking_id === b.id);
   sheet(`<h3>حجز رقم ${num(b.no)}</h3>
     <div class="kv"><span>المقاس</span><b>${esc(p.name)}</b></div><div class="kv"><span>تاريخ التحميل</span><b>${num(dmy(b.booking_date))}</b></div>
-    <div class="kv"><span>الترلات</span><b>${num(b.trailers_booked)} — اتحمل ${num(b.trailers_loaded)} — باقي ${num(Math.max(N(b.trailers_booked) - N(b.trailers_loaded), 0))}</b></div>
+    <div class="kv"><span>التريلات</span><b>${num(b.trailers_booked)} — تم تحميل ${num(b.trailers_loaded)} — المتبقي ${num(Math.max(N(b.trailers_booked) - N(b.trailers_loaded), 0))}</b></div>
     ${loads.map(l => `<div class="kv"><span>${dnLabel(l)} · ${num(dmy(l.loading_date))}</span><b>لوحة ${esc(l.truck_plate || '—')} · سند ${esc(l.paper_slip_no)}</b></div>`).join('')}
     <div class="err" id="s-err"></div>
     ${b.status === 'active' && !N(b.trailers_loaded) ? `<button class="btn danger" id="s-cancel" style="margin-top:10px">إلغاء الحجز</button>` : ''}
     <button class="btn light" data-close style="margin-top:10px">إغلاق</button>`);
   if ($('#s-cancel')) $('#s-cancel').onclick = async () => {
     const done = busy($('#s-cancel'));
-    try { await rpc('cancel_factory_booking', { p_booking_id: b.id }); closeSheet(); await load(true); toast('اتلغى الحجز'); } catch (e) { done(); $('#s-err').textContent = cleanErr(e.message); }
+    try { await rpc('cancel_factory_booking', { p_booking_id: b.id }); closeSheet(); await load(true); toast('تم إلغاء الحجز'); } catch (e) { done(); $('#s-err').textContent = cleanErr(e.message); }
   };
 }
 
@@ -483,22 +483,22 @@ function renderBook() {
   const over = B.n > a.allowed;
   const dates = Array.from({ length: ahead + 1 }, (_, i) => addDays(today, i)).filter(x => !(x === today && todayClosed));
   const mine = (d.bookings || []).filter(b => b.status === 'active').sort((x, y) => (x.booking_date < y.booking_date ? -1 : 1));
-  $('#app').innerHTML = `${pageHead('احجز ترلات')}
-    <div class="sec"><h3>اختار المقاس</h3></div>
+  $('#app').innerHTML = `${pageHead('احجز تريلات')}
+    <div class="sec"><h3>اختر المقاس</h3></div>
     <div class="pchips">${list.map(x => { const ax = allowedFor(x, B.date); return `<button class="pchip ${x.id === B.pid ? 'on' : ''} ${ax.allowed ? '' : 'off'}" data-p="${x.id}"><div class="ic">${ic('box')}</div>
-      <div style="flex:1;min-width:0"><div style="font-weight:800">${esc(x.name)}</div><div class="muted" style="font-size:12px">في المخزن ${num(N(x.available_trailers))} ترلة · مسموح لك ${num(ax.allowed)}</div></div></button>`; }).join('')}</div>
+      <div style="flex:1;min-width:0"><div style="font-weight:800">${esc(x.name)}</div><div class="muted" style="font-size:12px">في المخزن ${num(N(x.available_trailers))} تريلة · مسموح لك ${num(ax.allowed)}</div></div></button>`; }).join('')}</div>
     <div class="sec"><h3>تاريخ التحميل</h3></div>
-    <div class="dates">${dates.map(x => { const dd = new Date(x + 'T12:00:00'); return `<button class="date ${x === B.date ? 'on' : ''}" data-d="${x}"><span>${x === today ? 'النهارده' : x === addDays(today, 1) ? 'بكره' : DAYS[dd.getDay()]}</span><b>${dd.getDate()}</b></button>`; }).join('')}</div>
-    <div class="card" style="margin-top:8px"><h4 style="text-align:center">عدد الترلات</h4>
+    <div class="dates">${dates.map(x => { const dd = new Date(x + 'T12:00:00'); return `<button class="date ${x === B.date ? 'on' : ''}" data-d="${x}"><span>${x === today ? 'اليوم' : x === addDays(today, 1) ? 'غداً' : DAYS[dd.getDay()]}</span><b>${dd.getDate()}</b></button>`; }).join('')}</div>
+    <div class="card" style="margin-top:8px"><h4 style="text-align:center">عدد التريلات</h4>
       <div class="stepper"><button id="n-dn" ${B.n <= 1 ? 'disabled' : ''}>−</button><div class="n">${num(B.n)}<small>${p ? `${fmt0(B.n * N(p.blocks_per_trailer))} بلوكة` : ''}</small></div><button id="n-up">+</button></div>
-      ${!a.has ? `<div class="warn">${ic('warn')}<span>لسه مالكش حد يومي متسجل، كلّم المبيعات عشان يفعّلوا الحجز.</span></div>`
-        : over ? `<div class="warn">${ic('warn')}<span>مسموح لك ${num(a.allowed)} ترلات بناءً على ${a.byStock ? 'المخزون المتاح' : 'حدك اليومي المتاح'}</span></div>`
-        : `<div class="hint">${ic('check')}<span>مسموح لك لحد ${num(a.allowed)} ترلة في اليوم ده${p && N(p.unit_price) ? ` · السعر التقريبي ${num(fmt(B.n * N(p.blocks_per_trailer) * N(p.unit_price)))} ر.س قبل الضريبة` : ''}</span></div>`}
-      <label class="fld">ملاحظات (اختياري)<input id="b-notes" value="${esc(B.notes)}" placeholder="مثلاً: محتاجين التحميل الصبح"></label>
+      ${!a.has ? `<div class="warn">${ic('warn')}<span>لم يُسجَّل لك حد يومي بعد، يرجى التواصل مع المبيعات لتفعيل الحجز.</span></div>`
+        : over ? `<div class="warn">${ic('warn')}<span>مسموح لك ${num(a.allowed)} تريلات بناءً على ${a.byStock ? 'المخزون المتاح' : 'حدك اليومي المتاح'}</span></div>`
+        : `<div class="hint">${ic('check')}<span>مسموح لك حتى ${num(a.allowed)} تريلة في هذا اليوم${p && N(p.unit_price) ? ` · السعر التقريبي ${num(fmt(B.n * N(p.blocks_per_trailer) * N(p.unit_price)))} ر.س قبل الضريبة` : ''}</span></div>`}
+      <label class="fld">ملاحظات (اختياري)<input id="b-notes" value="${esc(B.notes)}" placeholder="مثال: نحتاج التحميل صباحاً"></label>
       <button class="btn" id="b-go" ${over || !a.has || !p ? 'disabled' : ''}>تأكيد الحجز</button>
       <div class="err" id="b-err"></div></div>
     <div class="sec"><h3>حجوزاتك النشطة</h3></div>
-    <div class="list">${mine.map(bookingLi).join('') || '<div class="empty">مفيش حجوزات نشطة</div>'}</div>`;
+    <div class="list">${mine.map(bookingLi).join('') || '<div class="empty">لا توجد حجوزات نشطة</div>'}</div>`;
   wireBack();
   $('#app').querySelectorAll('[data-p]').forEach(b => (b.onclick = () => { B.pid = b.dataset.p; B.n = 1; renderBook(); }));
   $('#app').querySelectorAll('[data-d]').forEach(b => (b.onclick = () => { B.date = b.dataset.d; renderBook(); }));
@@ -510,7 +510,7 @@ function renderBook() {
     const done = busy($('#b-go'), 'جاري الحجز…');
     try {
       await rpc('create_factory_booking', { p_company_id: P.d.factory.id, p_product_id: B.pid, p_booking_date: B.date, p_trailers: B.n, p_notes: B.notes, p_customer_id: null });
-      await load(true); P.book = null; toast('اتأكد حجزك ✓'); renderBook();
+      await load(true); P.book = null; toast('تم تأكيد حجزك ✓'); renderBook();
     } catch (e) { done(); $('#b-err').textContent = cleanErr(e.message); await load(true).catch(() => {}); }
   };
 }
@@ -531,7 +531,7 @@ function renderStmt() {
   $('#s-print').onclick = () => printHtml(statementPrint(st));
 }
 function lineChart(pts) {
-  if (pts.length < 2) return '<div class="empty">لسه مفيش حركات</div>';
+  if (pts.length < 2) return '<div class="empty">لا توجد حركات بعد</div>';
   const W = 400, H = 150, pad = 18, vals = pts.map(p => p.v), mn = Math.min(0, ...vals), mx = Math.max(...vals, 1);
   const X = i => pad + (W - pad * 2) * (i / (pts.length - 1)), Y = v => H - pad - (H - pad * 2) * ((v - mn) / (mx - mn || 1));
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
@@ -547,7 +547,7 @@ function renderPay() {
   const d = P.d, list = (d.payments || []).slice();
   $('#app').innerHTML = `${pageHead('التحويلات')}
     <div class="card"><h4>ارفع إيصال تحويل</h4>
-      <div class="drop ${P.file ? 'has' : ''}" id="p-drop">${P.file ? `${ic('check')} ${esc(P.file.name)}${P.file.type.startsWith('image/') ? `<img src="${URL.createObjectURL(P.file)}" alt="">` : ''}` : `${ic('upload')}<div>اضغط هنا واختار صورة التحويل أو ملف PDF</div>`}</div>
+      <div class="drop ${P.file ? 'has' : ''}" id="p-drop">${P.file ? `${ic('check')} ${esc(P.file.name)}${P.file.type.startsWith('image/') ? `<img src="${URL.createObjectURL(P.file)}" alt="">` : ''}` : `${ic('upload')}<div>اضغط هنا واختر صورة التحويل أو ملف PDF</div>`}</div>
       <input type="file" id="p-file" accept="image/*,application/pdf" hidden>
       <div class="row2"><label class="fld">المبلغ *<input id="p-amt" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr"></label>
         <label class="fld">تاريخ التحويل *<input id="p-date" type="date" value="${todayIso()}"></label></div>
@@ -556,14 +556,14 @@ function renderPay() {
       <button class="btn" id="p-go">${ic('upload')} إرسال للمراجعة</button><div class="err" id="p-err"></div></div>
     <div class="sec"><h3>تحويلاتك</h3></div>
     <div class="list">${list.map(p => `<div class="li"><div class="ic">${ic('receipt')}</div><div style="min-width:0;flex:1"><div class="tt">${num(fmt(p.amount))} ر.س ${p.status === 'approved' ? '<span class="chip ok">معتمد</span>' : p.status === 'rejected' ? '<span class="chip no">مرفوض</span>' : '<span class="chip wait">بانتظار المراجعة</span>'}</div>
-      <div class="ss">${num(dmy(p.payment_date))}${p.reference_no ? ' · عملية ' + esc(p.reference_no) : ''}</div>${p.status === 'rejected' && p.reject_reason ? `<div class="ss down">السبب: ${esc(p.reject_reason)}</div>` : ''}</div></div>`).join('') || '<div class="empty">لسه مفيش تحويلات</div>'}</div>`;
+      <div class="ss">${num(dmy(p.payment_date))}${p.reference_no ? ' · عملية ' + esc(p.reference_no) : ''}</div>${p.status === 'rejected' && p.reject_reason ? `<div class="ss down">السبب: ${esc(p.reject_reason)}</div>` : ''}</div></div>`).join('') || '<div class="empty">لا توجد تحويلات بعد</div>'}</div>`;
   wireBack();
   $('#p-drop').onclick = () => $('#p-file').click();
-  $('#p-file').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 8 * 1024 * 1024) return toast('الملف أكبر من 8 ميجا'); P.file = f; const keep = ['p-amt', 'p-date', 'p-ref', 'p-notes'].map(i => $('#' + i).value); renderPay(); ['p-amt', 'p-date', 'p-ref', 'p-notes'].forEach((i, k) => ($('#' + i).value = keep[k])); };
+  $('#p-file').onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 8 * 1024 * 1024) return toast('حجم الملف أكبر من 8 ميجابايت'); P.file = f; const keep = ['p-amt', 'p-date', 'p-ref', 'p-notes'].map(i => $('#' + i).value); renderPay(); ['p-amt', 'p-date', 'p-ref', 'p-notes'].forEach((i, k) => ($('#' + i).value = keep[k])); };
   $('#p-go').onclick = async () => {
     const amt = N($('#p-amt').value);
-    if (!P.file) return ($('#p-err').textContent = 'ارفع صورة التحويل الأول');
-    if (!(amt > 0)) return ($('#p-err').textContent = 'اكتب مبلغ التحويل');
+    if (!P.file) return ($('#p-err').textContent = 'يرجى رفع صورة التحويل أولاً');
+    if (!(amt > 0)) return ($('#p-err').textContent = 'يرجى إدخال مبلغ التحويل');
     const done = busy($('#p-go'), 'جاري الرفع…');
     try {
       const ext = (P.file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
@@ -571,7 +571,7 @@ function renderPay() {
       const { error } = await sb.storage.from('factory-receipts').upload(path, P.file, { contentType: P.file.type || undefined, upsert: false });
       if (error) throw new Error(error.message);
       await rpc('submit_customer_payment', { p_company_id: d.factory.id, p_amount: amt, p_payment_date: $('#p-date').value || todayIso(), p_reference_no: $('#p-ref').value, p_receipt_path: path, p_notes: $('#p-notes').value });
-      P.file = null; await load(true); toast('اتبعت التحويل للمراجعة ✓');
+      P.file = null; await load(true); toast('تم إرسال التحويل للمراجعة ✓');
     } catch (e) { done(); $('#p-err').textContent = cleanErr(e.message); }
   };
 }
@@ -583,10 +583,10 @@ function renderInv() {
   [...P.sel].forEach(id => { if (!avail.find(l => l.id === id)) P.sel.delete(id); });
   const chosen = avail.filter(l => P.sel.has(l.id)), net = chosen.reduce((s, l) => s + N(l.net_amount), 0), vr = N(d.factory.vat_rate) || 15;
   $('#app').innerHTML = `${pageHead('الفواتير الضريبية')}
-    <div class="insight"><div class="ic">${ic('doc')}</div><p>سندات التسليم بتتسجل على حسابك بالصافي. لو محتاج فاتورة ضريبية اختار السندات واطلبها، وأول ما المحاسب يرفعها هتلاقيها هنا وفي كشف حسابك، اضغط عليها تفتح.</p></div>
-    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h4 style="margin:0">سندات من غير فاتورة</h4>${avail.length ? `<button class="btn sm light" id="i-all">${chosen.length === avail.length ? 'إلغاء الكل' : 'اختيار الكل'}</button>` : ''}</div>
+    <div class="insight"><div class="ic">${ic('doc')}</div><p>تُسجَّل سندات التسليم على حسابك بالمبلغ الصافي. إذا احتجت فاتورة ضريبية فاختر السندات واطلبها، وعند رفعها من المحاسب ستجدها هنا وفي كشف حسابك، واضغط عليها لفتحها.</p></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h4 style="margin:0">سندات بدون فاتورة</h4>${avail.length ? `<button class="btn sm light" id="i-all">${chosen.length === avail.length ? 'إلغاء الكل' : 'اختيار الكل'}</button>` : ''}</div>
       ${avail.map(l => { const p = prodBy(l.product_id); return `<div class="trow" data-l="${l.id}" style="cursor:pointer;grid-template-columns:auto 1fr auto;align-items:center"><span class="check ${P.sel.has(l.id) ? 'on' : ''}">${P.sel.has(l.id) ? ic('check') : ''}</span>
-        <div><b>${dnLabel(l)}</b> · ${num(N(l.trailers_count))} ترلة ${esc(p.size_label || p.name)}<div class="d">${num(dmy(l.loading_date))} · سند ${esc(l.paper_slip_no)}</div></div><div class="a">${num(fmt(l.net_amount))}</div></div>`; }).join('') || '<div class="empty">كل سنداتك عليها فواتير أو في طلب</div>'}
+        <div><b>${dnLabel(l)}</b> · ${num(N(l.trailers_count))} تريلة ${esc(p.size_label || p.name)}<div class="d">${num(dmy(l.loading_date))} · سند ${esc(l.paper_slip_no)}</div></div><div class="a">${num(fmt(l.net_amount))}</div></div>`; }).join('') || '<div class="empty">جميع سنداتك مفوترة أو ضمن طلب قائم</div>'}
       ${chosen.length ? `<div class="kv"><span>قبل الضريبة</span><b>${num(fmt(net))}</b></div><div class="kv"><span>الضريبة ${vr}%</span><b>${num(fmt(net * vr / 100))}</b></div><div class="kv" style="border:0"><span>الإجمالي</span><b>${num(fmt(net * (1 + vr / 100)))}</b></div>
         <label class="fld" style="margin-top:8px">ملاحظة للمحاسب (اختياري)<input id="i-notes"></label><button class="btn" id="i-go">اطلب فاتورة من الدعم (${num(chosen.length)} سند)</button>` : ''}
       <div class="err" id="i-err"></div></div>
@@ -594,13 +594,13 @@ function renderInv() {
     <div class="list">${(d.taxInvoices || []).map(t => `<${invHref(t) ? `a href="${esc(invHref(t))}" target="_blank" rel="noopener"` : 'div'} class="li ${invHref(t) ? 'tap' : ''}"><div class="ic">${ic('doc')}</div><div style="min-width:0;flex:1">
       <div class="tt">${t.status === 'issued' ? `<span class="ltr">${esc(t.invoice_no)}</span>` : 'طلب فاتورة'} ${t.status === 'issued' ? '<span class="chip ok">جاهزة</span>' : t.status === 'rejected' ? '<span class="chip no">مرفوض</span>' : '<span class="chip wait">قيد المراجعة</span>'}</div>
       <div class="ss">${num(dmy(t.issue_date || t.request_date))} · ${num((t.loading_ids || []).length)} سند${t.status === 'rejected' && t.admin_notes ? ' · ' + esc(t.admin_notes) : ''}</div></div>
-      <div class="am">${num(fmt(t.total_amount))}<small>${invHref(t) ? 'افتح الفاتورة' : 'ر.س'}</small></div></${invHref(t) ? 'a' : 'div'}>`).join('') || '<div class="empty">لسه مفيش طلبات</div>'}</div>`;
+      <div class="am">${num(fmt(t.total_amount))}<small>${invHref(t) ? 'افتح الفاتورة' : 'ر.س'}</small></div></${invHref(t) ? 'a' : 'div'}>`).join('') || '<div class="empty">لا توجد طلبات بعد</div>'}</div>`;
   wireBack();
   $('#app').querySelectorAll('[data-l]').forEach(r => (r.onclick = () => { const k = r.dataset.l; P.sel.has(k) ? P.sel.delete(k) : P.sel.add(k); renderInv(); }));
   if ($('#i-all')) $('#i-all').onclick = () => { if (chosen.length === avail.length) P.sel.clear(); else avail.forEach(l => P.sel.add(l.id)); renderInv(); };
   if ($('#i-go')) $('#i-go').onclick = async () => {
     const done = busy($('#i-go'), 'جاري الإرسال…');
-    try { await rpc('request_customer_tax_invoice', { p_company_id: d.factory.id, p_loading_ids: [...P.sel], p_notes: $('#i-notes').value }); P.sel.clear(); await load(true); toast('اتبعت طلب الفاتورة ✓'); }
+    try { await rpc('request_customer_tax_invoice', { p_company_id: d.factory.id, p_loading_ids: [...P.sel], p_notes: $('#i-notes').value }); P.sel.clear(); await load(true); toast('تم إرسال طلب الفاتورة ✓'); }
     catch (e) { done(); $('#i-err').textContent = cleanErr(e.message); }
   };
 }
@@ -629,7 +629,7 @@ function closeSheet() { $('#sheet').hidden = true; $('#sheet').innerHTML = ''; }
 /* ================= boot ================= */
 (async function boot() {
   if (window.__PORTAL_MOCK__) { P.d = window.__PORTAL_MOCK__; P.view = new URLSearchParams(location.search).get('v') || 'home'; return render(); }
-  if (!sb) { renderAuth('تعذر تحميل مكتبة الاتصال، تأكد من الإنترنت وجرّب تاني'); return; }
+  if (!sb) { renderAuth('تعذّر تحميل مكتبة الاتصال، تأكد من الإنترنت وحاول مرة أخرى'); return; }
   fnCall({ action: 'list_factories' }).then(r => { P.factories = r.factories || []; if (!P.factoryId && P.factories[0]) P.factoryId = P.factories[0].id; if (P.view === 'auth' && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#a-form'))) renderAuth(); }).catch(() => {});
   const { data: { session } } = await sb.auth.getSession();
   if (session) await load(); else renderAuth();

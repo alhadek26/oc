@@ -8,17 +8,18 @@ const sb = window.supabase ? window.supabase.createClient(CFG.url, CFG.key, { au
 /* ---------------- translations ---------------- */
 const T = {
   ar: {
-    appLoader: 'شاشة الرافعة', appProd: 'شاشة الإنتاج', phone: 'رقم الجوال', password: 'كلمة السر', login: 'دخول', forgot: 'نسيت كلمة السر؟ كلّم المدير',
-    logout: 'خروج', noAccess: 'الحساب ده مالوش صلاحية على الشاشة دي', wrongLogin: 'رقم الجوال أو كلمة السر غلط', loadFail: 'مش قادرين نحمّل البيانات', retry: 'حاول تاني',
-    searchId: 'مثلاً 12 أو C-0012', today: 'حجوزات النهارده', tomorrow: 'بكره', trailers: 'ترلات', trailer: 'ترلة', loaded: 'اتحمل', remaining: 'باقي', late: 'متأخر',
-    loadBtn: 'تحميل ترلة', noBookings: 'مفيش حجوزات للتحميل', noBookingCust: 'مفيش حجز نشط للعميل ده', loadedToday: 'اتحمل النهارده', countTrailers: 'عدد الترلات',
-    slip: 'رقم السند الورقي', plate: 'رقم اللوحة', driver: 'اسم السواق', done: 'تم التحميل', back: 'رجوع', slipRequired: 'اكتب رقم السند الورقي', savedDN: 'اتسجل سند التسليم',
-    loadFor: 'تحميل لـ', nothingYet: 'لسه مفيش', refreshed: 'اتحدثت البيانات',
-    newProd: 'تسجيل الإنتاج', date: 'التاريخ', product: 'المنتج', blocks: 'عدد البلوك اللي اتنتج', block: 'بلوكة', save: 'حفظ', materialsUsed: 'المواد اللي هتتخصم تلقائي',
-    available: 'المتاح', noRecipe: 'مفيش معادلة خلطة للمنتج ده، الإنتاج هيزود المخزون بس', todayProd: 'إنتاج النهارده', recent: 'آخر الإنتاج', noProd: 'لسه مفيش إنتاج',
-    saved: 'اتسجل الإنتاج', del: 'حذف', confirmDel: 'تحذف السجل ده؟ المواد هترجع للمخزون', deleted: 'اتحذف', notEnough: 'رصيد المواد مش كفاية', blocksRequired: 'اكتب عدد البلوك',
-    stockShort: 'المخزون مش كفاية للتحميل ده', remOnly: 'الباقي في الحجز ده', close: 'إغلاق',
-    enterId: 'اكتب الرقم التعريفي للعميل', show: 'عرض الترلات', notFound: 'مفيش عميل بالرقم ده', change: 'عميل تاني', forDate: 'حجز يوم'
+    appLoader: 'شاشة الرافعة', appProd: 'شاشة الإنتاج', phone: 'رقم الجوال', password: 'كلمة المرور', login: 'تسجيل الدخول', forgot: 'نسيت كلمة المرور؟ تواصل مع المدير',
+    logout: 'تسجيل الخروج', noAccess: 'هذا الحساب لا يملك صلاحية الدخول إلى هذه الشاشة', wrongLogin: 'رقم الجوال أو كلمة المرور غير صحيحة', loadFail: 'تعذّر تحميل البيانات', retry: 'إعادة المحاولة',
+    notStaff: 'رقم الجوال غير مسجل كموظف، يرجى التواصل مع المدير',
+    searchId: 'مثال: 12 أو C-0012', today: 'حجوزات اليوم', tomorrow: 'الغد', trailers: 'تريلات', trailer: 'تريلة', loaded: 'تم تحميل', remaining: 'المتبقي', late: 'متأخر',
+    loadBtn: 'تحميل تريلة', noBookings: 'لا توجد حجوزات للتحميل', noBookingCust: 'لا يوجد حجز نشط لهذا العميل', loadedToday: 'ما تم تحميله اليوم', countTrailers: 'عدد التريلات',
+    slip: 'رقم السند الورقي', plate: 'رقم اللوحة', driver: 'اسم السائق', done: 'تأكيد التحميل', back: 'رجوع', slipRequired: 'يرجى إدخال رقم السند الورقي', savedDN: 'تم تسجيل سند التسليم',
+    loadFor: 'تحميل لـ', nothingYet: 'لا يوجد شيء بعد', refreshed: 'تم تحديث البيانات',
+    newProd: 'تسجيل الإنتاج', date: 'التاريخ', product: 'المنتج', blocks: 'عدد البلوك المنتج', block: 'بلوكة', save: 'حفظ', materialsUsed: 'المواد التي ستُخصم تلقائياً',
+    available: 'المتاح', noRecipe: 'لا توجد معادلة خلطة لهذا المنتج، وسيزيد المخزون فقط', todayProd: 'إنتاج اليوم', recent: 'آخر الإنتاج', noProd: 'لا يوجد إنتاج بعد',
+    saved: 'تم تسجيل الإنتاج', del: 'حذف', confirmDel: 'هل تريد حذف هذا السجل؟ ستعود المواد إلى المخزون', deleted: 'تم الحذف', notEnough: 'رصيد المواد غير كافٍ', blocksRequired: 'يرجى إدخال عدد البلوك',
+    stockShort: 'المخزون غير كافٍ لهذا التحميل', remOnly: 'المتبقي في هذا الحجز', close: 'إغلاق',
+    enterId: 'أدخل الرقم التعريفي للعميل', show: 'عرض التريلات', notFound: 'لا يوجد عميل بهذا الرقم', change: 'عميل آخر', forDate: 'حجز بتاريخ'
   },
   hi: {
     appLoader: 'क्रेन / लोडिंग', appProd: 'उत्पादन', phone: 'मोबाइल नंबर', password: 'पासवर्ड', login: 'लॉग इन', forgot: 'पासवर्ड भूल गए? मैनेजर से बात करें',
@@ -30,6 +31,7 @@ const T = {
     newProd: 'उत्पादन दर्ज करें', date: 'तारीख', product: 'उत्पाद', blocks: 'कितने ब्लॉक बने', block: 'ब्लॉक', save: 'सेव करें', materialsUsed: 'अपने आप घटने वाला माल',
     available: 'उपलब्ध', noRecipe: 'इस उत्पाद का मिक्स फ़ॉर्मूला नहीं है, सिर्फ़ स्टॉक बढ़ेगा', todayProd: 'आज का उत्पादन', recent: 'हाल का उत्पादन', noProd: 'अभी कोई उत्पादन नहीं',
     saved: 'उत्पादन दर्ज हो गया', del: 'हटाएं', confirmDel: 'यह रिकॉर्ड हटाएं? माल वापस स्टॉक में जाएगा', deleted: 'हटा दिया गया', notEnough: 'माल कम है', blocksRequired: 'ब्लॉक की संख्या लिखें',
+    notStaff: 'यह मोबाइल नंबर कर्मचारी के रूप में दर्ज नहीं है, मैनेजर से संपर्क करें',
     stockShort: 'इस लोडिंग के लिए स्टॉक कम है', remOnly: 'इस बुकिंग में बाकी', close: 'बंद करें',
     enterId: 'ग्राहक का पहचान नंबर लिखें', show: 'ट्रेलर दिखाएं', notFound: 'इस नंबर का कोई ग्राहक नहीं', change: 'दूसरा ग्राहक', forDate: 'बुकिंग की तारीख'
   },
@@ -43,6 +45,7 @@ const T = {
     newProd: 'پیداوار درج کریں', date: 'تاریخ', product: 'پروڈکٹ', blocks: 'کتنے بلاک بنے', block: 'بلاک', save: 'محفوظ کریں', materialsUsed: 'خود بخود کم ہونے والا مال',
     available: 'دستیاب', noRecipe: 'اس پروڈکٹ کا مکس فارمولا نہیں ہے، صرف اسٹاک بڑھے گا', todayProd: 'آج کی پیداوار', recent: 'حالیہ پیداوار', noProd: 'ابھی کوئی پیداوار نہیں',
     saved: 'پیداوار درج ہو گئی', del: 'حذف کریں', confirmDel: 'یہ ریکارڈ حذف کریں؟ مال واپس اسٹاک میں جائے گا', deleted: 'حذف ہو گیا', notEnough: 'مال کم ہے', blocksRequired: 'بلاک کی تعداد لکھیں',
+    notStaff: 'یہ موبائل نمبر ملازم کے طور پر درج نہیں ہے، مینیجر سے رابطہ کریں',
     stockShort: 'اس لوڈنگ کے لیے اسٹاک کم ہے', remOnly: 'اس بکنگ میں باقی', close: 'بند کریں',
     enterId: 'کسٹمر کا شناختی نمبر لکھیں', show: 'ٹریلر دکھائیں', notFound: 'اس نمبر کا کوئی کسٹمر نہیں', change: 'دوسرا کسٹمر', forDate: 'بکنگ کی تاریخ'
   }
@@ -64,13 +67,13 @@ function applyLang() {
 }
 function trErr(m) {
   m = String(m || '').replace(/^.*?ERROR:\s*/, '');
-  if (LANG === 'ar') return m;
   if (/غير مصرح/.test(m)) return t('noAccess');
   if (/المخزون الفعلي/.test(m)) return t('stockShort') + ' — ' + westDigits(m.replace(/\D+/g, ' ').trim());
   if (/المتبقي في هذا الحجز/.test(m)) return t('remOnly') + ': ' + westDigits((m.match(/\d+/) || [''])[0]);
-  if (/غير كافي للإنتاج/.test(m)) return t('notEnough') + ' — ' + m;
+  if (/غير كافي للإنتاج/.test(m)) return LANG === 'ar' ? m.replace('غير كافي', 'غير كافٍ') : t('notEnough') + ' — ' + m;
   if (/رقم السند/.test(m)) return t('slipRequired');
   if (/كمية البلوك/.test(m)) return t('blocksRequired');
+  if (/مكتمل أو ملغي/.test(m)) return LANG === 'ar' ? 'هذا الحجز مكتمل أو ملغى' : m;
   return m;
 }
 
@@ -121,7 +124,7 @@ function renderLogin(msg) {
       if (!sb) throw new Error(t('loadFail'));
       const { data, error } = await sb.functions.invoke('portal-auth', { body: { action: 'staff_phone_to_email', phone: f.phone.value } });
       let em = data && data.email;
-      if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (_) {} throw new Error(LANG === 'ar' ? m : t('wrongLogin')); }
+      if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (_) {} throw new Error(/متسجل كموظف/.test(m) ? t('notStaff') : /جوال صحيح/.test(m) ? t('wrongLogin') : t('loadFail')); }
       if (!em) throw new Error(t('wrongLogin'));
       const r = await sb.auth.signInWithPassword({ email: em, password: f.pw.value });
       if (r.error) throw new Error(t('wrongLogin'));
