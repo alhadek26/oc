@@ -10,38 +10,41 @@ const T = {
   ar: {
     appLoader: 'شاشة الرافعة', appProd: 'شاشة الإنتاج', phone: 'رقم الجوال', password: 'كلمة السر', login: 'دخول', forgot: 'نسيت كلمة السر؟ كلّم المدير',
     logout: 'خروج', noAccess: 'الحساب ده مالوش صلاحية على الشاشة دي', wrongLogin: 'رقم الجوال أو كلمة السر غلط', loadFail: 'مش قادرين نحمّل البيانات', retry: 'حاول تاني',
-    searchId: 'اكتب رقم العميل… مثلاً 12', today: 'حجوزات النهارده', tomorrow: 'بكره', trailers: 'ترلات', trailer: 'ترلة', loaded: 'اتحمل', remaining: 'باقي', late: 'متأخر',
+    searchId: 'مثلاً 12 أو C-0012', today: 'حجوزات النهارده', tomorrow: 'بكره', trailers: 'ترلات', trailer: 'ترلة', loaded: 'اتحمل', remaining: 'باقي', late: 'متأخر',
     loadBtn: 'تحميل ترلة', noBookings: 'مفيش حجوزات للتحميل', noBookingCust: 'مفيش حجز نشط للعميل ده', loadedToday: 'اتحمل النهارده', countTrailers: 'عدد الترلات',
     slip: 'رقم السند الورقي', plate: 'رقم اللوحة', driver: 'اسم السواق', done: 'تم التحميل', back: 'رجوع', slipRequired: 'اكتب رقم السند الورقي', savedDN: 'اتسجل سند التسليم',
     loadFor: 'تحميل لـ', nothingYet: 'لسه مفيش', refreshed: 'اتحدثت البيانات',
     newProd: 'تسجيل الإنتاج', date: 'التاريخ', product: 'المنتج', blocks: 'عدد البلوك اللي اتنتج', block: 'بلوكة', save: 'حفظ', materialsUsed: 'المواد اللي هتتخصم تلقائي',
     available: 'المتاح', noRecipe: 'مفيش معادلة خلطة للمنتج ده، الإنتاج هيزود المخزون بس', todayProd: 'إنتاج النهارده', recent: 'آخر الإنتاج', noProd: 'لسه مفيش إنتاج',
     saved: 'اتسجل الإنتاج', del: 'حذف', confirmDel: 'تحذف السجل ده؟ المواد هترجع للمخزون', deleted: 'اتحذف', notEnough: 'رصيد المواد مش كفاية', blocksRequired: 'اكتب عدد البلوك',
-    stockShort: 'المخزون مش كفاية للتحميل ده', remOnly: 'الباقي في الحجز ده', close: 'إغلاق'
+    stockShort: 'المخزون مش كفاية للتحميل ده', remOnly: 'الباقي في الحجز ده', close: 'إغلاق',
+    enterId: 'اكتب الرقم التعريفي للعميل', show: 'عرض الترلات', notFound: 'مفيش عميل بالرقم ده', change: 'عميل تاني', forDate: 'حجز يوم'
   },
   hi: {
     appLoader: 'क्रेन / लोडिंग', appProd: 'उत्पादन', phone: 'मोबाइल नंबर', password: 'पासवर्ड', login: 'लॉग इन', forgot: 'पासवर्ड भूल गए? मैनेजर से बात करें',
     logout: 'लॉग आउट', noAccess: 'इस खाते को इस स्क्रीन की अनुमति नहीं है', wrongLogin: 'मोबाइल नंबर या पासवर्ड गलत है', loadFail: 'डेटा लोड नहीं हो सका', retry: 'फिर से कोशिश करें',
-    searchId: 'ग्राहक नंबर लिखें… जैसे 12', today: 'आज की बुकिंग', tomorrow: 'कल', trailers: 'ट्रेलर', trailer: 'ट्रेलर', loaded: 'लोड हुए', remaining: 'बाकी', late: 'देरी',
+    searchId: 'जैसे 12 या C-0012', today: 'आज की बुकिंग', tomorrow: 'कल', trailers: 'ट्रेलर', trailer: 'ट्रेलर', loaded: 'लोड हुए', remaining: 'बाकी', late: 'देरी',
     loadBtn: 'ट्रेलर लोड करें', noBookings: 'लोड करने के लिए कोई बुकिंग नहीं', noBookingCust: 'इस ग्राहक की कोई चालू बुकिंग नहीं', loadedToday: 'आज लोड हुए', countTrailers: 'ट्रेलरों की संख्या',
     slip: 'पर्ची नंबर', plate: 'गाड़ी नंबर', driver: 'ड्राइवर का नाम', done: 'लोडिंग पूरी', back: 'वापस', slipRequired: 'पर्ची नंबर लिखें', savedDN: 'डिलीवरी नोट दर्ज हो गया',
     loadFor: 'लोडिंग:', nothingYet: 'अभी कुछ नहीं', refreshed: 'डेटा अपडेट हो गया',
     newProd: 'उत्पादन दर्ज करें', date: 'तारीख', product: 'उत्पाद', blocks: 'कितने ब्लॉक बने', block: 'ब्लॉक', save: 'सेव करें', materialsUsed: 'अपने आप घटने वाला माल',
     available: 'उपलब्ध', noRecipe: 'इस उत्पाद का मिक्स फ़ॉर्मूला नहीं है, सिर्फ़ स्टॉक बढ़ेगा', todayProd: 'आज का उत्पादन', recent: 'हाल का उत्पादन', noProd: 'अभी कोई उत्पादन नहीं',
     saved: 'उत्पादन दर्ज हो गया', del: 'हटाएं', confirmDel: 'यह रिकॉर्ड हटाएं? माल वापस स्टॉक में जाएगा', deleted: 'हटा दिया गया', notEnough: 'माल कम है', blocksRequired: 'ब्लॉक की संख्या लिखें',
-    stockShort: 'इस लोडिंग के लिए स्टॉक कम है', remOnly: 'इस बुकिंग में बाकी', close: 'बंद करें'
+    stockShort: 'इस लोडिंग के लिए स्टॉक कम है', remOnly: 'इस बुकिंग में बाकी', close: 'बंद करें',
+    enterId: 'ग्राहक का पहचान नंबर लिखें', show: 'ट्रेलर दिखाएं', notFound: 'इस नंबर का कोई ग्राहक नहीं', change: 'दूसरा ग्राहक', forDate: 'बुकिंग की तारीख'
   },
   ur: {
     appLoader: 'کرین / لوڈنگ', appProd: 'پیداوار', phone: 'موبائل نمبر', password: 'پاس ورڈ', login: 'لاگ ان', forgot: 'پاس ورڈ بھول گئے؟ مینیجر سے رابطہ کریں',
     logout: 'لاگ آؤٹ', noAccess: 'اس اکاؤنٹ کو اس اسکرین کی اجازت نہیں ہے', wrongLogin: 'موبائل نمبر یا پاس ورڈ غلط ہے', loadFail: 'ڈیٹا لوڈ نہیں ہو سکا', retry: 'دوبارہ کوشش کریں',
-    searchId: 'کسٹمر نمبر لکھیں… مثلاً 12', today: 'آج کی بکنگ', tomorrow: 'کل', trailers: 'ٹریلر', trailer: 'ٹریلر', loaded: 'لوڈ ہوئے', remaining: 'باقی', late: 'تاخیر',
+    searchId: 'مثلاً 12 یا C-0012', today: 'آج کی بکنگ', tomorrow: 'کل', trailers: 'ٹریلر', trailer: 'ٹریلر', loaded: 'لوڈ ہوئے', remaining: 'باقی', late: 'تاخیر',
     loadBtn: 'ٹریلر لوڈ کریں', noBookings: 'لوڈ کرنے کے لیے کوئی بکنگ نہیں', noBookingCust: 'اس کسٹمر کی کوئی فعال بکنگ نہیں', loadedToday: 'آج لوڈ ہوئے', countTrailers: 'ٹریلرز کی تعداد',
     slip: 'پرچی نمبر', plate: 'گاڑی نمبر', driver: 'ڈرائیور کا نام', done: 'لوڈنگ مکمل', back: 'واپس', slipRequired: 'پرچی نمبر لکھیں', savedDN: 'ڈلیوری نوٹ درج ہو گیا',
     loadFor: 'لوڈنگ:', nothingYet: 'ابھی کچھ نہیں', refreshed: 'ڈیٹا اپ ڈیٹ ہو گیا',
     newProd: 'پیداوار درج کریں', date: 'تاریخ', product: 'پروڈکٹ', blocks: 'کتنے بلاک بنے', block: 'بلاک', save: 'محفوظ کریں', materialsUsed: 'خود بخود کم ہونے والا مال',
     available: 'دستیاب', noRecipe: 'اس پروڈکٹ کا مکس فارمولا نہیں ہے، صرف اسٹاک بڑھے گا', todayProd: 'آج کی پیداوار', recent: 'حالیہ پیداوار', noProd: 'ابھی کوئی پیداوار نہیں',
     saved: 'پیداوار درج ہو گئی', del: 'حذف کریں', confirmDel: 'یہ ریکارڈ حذف کریں؟ مال واپس اسٹاک میں جائے گا', deleted: 'حذف ہو گیا', notEnough: 'مال کم ہے', blocksRequired: 'بلاک کی تعداد لکھیں',
-    stockShort: 'اس لوڈنگ کے لیے اسٹاک کم ہے', remOnly: 'اس بکنگ میں باقی', close: 'بند کریں'
+    stockShort: 'اس لوڈنگ کے لیے اسٹاک کم ہے', remOnly: 'اس بکنگ میں باقی', close: 'بند کریں',
+    enterId: 'کسٹمر کا شناختی نمبر لکھیں', show: 'ٹریلر دکھائیں', notFound: 'اس نمبر کا کوئی کسٹمر نہیں', change: 'دوسرا کسٹمر', forDate: 'بکنگ کی تاریخ'
   }
 };
 const MAT_WORDS = [
@@ -97,7 +100,7 @@ const langPills = () => `<div class="langs">${[['ar', 'عربي'], ['hi', 'ह�
 function wireLang(rerender) { document.querySelectorAll('[data-lang]').forEach(b => (b.onclick = () => { LANG = b.dataset.lang; localStorage.setItem('oc_w_lang', LANG); applyLang(); rerender(); })); }
 
 /* ---------------- state + auth ---------------- */
-const W = { me: null, co: null, d: null, q: '', day: 'today', prod: null };
+const W = { me: null, co: null, d: null, q: '', cust: null, prod: null };
 function renderLogin(msg) {
   applyLang();
   $('#app').innerHTML = `<div class="auth">${langPills()}
@@ -154,7 +157,7 @@ async function reload() {
   if (MODE === 'loader') {
     const today = todayIso();
     const r = await Promise.all([
-      q('factory_bookings', '*').eq('status', 'active').lte('booking_date', addDays(today, 1)).order('booking_date').order('no'),
+      q('factory_bookings', '*').eq('status', 'active').order('booking_date').order('no'),
       q('factory_customers', 'id, code, company_name'), q('factory_products', 'id, name, size_label'),
       q('factory_loadings', 'id, no, customer_id, product_id, trailers_count, paper_slip_no, truck_plate, loading_date').eq('loading_date', today).order('no', { ascending: false })
     ]);
@@ -185,28 +188,42 @@ function render() { applyLang(); MODE === 'loader' ? renderLoader() : renderProd
 const custOf = id => (W.d.customers || []).find(c => c.id === id) || {};
 const prodOf = id => (W.d.products || []).find(p => p.id === id) || {};
 const sizeOf = p => westDigits(p.size_label || p.name || '');
+function findCustomer(raw) {
+  const q = westDigits(raw).trim().toUpperCase().replace(/\s/g, '');
+  if (!q) return null;
+  const qn = q.replace(/\D/g, '').replace(/^0+/, '');
+  return (W.d.customers || []).find(c => { const code = String(c.code || '').toUpperCase(); return code === q || (qn && code.replace(/\D/g, '').replace(/^0+/, '') === qn); }) || null;
+}
 function renderLoader() {
-  const today = todayIso(), q = W.q.trim().toUpperCase().replace(/\s/g, '');
-  let list = (W.d.bookings || []).filter(b => (W.day === 'today' ? b.booking_date <= today : b.booking_date === addDays(today, 1)));
-  if (q) {
-    const qn = westDigits(q).replace(/\D/g, '').replace(/^0+/, '');
-    list = (W.d.bookings || []).filter(b => { const c = custOf(b.customer_id), code = String(c.code || '').toUpperCase(); return code.includes(q) || (qn && code.replace(/\D/g, '').replace(/^0+/, '') === qn) || String(c.company_name || '').includes(W.q.trim()); });
-  }
+  const today = todayIso(), c = W.cust ? custOf(W.cust) : null;
+  const list = c ? (W.d.bookings || []).filter(b => b.customer_id === c.id) : [];
   const loads = W.d.loads || [];
   $('#app').innerHTML = `${header()}
-    <label class="search">${ic('search')}<input id="q" placeholder="${t('searchId')}" value="${esc(W.q)}" autocomplete="off" inputmode="text"></label>
-    <div class="seg">${[['today', t('today')], ['tomorrow', t('tomorrow')]].map(([k, l]) => `<button data-day="${k}" class="${W.day === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    ${list.map(b => { const c = custOf(b.customer_id), p = prodOf(b.product_id), rem = N(b.trailers_booked) - N(b.trailers_loaded);
-      return `<div class="bk"><div class="bk-top"><span class="cid ltr">${esc(c.code || '')}</span><b>${esc(c.company_name || '')}</b>${b.booking_date < today ? `<span class="tag">${t('late')} ${num(dm(b.booking_date))}</span>` : ''}</div>
-        <div class="bk-mid"><b>${num(b.trailers_booked)} ${t('trailers')} ${num(esc(sizeOf(p)))}</b> — ${t('loaded')} ${num(b.trailers_loaded)} — <span class="rem">${t('remaining')} ${num(rem)}</span></div>
-        <div class="dots">${Array.from({ length: N(b.trailers_booked) }, (_, i) => `<span class="${i < N(b.trailers_loaded) ? 'on' : ''}"></span>`).join('')}</div>
-        <button class="load" data-load="${b.id}">${ic('truck')} ${t('loadBtn')}</button></div>`; }).join('') || `<div class="empty">${q ? t('noBookingCust') : t('noBookings')}</div>`}
+    ${c ? `<div class="bk" style="grid-template-columns:1fr auto;align-items:center"><div class="bk-top"><span class="cid ltr">${esc(c.code)}</span><b>${esc(c.company_name)}</b></div>
+        <button class="btn light" id="chg" style="min-height:48px;width:auto;padding:0 16px">${t('change')}</button></div>
+      ${list.map(b => { const p = prodOf(b.product_id), rem = N(b.trailers_booked) - N(b.trailers_loaded);
+        return `<div class="bk"><div class="bk-mid"><b>${num(b.trailers_booked)} ${t('trailers')} ${num(esc(sizeOf(p)))}</b> — ${t('loaded')} ${num(b.trailers_loaded)} — <span class="rem">${t('remaining')} ${num(rem)}</span>
+          ${b.booking_date < today ? `<span class="tag">${t('late')} ${num(dm(b.booking_date))}</span>` : b.booking_date > today ? `<span class="tag">${t('forDate')} ${num(dm(b.booking_date))}</span>` : ''}</div>
+          <div class="dots">${Array.from({ length: N(b.trailers_booked) }, (_, i) => `<span class="${i < N(b.trailers_loaded) ? 'on' : ''}"></span>`).join('')}</div>
+          <button class="load" data-load="${b.id}">${ic('truck')} ${t('loadBtn')}</button></div>`; }).join('') || `<div class="empty">${t('noBookingCust')}</div>`}`
+    : `<form id="idf" class="card" style="text-align:center"><h3>${t('enterId')}</h3>
+        <label class="search" style="margin-bottom:10px">${ic('search')}<input id="q" placeholder="${t('searchId')}" value="${esc(W.q)}" autocomplete="off" inputmode="numeric" dir="ltr"></label>
+        <button class="btn" id="go">${ic('truck')} ${t('show')}</button><div class="err" id="qerr"></div></form>`}
     <h3 class="h">${t('loadedToday')} (${num(loads.reduce((s, l) => s + N(l.trailers_count), 0))} ${t('trailer')})</h3>
-    ${loads.map(l => `<div class="li"><span class="ic">${ic('check')}</span><div style="min-width:0"><div class="tt">${esc(custOf(l.customer_id).company_name || '')}</div><div class="ss">${num(esc(sizeOf(prodOf(l.product_id))))} · ${num(l.trailers_count)} ${t('trailer')} · ${t('plate')} ${esc(l.truck_plate || '—')} · ${t('slip')} ${num(esc(l.paper_slip_no))}</div></div><div class="am ltr">DN-${pad4(l.no)}</div></div>`).join('') || `<div class="empty">${t('nothingYet')}</div>`}`;
+    ${loads.map(l => `<div class="li"><span class="ic">${ic('check')}</span><div style="min-width:0"><div class="tt">${esc(custOf(l.customer_id).company_name || '')} <span class="ltr muted">${esc(custOf(l.customer_id).code || '')}</span></div><div class="ss">${num(esc(sizeOf(prodOf(l.product_id))))} · ${num(l.trailers_count)} ${t('trailer')} · ${t('plate')} ${esc(l.truck_plate || '—')} · ${t('slip')} ${num(esc(l.paper_slip_no))}</div></div><div class="am ltr">DN-${pad4(l.no)}</div></div>`).join('') || `<div class="empty">${t('nothingYet')}</div>`}`;
   wireHeader();
-  const inp = $('#q');
-  inp.oninput = () => { W.q = inp.value; clearTimeout(renderLoader._t); renderLoader._t = setTimeout(() => { renderLoader(); const n = $('#q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
-  document.querySelectorAll('[data-day]').forEach(b => (b.onclick = () => { W.day = b.dataset.day; renderLoader(); }));
+  if ($('#idf')) {
+    const inp = $('#q');
+    setTimeout(() => inp.focus(), 60);
+    inp.oninput = () => { W.q = inp.value; $('#qerr').textContent = ''; };
+    $('#idf').onsubmit = e => {
+      e.preventDefault();
+      const found = findCustomer(inp.value);
+      if (!found) { $('#qerr').textContent = t('notFound'); return; }
+      W.cust = found.id; W.q = ''; renderLoader();
+    };
+  }
+  if ($('#chg')) $('#chg').onclick = () => { W.cust = null; W.q = ''; renderLoader(); };
   document.querySelectorAll('[data-load]').forEach(b => (b.onclick = () => openLoad(b.dataset.load)));
 }
 function openLoad(id) {
@@ -234,7 +251,7 @@ function openLoad(id) {
       const { data, error } = await sb.rpc('record_factory_loading', { p_company_id: W.co.id, p_booking_id: b.id, p_trailers: N(f.elements.n.value), p_paper_slip_no: slip,
         p_truck_plate: westDigits(f.elements.plate.value).trim(), p_driver_name: f.elements.driver.value.trim(), p_loading_date: todayIso(), p_notes: '' });
       if (error) throw new Error(error.message);
-      closeSheet(); W.q = '';
+      closeSheet();
       await reload(); render();
       toast(`${t('savedDN')} DN-${pad4(data && data.loading ? data.loading.no : 0)} ✓`);
     } catch (e) { done(); $('#serr').textContent = trErr(e.message); }
