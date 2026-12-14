@@ -1635,7 +1635,7 @@ function renderShell(keepBar) {
   if (!keepBar || !$('#co-bar').innerHTML) renderCoBar(false);
 
   const sqPrev = ($('#side-q') && $('#side-q').value) || (S.filters[S.view] && S.filters[S.view].q) || '';
-  const roleTxt = S.isSuperAdmin ? 'مدير النظام العام' : isFactory() ? (FROLE_LABEL[fRole()] || fRole()) : isAdmin() ? 'محاسب / مدير' : 'اطلاع فقط';
+  const roleTxt = S.isSuperAdmin ? 'مدير النظام العام' : isFactory() ? (fRole() === 'viewer' ? '' : FROLE_LABEL[fRole()] || fRole()) : isAdmin() ? 'محاسب / مدير' : 'اطلاع فقط';
   const navAll = visibleViews.concat(isAdmin() ? [['settings', 'الإعدادات والشركة', 'gear']] : []);
   const curLabel = (navAll.find(x => x[0] === S.view) || vMeta)[1];
   $('#rail').innerHTML = '';
@@ -3340,8 +3340,8 @@ const FD = () => S.db.factory;
 
 const FVIEWS = [
   ['fdash', 'لوحة المصنع', 'factory', ['admin', 'accountant', 'sales', 'viewer']],
-  ['fsales', 'المبيعات والعملاء', 'users', ['admin', 'sales', 'accountant']],
-  ['fload', 'شاشة التحميل', 'truck', ['admin', 'loader', 'sales']],
+  ['fsales', 'المبيعات والعملاء', 'users', ['admin', 'sales', 'accountant', 'viewer']],
+  ['fload', 'شاشة التحميل', 'truck', ['admin', 'loader', 'sales', 'viewer']],
   ['fprod', 'الإنتاج', 'layers', ['admin', 'production']],
   ['fpurch', 'المشتريات', 'cart', ['admin', 'purchasing', 'accountant']],
   ['fstock', 'المخزون', 'box', ['admin', 'accountant', 'sales', 'viewer']],
@@ -3595,7 +3595,7 @@ function renderFSales() {
     body = `<div class="toolbar">
         <div class="seg">${[['today', 'النهارده'], ['tomorrow', 'بكره'], ['active', 'كل النشط'], ['all', 'الكل']].map(([k, l]) => `<button data-d="${k}" class="${f.d === k ? 'on' : ''}">${l}</button>`).join('')}</div>
         <label class="field-inline">${ic('search')}<input id="fq" placeholder="ID العميل أو الاسم" value="${escA(f.q)}"></label>
-        <div class="spacer"></div><button class="btn primary" id="fb-new">${ic('plus')} حجز لعميل</button></div>
+        <div class="spacer"></div>${['admin', 'sales'].includes(fRole()) ? `<button class="btn primary" id="fb-new">${ic('plus')} حجز لعميل</button>` : ''}</div>
       <div class="sums">${[['عدد الحجوزات', tb.length], ['ترلات محجوزة', sum(tb, 'trailers_booked')], ['اتحمل', sum(tb, 'trailers_loaded')], ['باقي', sum(tb.filter(b => b.status === 'active'), b => b.trailers_booked - b.trailers_loaded)]].map(([k, v]) => `<div class="sum"><div class="k">${k}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
       <div class="card" style="padding:8px">${fTable([
         ['م', b => num(b.no), 'c'], ['تاريخ التحميل', b => num(dmy(b.booking_date))],
@@ -3611,7 +3611,7 @@ function renderFSales() {
         <label class="field-inline">${ic('search')}<input id="fq" placeholder="بحث بالاسم أو الجوال أو ID" value="${escA(f.q)}"></label>
         <div class="spacer"></div>
         <button class="btn ghost" id="fc-link">${ic('link')} رابط بوابة العملاء</button>
-        <button class="btn primary" id="fc-new">${ic('plus')} عميل جديد</button></div>
+        ${['admin', 'sales', 'accountant'].includes(fRole()) ? `<button class="btn primary" id="fc-new">${ic('plus')} عميل جديد</button>` : ''}</div>
       <div class="card" style="padding:8px">${fTable([
         ['ID', c => `<b class="ltr">${esc(c.code)}</b>`], ['الشركة', c => `<b>${esc(c.company_name)}</b><span class="small">${esc(c.contact_name || '')}</span>`],
         ['الجوال', c => `<span class="ltr">${esc(c.phone)}</span>`], ['الحد اليومي', c => `<span class="small" style="display:inline">${esc(fLimitTxt(c))}</span>`],
@@ -3800,7 +3800,7 @@ function renderFLoad() {
       return `<div class="fl-card"><div class="fl-top"><span class="fl-id ltr">${esc(c.code || '')}</span><b>${esc(c.company_name || '—')}</b>${b.booking_date < today ? `<span class="tag no">متأخر من ${num(dm(b.booking_date))}</span>` : ''}</div>
         <div class="fl-mid"><b>${num(b.trailers_booked)} ترلات بلوك ${esc(p.size_label || p.name)}</b> — اتحمل ${num(b.trailers_loaded)} — <span class="fl-rem">باقي ${num(rem)}</span></div>
         <div class="fl-dots">${Array.from({ length: b.trailers_booked }, (_, i) => `<span class="${i < b.trailers_loaded ? 'on' : ''}"></span>`).join('')}</div>
-        <button class="fl-btn" data-load="${b.id}">${ic('truck')} تحميل ترلة</button></div>`; }).join('') || `<div class="empty fl-empty">${q ? 'مفيش حجز نشط للعميل ده' : 'مفيش حجوزات للتحميل'}</div>`}</div>
+        ${['admin', 'loader', 'sales'].includes(fRole()) ? `<button class="fl-btn" data-load="${b.id}">${ic('truck')} تحميل ترلة</button>` : ''}</div>`; }).join('') || `<div class="empty fl-empty">${q ? 'مفيش حجز نشط للعميل ده' : 'مفيش حجوزات للتحميل'}</div>`}</div>
     <h3 class="fl-h">اتحمل النهارده (${num(doneToday.reduce((s, l) => s + fN(l.trailers_count), 0))} ترلة)</h3>
     <div class="fl-done">${doneToday.map(l => `<div class="item"><span class="ic green">${ic('check')}</span><div style="min-width:0"><div class="tt">${esc(fCustName(l.customer_id))}</div><div class="ss">${esc(fProd(l.product_id).name)} · لوحة ${esc(l.truck_plate || '—')} · سند ${esc(l.paper_slip_no)}</div></div><div class="am ltr">${dnLabel(l)}</div></div>`).join('') || '<div class="empty">لسه مفيش</div>'}</div>
   </div>`;
