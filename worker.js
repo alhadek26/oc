@@ -197,7 +197,7 @@ function findCustomer(raw) {
 function renderLoader() {
   const today = todayIso(), c = W.cust ? custOf(W.cust) : null;
   const list = c ? (W.d.bookings || []).filter(b => b.customer_id === c.id) : [];
-  const loads = W.d.loads || [];
+  const loads = c ? (W.d.loads || []).filter(l => l.customer_id === c.id) : [];
   $('#app').innerHTML = `${header()}
     ${c ? `<div class="bk" style="grid-template-columns:1fr auto;align-items:center"><div class="bk-top"><span class="cid ltr">${esc(c.code)}</span><b>${esc(c.company_name)}</b></div>
         <button class="btn light" id="chg" style="min-height:48px;width:auto;padding:0 16px">${t('change')}</button></div>
@@ -209,8 +209,8 @@ function renderLoader() {
     : `<form id="idf" class="card" style="text-align:center"><h3>${t('enterId')}</h3>
         <label class="search" style="margin-bottom:10px">${ic('search')}<input id="q" placeholder="${t('searchId')}" value="${esc(W.q)}" autocomplete="off" inputmode="numeric" dir="ltr"></label>
         <button class="btn" id="go">${ic('truck')} ${t('show')}</button><div class="err" id="qerr"></div></form>`}
-    <h3 class="h">${t('loadedToday')} (${num(loads.reduce((s, l) => s + N(l.trailers_count), 0))} ${t('trailer')})</h3>
-    ${loads.map(l => `<div class="li"><span class="ic">${ic('check')}</span><div style="min-width:0"><div class="tt">${esc(custOf(l.customer_id).company_name || '')} <span class="ltr muted">${esc(custOf(l.customer_id).code || '')}</span></div><div class="ss">${num(esc(sizeOf(prodOf(l.product_id))))} · ${num(l.trailers_count)} ${t('trailer')} · ${t('plate')} ${esc(l.truck_plate || '—')} · ${t('slip')} ${num(esc(l.paper_slip_no))}</div></div><div class="am ltr">DN-${pad4(l.no)}</div></div>`).join('') || `<div class="empty">${t('nothingYet')}</div>`}`;
+    ${c ? `<h3 class="h">${t('loadedToday')} (${num(loads.reduce((s, l) => s + N(l.trailers_count), 0))} ${t('trailer')})</h3>
+    ${loads.map(l => `<div class="li"><span class="ic">${ic('check')}</span><div style="min-width:0"><div class="tt">${esc(custOf(l.customer_id).company_name || '')} <span class="ltr muted">${esc(custOf(l.customer_id).code || '')}</span></div><div class="ss">${num(esc(sizeOf(prodOf(l.product_id))))} · ${num(l.trailers_count)} ${t('trailer')} · ${t('plate')} ${esc(l.truck_plate || '—')} · ${t('slip')} ${num(esc(l.paper_slip_no))}</div></div><div class="am ltr">DN-${pad4(l.no)}</div></div>`).join('') || `<div class="empty">${t('nothingYet')}</div>`}` : ''}`;
   wireHeader();
   if ($('#idf')) {
     const inp = $('#q');
