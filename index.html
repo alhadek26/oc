@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Opulent Crest – منصة المحاسبة المتكاملة</title>
+<title>منصة المحاسبة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -938,7 +938,7 @@ body{background:var(--em-bg)!important;padding:14px 18px 30px!important}
       <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
       <span class="otp-dot"></span>
     </div>
-    <div class="otp-brand">Opulent Crest</div>
+    <div class="otp-brand">منصة المحاسبة</div>
 
     <form id="gate-step-email">
       <h2>تسجيل الدخول بالرمز</h2>
@@ -1610,7 +1610,7 @@ function switchCompany(cid) {
     const savedPrj = store.get('oc_prj_' + cid);
     S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
     if (isFactory() ? !String(S.view).startsWith('f') : String(S.view).startsWith('f')) S.view = defaultView();
-    document.title = `${CO()} – Opulent Crest`;
+    document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     const bar = $('#co-bar');
     if (bar) {
       bar.querySelectorAll('.co-v5-tab').forEach(b => b.classList.toggle('on', b.dataset.co === cid));
@@ -1646,7 +1646,7 @@ function renderShell(keepBar) {
   const showPrj = !(S.role === 'staff' || (isFactory() && S.view[0] === 'f'));
   const navBtn = ([k, l, i]) => { const cnt = viewCount(k); return `<button class="es-item ${S.view === k ? 'on' : ''}" data-v="${k}">${ic(i)}<span>${l}</span>${cnt !== '' && !['journal', 'accounts', 'expenses', 'custody', 'workers', 'invoices', 'vouchers'].includes(k) ? `<i>${num(cnt)}</i>` : ''}</button>`; };
   const brand = `<div class="em-pop-wrap">
-      <button class="em-brand" id="em-brand" aria-haspopup="true"><span class="em-logo">OC</span><span class="em-bn"><b>${esc(CO())}</b><small>Opulent Crest</small></span>${S.companies.length > 1 || S.isSuperAdmin ? ic('chev', 'i em-caret') : ''}</button>
+      <button class="em-brand" id="em-brand" aria-haspopup="true"><span class="em-logo">${S.isSuperAdmin ? 'OC' : esc(initial(CO()))}</span><span class="em-bn"><b>${esc(CO())}</b><small>${S.isSuperAdmin ? 'Opulent Crest' : esc(roleTxt)}</small></span>${S.companies.length > 1 || S.isSuperAdmin ? ic('chev', 'i em-caret') : ''}</button>
       <div class="em-pop" id="em-cos" hidden>
         <div class="em-pop-h">الشركات</div>
         ${S.companies.map(c => `<button class="em-pop-i ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}"><span class="em-dot" style="background:${escA(accentOf(c.accent))}"></span><span>${esc(c.name)}</span>${c.kind === 'factory' ? '<small>مصنع</small>' : ''}</button>`).join('')}
@@ -2533,7 +2533,7 @@ function letterheadHtml(isPrint) {
   return `<div class="${isPrint ? 'pr-head' : 'p-head'}">
     <div><div style="font-weight:800;font-size:15pt;color:#14161a">${esc(CO())}</div>
       <div style="font-size:8.5pt;color:#68707e">${vat ? 'الرقم الضريبي: ' + num(esc(vat)) : ''}${vat && cr ? ' · ' : ''}${cr ? 'س.ت: ' + num(esc(cr)) : ''}</div></div>
-    <div style="text-align:left;font-family:'Plus Jakarta Sans',sans-serif"><div style="font-weight:800;font-size:11pt;color:#14161a">OPULENT CREST</div><div style="font-size:8pt;color:#68707e">Financial Accounting</div></div>
+    <div style="text-align:left;font-size:8.5pt;color:#68707e">${num(dmy(todayIso()))}</div>
   </div>`;
 }
 function renderPaper() {
@@ -2548,7 +2548,7 @@ function renderPaper() {
 function printNow(body) {
   const co = company();
   $('#print-root').innerHTML = `${letterheadHtml(true)}
-    <div class="pr-foot"><span>${esc(CO())}</span><span>Opulent Crest Accounting · ${esc(co.currency || 'ريال سعودي')}</span></div>
+    <div class="pr-foot"><span>${esc(CO())}</span><span>${esc(co.currency || 'ريال سعودي')}</span></div>
     <table class="pr-wrap"><thead><tr><td><div style="height:36mm"></div></td></tr></thead><tbody><tr><td><div class="rep">${body}</div></td></tr></tbody>
     <tfoot><tr><td><div style="height:18mm"></div></td></tr></tfoot></table>`;
   setTimeout(() => window.print(), 60);
@@ -3204,7 +3204,7 @@ function renderSettings() {
     </section>`;
   } else {
     body = `<section class="card s12">
-      <div class="card-head"><div><h3>الشركات المسجلة في Opulent Crest</h3><div class="sub">التبديل فوري بين جميع الشركات المستقلة</div></div>
+      <div class="card-head"><div><h3>${S.isSuperAdmin ? 'الشركات المسجلة في Opulent Crest' : 'الشركات'}</h3><div class="sub">التبديل فوري بين جميع الشركات المستقلة</div></div>
         ${S.isSuperAdmin ? `<button class="btn primary" id="st-new-co">${ic('plus')} شركة جديدة</button>` : ''}</div>
       <div class="due">
         ${S.companies.map(c => `<div class="item">
@@ -4351,7 +4351,7 @@ async function boot(refresh) {
     const savedPrj = store.get('oc_prj_' + S.companyId);
     S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
     if (!refresh && isFactory()) S.view = defaultView();
-    document.title = `${CO()} – Opulent Crest`;
+    document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     $('#gate').hidden = true; $('#app').hidden = false; $('#dock').hidden = false;
     render(false);
     if (refresh) toast('تم تحديث بيانات جميع الشركات');

@@ -63,7 +63,7 @@ const matName = n => { if (LANG === 'ar') return n; const hit = MAT_WORDS.find((
 const unitName = u => (LANG !== 'ar' && UNIT_WORDS[u] ? UNIT_WORDS[u][LANG] : u);
 function applyLang() {
   document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'hi' ? 'ltr' : 'rtl';
-  document.body.className = LANG; document.title = `${MODE === 'loader' ? t('appLoader') : t('appProd')} – Opulent Crest`;
+  document.body.className = LANG; document.title = MODE === 'loader' ? t('appLoader') : t('appProd');
 }
 function trErr(m) {
   m = String(m || '').replace(/^.*?ERROR:\s*/, '');
