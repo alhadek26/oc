@@ -1646,7 +1646,7 @@ function renderShell(keepBar) {
   const showPrj = !(S.role === 'staff' || (isFactory() && S.view[0] === 'f'));
   const navBtn = ([k, l, i]) => { const cnt = viewCount(k); return `<button class="es-item ${S.view === k ? 'on' : ''}" data-v="${k}">${ic(i)}<span>${l}</span>${cnt !== '' && !['journal', 'accounts', 'expenses', 'custody', 'workers', 'invoices', 'vouchers'].includes(k) ? `<i>${num(cnt)}</i>` : ''}</button>`; };
   const brand = `<div class="em-pop-wrap">
-      <button class="em-brand" id="em-brand" aria-haspopup="true"><span class="em-logo">${S.isSuperAdmin ? 'OC' : esc(initial(CO()))}</span><span class="em-bn"><b>${esc(CO())}</b><small>${S.isSuperAdmin ? 'Opulent Crest' : esc(roleTxt)}</small></span>${S.companies.length > 1 || S.isSuperAdmin ? ic('chev', 'i em-caret') : ''}</button>
+      <button class="em-brand" id="em-brand" aria-haspopup="true"><span class="em-logo">OC</span><span class="em-bn"><b>${esc(CO())}</b><small>${S.isSuperAdmin ? 'Opulent Crest' : esc(roleTxt)}</small></span>${S.companies.length > 1 || S.isSuperAdmin ? ic('chev', 'i em-caret') : ''}</button>
       <div class="em-pop" id="em-cos" hidden>
         <div class="em-pop-h">الشركات</div>
         ${S.companies.map(c => `<button class="em-pop-i ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}"><span class="em-dot" style="background:${escA(accentOf(c.accent))}"></span><span>${esc(c.name)}</span>${c.kind === 'factory' ? '<small>مصنع</small>' : ''}</button>`).join('')}
