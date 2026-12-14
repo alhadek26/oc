@@ -917,6 +917,14 @@ body{background:var(--em-bg)!important;padding:14px 18px 30px!important}
 .co-v5-add{background:#141414!important;border:0!important;color:#fff!important}
 .co-v5-add:hover{background:var(--lime)!important}
 @media (max-width:860px){.co-bar-wrap{bottom:16px!important;left:12px!important}}
+.mtabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.mtab{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;background:var(--em-soft,#f5f6f8);cursor:pointer;font-weight:600;font-size:13px;border:1.5px solid transparent}
+.mtab input{width:18px;height:18px;accent-color:#141414;flex:none}
+.mtab svg.i{width:17px;height:17px;color:var(--muted)}
+.mtab span{flex:1}
+.mtab small{font-size:10px;color:var(--muted);background:#fff;border-radius:999px;padding:1px 7px}
+.mtab.on{background:#fff;border-color:#141414}
+.mtab.on svg.i{color:#141414}
 #print-root{display:none}
 @media print{
   @page{size:A4;margin:0}
@@ -1159,6 +1167,7 @@ function mapWorkspace(w) {
   ['projects', 'people', 'categories', 'workers', 'methods', 'clients'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
   return {
     role: w.role || 'viewer',
+    myTabs: Array.isArray(w.myTabs) ? w.myTabs : null,
     factory: w.factory ? normFactory(w.factory) : null,
     company: Object.assign({}, COMPANY_DEFAULT, w.company || {}),
     settings: st,
@@ -3196,6 +3205,7 @@ function renderSettings() {
       <div class="due">
         ${members.map(m => `<div class="item"><span class="ic ${m.role === 'admin' ? 'green' : 'blue'}">${ic('user')}</span>
           <div style="min-width:0"><div class="tt">${esc(m.full_name || m.email)}</div><div class="ss ltr">${esc(m.phone ? m.phone : m.email)}</div></div>
+          <button class="btn ghost" data-mtabs="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">التبويبات${Array.isArray(m.tabs) && m.tabs.length ? ` (${m.tabs.length})` : ''}</button>
           ${m.phone ? `<button class="btn ghost" data-wpw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}
           <span class="tag ${m.role === 'admin' ? 'ok' : ''}">${FROLE_LABEL[m.role] || m.role}</span>
           ${String(m.email || '').toLowerCase() !== S.userEmail ? `<button class="btn ghost" data-rm="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">حذف</button>` : ''}
@@ -3294,6 +3304,7 @@ function renderSettings() {
     try { const m = await staffSave({ fullName: $('#wk-name').value.trim(), phone: $('#wk-phone').value.trim(), role: $('#wk-role').value, password: pw }); renderSettings(); showCreds(m, pw); }
     catch (e) { toast(e.message); b.disabled = false; b.textContent = 'إضافة العامل'; }
   };
+  $('#view').querySelectorAll('[data-mtabs]').forEach(b => (b.onclick = () => { const m = (S.db.members || []).find(x => x.id === b.dataset.mtabs); if (m) openMemberTabs(m); }));
   $('#view').querySelectorAll('[data-wpw]').forEach(b => (b.onclick = async () => {
     const m = (S.db.members || []).find(x => x.id === b.dataset.wpw); if (!m) return;
     const pw = prompt(`كلمة السر الجديدة لـ ${m.full_name} (٦ حروف على الأقل)`, Math.random().toString(36).slice(2, 8));
@@ -3350,12 +3361,46 @@ const FVIEWS = [
 ];
 const FACTORY_HIDDEN_STD = ['invoices'];
 
-function navViews() {
-  const std = VIEWS.filter(([k]) => isAdmin() || !ADMIN_VIEWS.includes(k));
+function allTabs() {
+  const std = VIEWS.filter(([k]) => !(isFactory() && FACTORY_HIDDEN_STD.includes(k)));
+  return isFactory() ? FVIEWS.map(v => v.slice(0, 3)).concat(std) : std;
+}
+function roleTabs(role, superAdmin) {
+  const br = superAdmin ? 'admin' : baseRole(role), adm = br === 'admin';
+  const std = VIEWS.filter(([k]) => adm || !ADMIN_VIEWS.includes(k));
   if (!isFactory()) return std;
-  const fv = FVIEWS.filter(v => v[3].includes(fRole())).map(v => v.slice(0, 3));
-  if (S.role === 'staff') return fv;
+  const fv = FVIEWS.filter(v => v[3].includes(superAdmin ? 'admin' : role)).map(v => v.slice(0, 3));
+  if (br === 'staff') return fv;
   return fv.concat(std.filter(([k]) => !FACTORY_HIDDEN_STD.includes(k)));
+}
+function navViews() {
+  const mine = S.db && S.db.myTabs;
+  if (!S.isSuperAdmin && Array.isArray(mine) && mine.length) { const v = allTabs().filter(([k]) => mine.includes(k)); if (v.length) return v; }
+  return roleTabs(fRole(), S.isSuperAdmin);
+}
+function openMemberTabs(m) {
+  const all = allTabs(), byRole = roleTabs(m.role).map(x => x[0]);
+  const sel = new Set(Array.isArray(m.tabs) && m.tabs.length ? m.tabs : byRole);
+  const draw = () => {
+    openSheet(`<h3>التبويبات اللي تظهر لـ ${esc(m.full_name || m.email)}</h3>
+      <div class="sub" style="margin:-6px 0 12px">علّم على التبويبات اللي عايزها تظهرله. الصلاحيات نفسها زي ما هي: لو التبويب مش من شغل دوره (${esc(FROLE_LABEL[m.role] || m.role)}) هيشوفه بس من غير ما يقدر يعدّل.</div>
+      <div class="mtabs">${all.map(([k, l, i]) => `<label class="mtab ${sel.has(k) ? 'on' : ''}"><input type="checkbox" data-tk="${k}" ${sel.has(k) ? 'checked' : ''}>${ic(i)}<span>${l}</span>${byRole.includes(k) ? '' : '<small>مشاهدة فقط</small>'}</label>`).join('')}</div>
+      <div class="err" id="form-err"></div>
+      <div class="foot"><button class="btn primary" id="mt-save">حفظ</button><button class="btn ghost" id="mt-all">${sel.size === all.length ? 'إلغاء الكل' : 'اختيار الكل'}</button><button class="btn ghost" id="mt-def">رجوع للافتراضي حسب الدور</button><div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
+    $('#sheet').querySelectorAll('[data-tk]').forEach(c => (c.onchange = () => { c.checked ? sel.add(c.dataset.tk) : sel.delete(c.dataset.tk); draw(); }));
+    $('#mt-all').onclick = () => { if (sel.size === all.length) sel.clear(); else all.forEach(([k]) => sel.add(k)); draw(); };
+    const save = async tabs => {
+      try {
+        const r = await frpc('set_member_tabs', { p_company_id: S.companyId, p_member_id: m.id, p_tabs: tabs });
+        m.tabs = r.tabs;
+        if (m.user_id && m.user_id === (S.db.meId || '') || String(m.email || '').toLowerCase() === S.userEmail) S.db.myTabs = r.tabs;
+        closeSheet(); renderSettings(); toast(tabs ? 'اتحفظت التبويبات' : 'رجعت التبويبات للافتراضي');
+      } catch (e) { fErr(e.message); }
+    };
+    $('#mt-save').onclick = () => { if (!sel.size) return fErr('اختار تبويب واحد على الأقل'); save(all.map(x => x[0]).filter(k => sel.has(k))); };
+    $('#mt-def').onclick = () => save(null);
+  };
+  draw();
 }
 const allowedView = v => navViews().some(x => x[0] === v) || (v === 'settings' && isAdmin());
 const defaultView = () => (navViews()[0] || ['home'])[0];
