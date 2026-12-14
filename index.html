@@ -3182,9 +3182,21 @@ function renderSettings() {
         <select id="mem-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${isFactory() ? FACTORY_ROLES.map(r => `<option value="${r}" ${r === 'viewer' ? 'selected' : ''}>${FROLE_LABEL[r]}</option>`).join('') : '<option value="viewer">اطلاع فقط</option><option value="admin">محاسب / مدير</option>'}</select>
         <button class="btn primary" id="mem-add">حفظ العضو</button>
       </div>
+      ${isFactory() ? `<div class="fbox" style="margin-bottom:14px">
+        <b>عامل بالجوال وكلمة السر (شاشة الرافعة أو الإنتاج)</b>
+        <div class="muted" style="font-size:12px">العامل بيدخل برقم الجوال وكلمة السر، ويقدر يختار عربي أو هندي أو أردو. ابعتله الرابط ده:
+          <b class="ltr">${esc(new URL('loader.html', location.href).href)}</b> للرافعة، أو <b class="ltr">${esc(new URL('production.html', location.href).href)}</b> للإنتاج.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+          <input id="wk-name" placeholder="اسم العامل" style="width:160px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
+          <input id="wk-phone" type="tel" dir="ltr" placeholder="05xxxxxxxx" style="width:150px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
+          <select id="wk-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff"><option value="loader">عامل الرافعة</option><option value="production">الإنتاج</option></select>
+          <input id="wk-pw" dir="ltr" placeholder="كلمة السر" value="${Math.random().toString(36).slice(2, 8)}" style="width:130px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
+          <button class="btn primary" id="wk-add">إضافة العامل</button>
+        </div></div>` : ''}
       <div class="due">
         ${members.map(m => `<div class="item"><span class="ic ${m.role === 'admin' ? 'green' : 'blue'}">${ic('user')}</span>
-          <div style="min-width:0"><div class="tt">${esc(m.full_name || m.email)}</div><div class="ss ltr">${esc(m.email)}</div></div>
+          <div style="min-width:0"><div class="tt">${esc(m.full_name || m.email)}</div><div class="ss ltr">${esc(m.phone ? m.phone : m.email)}</div></div>
+          ${m.phone ? `<button class="btn ghost" data-wpw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}
           <span class="tag ${m.role === 'admin' ? 'ok' : ''}">${FROLE_LABEL[m.role] || m.role}</span>
           ${String(m.email || '').toLowerCase() !== S.userEmail ? `<button class="btn ghost" data-rm="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">حذف</button>` : ''}
         </div>`).join('') || '<div class="empty">مفيش أعضاء إضافيين</div>'}
@@ -3262,6 +3274,34 @@ function renderSettings() {
       renderSettings(); toast('اتحفظ العضو وتم تفعيل دخوله بالرمز');
     } catch (e) { toast(e.message); b.disabled = false; b.textContent = 'حفظ العضو'; }
   };
+
+  const staffSave = async payload => {
+    const { data, error } = await sb.functions.invoke('portal-auth', { body: Object.assign({ action: 'staff_save', companyId: S.companyId }, payload) });
+    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (_) {} throw new Error(m); }
+    if (data && data.error) throw new Error(data.error);
+    const saved = data.member, arr = S.db.members = S.db.members || [], idx = arr.findIndex(m => m.id === saved.id);
+    if (idx >= 0) arr[idx] = saved; else arr.push(saved);
+    return saved;
+  };
+  const showCreds = (m, pw) => openSheet(`<h3>بيانات دخول ${esc(m.full_name)} ✓</h3><p>ابعتله البيانات دي:</p>
+    <div class="fbox"><div>الرابط: <b class="ltr">${esc(new URL(m.role === 'production' ? 'production.html' : 'loader.html', location.href).href)}</b></div><div>الجوال: <b class="ltr">${esc(m.phone)}</b></div><div>كلمة السر: <b class="ltr">${esc(pw)}</b></div></div>
+    <div class="foot"><button class="btn primary" data-close>تمام</button></div>`);
+  if ($('#wk-add')) $('#wk-add').onclick = async () => {
+    const b = $('#wk-add'), pw = $('#wk-pw').value.trim();
+    if (!$('#wk-name').value.trim() || !$('#wk-phone').value.trim()) return toast('اكتب اسم العامل ورقم الجوال');
+    if (pw.length < 6) return toast('كلمة السر لازم ٦ حروف على الأقل');
+    b.disabled = true; b.textContent = 'جاري الإضافة…';
+    try { const m = await staffSave({ fullName: $('#wk-name').value.trim(), phone: $('#wk-phone').value.trim(), role: $('#wk-role').value, password: pw }); renderSettings(); showCreds(m, pw); }
+    catch (e) { toast(e.message); b.disabled = false; b.textContent = 'إضافة العامل'; }
+  };
+  $('#view').querySelectorAll('[data-wpw]').forEach(b => (b.onclick = async () => {
+    const m = (S.db.members || []).find(x => x.id === b.dataset.wpw); if (!m) return;
+    const pw = prompt(`كلمة السر الجديدة لـ ${m.full_name} (٦ حروف على الأقل)`, Math.random().toString(36).slice(2, 8));
+    if (!pw) return;
+    if (pw.trim().length < 6) return toast('كلمة السر لازم ٦ حروف على الأقل');
+    try { const saved = await staffSave({ memberId: m.id, fullName: m.full_name, phone: m.phone, role: m.role, password: pw.trim() }); renderSettings(); showCreds(saved, pw.trim()); }
+    catch (e) { toast(e.message); }
+  }));
 
   $('#view').querySelectorAll('[data-rm]').forEach(b => (b.onclick = async () => {
     try {
