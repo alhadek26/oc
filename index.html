@@ -2752,10 +2752,14 @@ function printNow(body) {
   const B = brandOf(), root = $('#print-root');
   root.className = B ? 'brand' : '';
   root.innerHTML = `${letterheadHtml(true)}${footHtml(true)}
-    <table class="pr-wrap"><thead><tr><td><div style="height:${B ? 34 : 36}mm"></div></td></tr></thead><tbody><tr><td><div class="rep">${body}</div></td></tr></tbody>
+    <table class="pr-wrap"><thead><tr><td><div style="height:${B ? 34 : 41}mm"></div></td></tr></thead><tbody><tr><td><div class="rep">${body}</div></td></tr></tbody>
     <tfoot><tr><td><div style="height:${B && B.footer ? 36 : 18}mm"></div></td></tr></tfoot></table>`;
   // wait for the letterhead images so they make it into the printout
   const imgs = [...root.querySelectorAll('img')].filter(i => !i.complete);
+  // the PDF file name and any browser print header use the report title, not the site
+  const t = root.querySelector('.r-title'), old = document.title;
+  if (t) document.title = t.textContent.trim().replace(/[\\/:*?"<>|]+/g, ' ');
+  window.addEventListener('afterprint', () => { document.title = old; }, { once: true });
   Promise.race([Promise.all(imgs.map(i => new Promise(r => { i.onload = i.onerror = r; }))), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(() => window.print(), 60));
 }
 
@@ -3328,6 +3332,7 @@ function ledgerNet(a, cl) {
   const k = String(a.link || '');
   if (k.startsWith('client:')) return cl > 0 ? `المتبقي على ${a.name}` : `المستحق لـ ${a.name}`;
   if (k.startsWith('person:')) return cl > 0 ? `المتبقي في عهدة ${a.name}` : `المستحق لـ ${a.name}`;
+  if (k.startsWith('supplier:')) return cl > 0 ? `رصيد لنا عند ${a.name} (مدين)` : `المستحق لـ ${a.name} (دائن)`;
   return `الرصيد الختامي – ${cl > 0 ? 'مدين' : 'دائن'}`;
 }
 function trialReport(from, to, prj, lv) {
