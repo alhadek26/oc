@@ -419,6 +419,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 .cl-sec{margin-top:16px}.cl-sec h4{margin:0 0 8px;font-size:13px}
 .cl-kvs{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.cl-kv{display:flex;flex-direction:column;gap:1px;min-width:0}.cl-kv span{font-size:11px;color:var(--muted)}.cl-kv b,.cl-kv a{font-size:13px;overflow-wrap:anywhere}.cl-kv a{color:#c2410c;text-decoration:none;font-weight:600}
 .cl-hb{flex-wrap:wrap;gap:10px}
+.gate-alt{text-align:center;margin-top:14px}.gate-alt .otp-chg{font-size:13px}
 @media(max-width:640px){.cl-kvs{grid-template-columns:1fr}.cl-hb>div{width:100%}.cl-hb #cl-q{flex:1;min-width:0!important}}
 .item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.84);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;min-width:0}
 .item .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none}
@@ -968,6 +969,17 @@ body{background:var(--em-bg)!important;padding:14px 18px 30px!important}
       <input id="gate-email" class="otp-email-inp" type="email" autocomplete="email" dir="ltr" placeholder="name@example.com" required>
       <button id="btn-send-otp" class="otp-btn ready" type="submit">إرسال رمز التحقق</button>
       <div id="gate-err-email" class="otp-err"></div>
+      <div class="gate-alt"><button type="button" class="otp-chg" id="gate-to-user">الدخول باسم المستخدم وكلمة السر</button></div>
+    </form>
+
+    <form id="gate-step-user" hidden>
+      <h2>تسجيل الدخول</h2>
+      <p class="otp-sub">أدخل اسم المستخدم وكلمة السر</p>
+      <input id="gate-user" class="otp-email-inp" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" placeholder="اسم المستخدم">
+      <input id="gate-pass" class="otp-email-inp" type="password" autocomplete="current-password" dir="ltr" placeholder="كلمة السر" style="margin-top:10px">
+      <button id="btn-user-login" class="otp-btn ready" type="submit">دخول</button>
+      <div id="gate-err-user" class="otp-err"></div>
+      <div class="gate-alt"><button type="button" class="otp-chg" id="gate-to-email">الدخول بالبريد الإلكتروني ورمز التحقق</button></div>
     </form>
 
     <form id="gate-step-otp" hidden>
@@ -3496,6 +3508,16 @@ function renderSettings() {
         <select id="mem-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${isFactory() ? FACTORY_ROLES.map(r => `<option value="${r}" ${r === 'viewer' ? 'selected' : ''}>${FROLE_LABEL[r]}</option>`).join('') : '<option value="viewer">اطلاع فقط</option><option value="admin">محاسب / مدير</option>'}</select>
         <button class="btn primary" id="mem-add">حفظ العضو</button>
       </div>
+      <div class="fbox" style="margin-bottom:14px">
+        <b>مستخدم باسم مستخدم وكلمة سر</b>
+        <div class="muted" style="font-size:12px">بيدخل من نفس رابط الموقع ويختار "الدخول باسم المستخدم وكلمة السر". اسم المستخدم بالإنجليزي (حروف وأرقام و . _ -).</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">
+          <input id="us-name" placeholder="الاسم الكامل" style="width:160px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
+          <input id="us-user" dir="ltr" autocapitalize="none" spellcheck="false" placeholder="username" style="width:150px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
+          <input id="us-pw" dir="ltr" placeholder="كلمة السر" value="${Math.random().toString(36).slice(2, 10)}" style="width:130px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
+          <select id="us-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${isFactory() ? FACTORY_ROLES.map(r => `<option value="${r}" ${r === 'viewer' ? 'selected' : ''}>${FROLE_LABEL[r]}</option>`).join('') : '<option value="viewer">اطلاع فقط</option><option value="admin">محاسب / مدير</option>'}</select>
+          <button class="btn primary" id="us-add">إنشاء الحساب</button>
+        </div></div>
       ${isFactory() ? `<div class="fbox" style="margin-bottom:14px">
         <b>عامل بالجوال وكلمة السر (شاشة الرافعة أو الإنتاج)</b>
         <div class="muted" style="font-size:12px">العامل بيدخل برقم الجوال وكلمة السر، ويقدر يختار عربي أو هندي أو أردو. ابعتله الرابط ده:
@@ -3509,8 +3531,9 @@ function renderSettings() {
         </div></div>` : ''}
       <div class="due">
         ${members.map(m => `<div class="item"><span class="ic ${m.role === 'admin' ? 'green' : 'blue'}">${ic('user')}</span>
-          <div style="min-width:0"><div class="tt">${esc(m.full_name || m.email)}</div><div class="ss ltr">${esc(m.phone ? m.phone : m.email)}</div></div>
+          <div style="min-width:0"><div class="tt">${esc(m.full_name || m.email)}</div><div class="ss ltr">${usernameOf(m) ? '<span style="direction:rtl;unicode-bidi:isolate">اسم المستخدم: </span>' + esc(usernameOf(m)) : esc(m.phone ? m.phone : m.email)}</div></div>
           <button class="btn ghost" data-mtabs="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">التبويبات${Array.isArray(m.tabs) && m.tabs.length ? ` (${m.tabs.length})` : ''}</button>
+          ${usernameOf(m) ? `<button class="btn ghost" data-upw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}
           ${m.phone ? `<button class="btn ghost" data-wpw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}
           <span class="tag ${m.role === 'admin' ? 'ok' : ''}">${FROLE_LABEL[m.role] || m.role}</span>
           ${String(m.email || '').toLowerCase() !== S.userEmail ? `<button class="btn ghost" data-rm="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">حذف</button>` : ''}
@@ -3609,6 +3632,37 @@ function renderSettings() {
     try { const m = await staffSave({ fullName: $('#wk-name').value.trim(), phone: $('#wk-phone').value.trim(), role: $('#wk-role').value, password: pw }); renderSettings(); showCreds(m, pw); }
     catch (e) { toast(e.message); b.disabled = false; b.textContent = 'إضافة العامل'; }
   };
+  const userSave = async payload => {
+    const { data, error } = await sb.functions.invoke('portal-auth', { body: Object.assign({ action: 'user_save', companyId: S.companyId }, payload) });
+    if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (_) {} throw new Error(m); }
+    if (data && data.error) throw new Error(data.error);
+    const saved = data.member, arr = S.db.members = S.db.members || [], idx = arr.findIndex(m => m.id === saved.id);
+    if (idx >= 0) arr[idx] = saved; else arr.push(saved);
+    return saved;
+  };
+  const showUserCreds = (m, pw) => { openSheet(`<h3>بيانات دخول ${esc(m.full_name)} ✓</h3><p>ابعتله البيانات دي (كلمة السر مش هتظهر تاني):</p>
+    <div class="fbox"><div>الرابط: <b class="ltr">${esc(new URL('./', location.href).href)}</b></div><div>اسم المستخدم: <b class="ltr">${esc(usernameOf(m))}</b></div><div>كلمة السر: <b class="ltr">${esc(pw)}</b></div>
+    <div class="muted" style="font-size:12px;margin-top:4px">في صفحة الدخول يدوس "الدخول باسم المستخدم وكلمة السر".</div></div>
+    <div class="foot"><button class="btn primary" id="uc-copy">نسخ البيانات</button><div class="spacer"></div><button class="btn ghost" data-close>تمام</button></div>`);
+    $('#uc-copy').onclick = () => { const t = `الرابط: ${new URL('./', location.href).href}\nاسم المستخدم: ${usernameOf(m)}\nكلمة السر: ${pw}`; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('اتنسخت البيانات'), () => toast('انسخها يدوي')); };
+  };
+  if ($('#us-add')) $('#us-add').onclick = async () => {
+    const b = $('#us-add'), name = $('#us-name').value.trim(), user = normUsername($('#us-user').value), pw = $('#us-pw').value.trim();
+    if (!name || !user) return toast('اكتب الاسم واسم المستخدم');
+    if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(user)) return toast('اسم المستخدم لازم بالإنجليزي (حروف وأرقام و . _ -) من 3 لـ 32 حرف');
+    if (pw.length < 6) return toast('كلمة السر لازم ٦ حروف على الأقل');
+    b.disabled = true; b.textContent = 'جاري الإنشاء…';
+    try { const m = await userSave({ fullName: name, username: user, role: $('#us-role').value, password: pw }); renderSettings(); showUserCreds(m, pw); }
+    catch (e) { toast(e.message); b.disabled = false; b.textContent = 'إنشاء الحساب'; }
+  };
+  $('#view').querySelectorAll('[data-upw]').forEach(b => (b.onclick = async () => {
+    const m = (S.db.members || []).find(x => x.id === b.dataset.upw); if (!m) return;
+    const pw = prompt(`كلمة السر الجديدة لـ ${m.full_name || usernameOf(m)} (٦ حروف على الأقل)`, Math.random().toString(36).slice(2, 10));
+    if (!pw) return;
+    if (pw.trim().length < 6) return toast('كلمة السر لازم ٦ حروف على الأقل');
+    try { const saved = await userSave({ memberId: m.id, fullName: m.full_name || usernameOf(m), username: usernameOf(m), role: m.role, password: pw.trim() }); renderSettings(); showUserCreds(saved, pw.trim()); }
+    catch (e) { toast(e.message); }
+  }));
   $('#view').querySelectorAll('[data-mtabs]').forEach(b => (b.onclick = () => { const m = (S.db.members || []).find(x => x.id === b.dataset.mtabs); if (m) openMemberTabs(m); }));
   $('#view').querySelectorAll('[data-wpw]').forEach(b => (b.onclick = async () => {
     const m = (S.db.members || []).find(x => x.id === b.dataset.wpw); if (!m) return;
@@ -4675,11 +4729,35 @@ async function logout() {
   S.key = ''; S.db = null; S.workspaces = {}; S.companyId = ''; S.companies = [];
   $('#app').hidden = true; $('#dock').hidden = true; showGate('');
 }
+function gateMode(mode) {
+  store.set('oc_login_mode', mode);
+  const u = mode === 'user';
+  $('#gate-step-otp').hidden = true; $('#gate-step-email').hidden = u; $('#gate-step-user').hidden = !u;
+  $('#gate-err-email').textContent = ''; $('#gate-err-user').textContent = '';
+  setTimeout(() => $(u ? '#gate-user' : '#gate-email').focus(), 50);
+}
 function showGate(msg) {
   stopResendTimer(); resetOtpStage();
-  $('#gate-step-otp').hidden = true; $('#gate-step-email').hidden = false;
-  $('#gate-err-email').textContent = msg || ''; $('#gate').hidden = false;
-  setTimeout(() => $('#gate-email').focus(), 50);
+  gateMode(store.get('oc_login_mode') === 'user' ? 'user' : 'email');
+  $(store.get('oc_login_mode') === 'user' ? '#gate-err-user' : '#gate-err-email').textContent = msg || ''; $('#gate').hidden = false;
+}
+const USER_DOMAIN = '@users.opulentcrest.app';
+const normUsername = v => String(v || '').trim().toLowerCase().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const usernameOf = m => { const e = String((m && m.email) || '').toLowerCase(); return e.endsWith(USER_DOMAIN) && e.startsWith('u_') ? e.slice(2, -USER_DOMAIN.length) : ''; };
+async function userLogin() {
+  const u = normUsername($('#gate-user').value), pw = $('#gate-pass').value, err = $('#gate-err-user'), btn = $('#btn-user-login');
+  err.textContent = '';
+  if (!u || !pw) return (err.textContent = 'اكتب اسم المستخدم وكلمة السر');
+  if (window.__MOCK_API__) { S.key = u; return boot(); }
+  btn.disabled = true; btn.textContent = 'جاري الدخول…';
+  try {
+    if (!sb) throw new Error('إعدادات الاتصال بقاعدة البيانات مش موجودة');
+    const { error } = await sb.auth.signInWithPassword({ email: 'u_' + u + USER_DOMAIN, password: pw });
+    if (error) { err.textContent = /invalid|credentials/i.test(error.message || '') ? 'اسم المستخدم أو كلمة السر غير صحيحة' : (error.message || 'تعذر الدخول'); return; }
+    $('#gate-pass').value = '';
+    await boot();
+  } catch (x) { err.textContent = x.message || 'حصل خطأ غير متوقع'; }
+  finally { btn.disabled = false; btn.textContent = 'دخول'; }
 }
 
 async function boot(refresh) {
@@ -4731,6 +4809,9 @@ $('#gate-step-email').addEventListener('submit', e => {
   sendOtp(email, false);
 });
 $('#gate-step-otp').addEventListener('submit', e => { e.preventDefault(); verifyOtp(); });
+$('#gate-step-user').addEventListener('submit', e => { e.preventDefault(); userLogin(); });
+$('#gate-to-user').onclick = () => gateMode('user');
+$('#gate-to-email').onclick = () => gateMode('email');
 $('#otp-change-email').onclick = () => {
   stopResendTimer(); resetOtpStage();
   $('#gate-step-otp').hidden = true; $('#gate-step-email').hidden = false;
