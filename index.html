@@ -6,7 +6,7 @@
 <title>منصة المحاسبة OC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#14161a; --ink-2:#2d333d; --muted:#68707e; --soft:#969fab;
@@ -941,12 +941,39 @@ body{background:var(--em-bg)!important;padding:14px 18px 30px!important}
 .mtab.on{background:#fff;border-color:#141414}
 .mtab.on svg.i{color:#141414}
 #print-root{display:none}
+/* branded letterhead (e.g. SEAB): logo on top, footer band image, light grey grid tables */
+.paper.brand{padding:36mm 0 38mm}
+.paper.brand .p-head.bh,.pr-head.bh{border:0!important;justify-content:center!important;height:34mm!important;padding:0!important;background:#fff}
+.p-head.bh img,.pr-head.bh img{height:24mm;width:auto;display:block;margin-top:4mm}
+.paper.brand .p-foot.bf,.pr-foot.bf{height:auto!important;background:none!important;padding:0!important}
+.p-foot.bf img,.pr-foot.bf img{width:100%;display:block}
+.brand .rep{font-family:'Noto Naskh Arabic',Cairo,serif;font-size:9.6pt}
+.brand .rep .num{font-family:'Times New Roman','Liberation Serif',serif}
+.brand .rep .b-names{text-align:center;margin:0 0 3mm;line-height:1.25}
+.brand .rep .b-names b{display:block;font-family:'Times New Roman','Liberation Serif',serif;font-size:15pt;font-weight:700;color:#14161a}
+.brand .rep .b-names span{font-family:'Times New Roman','Liberation Serif',serif;font-size:10.5pt;color:#14161a}
+.brand .rep .r-title{color:#14161a;font-size:15pt;margin:0 0 2mm}
+.brand .rep .b-sub{text-align:center;font-size:9.6pt;color:#2b2f36;margin:0 0 1mm}
+.brand .rep .b-sub+.r-meta,.brand .rep .b-sub:last-of-type{margin-bottom:5mm}
+.brand .rep .r-meta{justify-content:center;gap:12pt;font-size:9.4pt}
+.brand .rep .r-meta b{color:#14161a}
+.brand .rep h2{color:#14161a;font-size:11.5pt;font-weight:700;border:0;margin:7mm 0 2.5mm;padding:0}
+.brand .rep th{background:#ececec;color:#14161a;font-weight:700;border:.6pt solid #b9b9b9;font-size:8.8pt;padding:5pt 6pt}
+.brand .rep td{border:.6pt solid #d3d3d3;background:#fff!important}
+.brand .rep tr.tot td{background:#ececec!important;border:.6pt solid #b9b9b9;border-top:1pt solid #8a8a8a;font-weight:700}
+.brand .rep .net{background:#ececec;color:#14161a;border:1pt solid #8a8a8a}
+.brand .rep .signs div{border-top-color:#14161a}
+.brand .rep .vch,.brand .rep .vch-amt .box{border-color:#8a8a8a}
+.brand .rep .vch-title,.brand .rep .vch-amt .box{color:#14161a}
+.brand .rep .bar{background:#d6cfb6}.brand .rep .bars tr:nth-child(-n+2) .bar{background:#b9ad86}.brand .rep .bars tr:nth-child(-n+2) td{color:#14161a}
 @media print{
   @page{size:A4;margin:0}
   html,body{background:#fff!important;padding:0!important}
   body>*:not(#print-root){display:none!important}
   #print-root{display:block}
   .pr-head{position:fixed;top:0;left:0;width:210mm;height:36mm;border-bottom:2pt solid var(--navy);display:flex;justify-content:space-between;align-items:center;padding:0 20mm;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print-root.brand .pr-head.bh{position:fixed;top:0;left:0;width:210mm;display:flex}
+  #print-root.brand .pr-foot.bf{position:fixed;bottom:0;left:0;width:210mm}
   .pr-foot{position:fixed;bottom:0;left:0;width:210mm;height:11.6mm;background:var(--navy);color:#fff;font-size:8.5pt;display:flex;justify-content:space-between;align-items:center;
     padding:0 20mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Cairo,sans-serif;direction:rtl}
   table.pr-wrap{width:210mm;border-collapse:collapse}
@@ -2247,7 +2274,9 @@ function openForm(name, rec) {
 
 /* ---------- reports ---------- */
 function company() { return Object.assign({}, COMPANY_DEFAULT, S.db.company || {}); }
-const rHead = (title, period, date = dmy(todayIso())) => `<h1 class="r-title">${esc(title)}</h1><div class="r-meta"><div><span class="l">الشركة:</span><b>${esc(CO())}</b></div><div><span class="l">الفترة:</span><b>${num(period)}</b></div><div><span class="l">التاريخ:</span><b>${num(date)}</b></div></div>`;
+const rHead = (title, period, date = dmy(todayIso())) => brandOf() ? (() => { const B = brandOf(), co = company();
+  return `${B.en ? `<div class="b-names"><b>${esc(B.en)}</b>${B.short ? `<span>${esc(B.short)}</span>` : ''}</div>` : ''}<h1 class="r-title">${esc(title)}</h1>
+    <div class="b-sub">${esc(co.name || CO())}</div><div class="b-sub">الفترة: ${num(period)} · تاريخ الطباعة: ${num(date)} · المبالغ بالريال السعودي</div>`; })() : `<h1 class="r-title">${esc(title)}</h1><div class="r-meta"><div><span class="l">الشركة:</span><b>${esc(CO())}</b></div><div><span class="l">الفترة:</span><b>${num(period)}</b></div><div><span class="l">التاريخ:</span><b>${num(date)}</b></div></div>`;
 const rNet = (label, v) => `<div class="net"><span>${esc(label)}</span><span>${num(fmt(v))}</span></div>`;
 const rSigns = names => `<div class="signs">${names.map(n => `<div>${esc(n)}</div>`).join('')}</div>`;
 function rTable(cols, rows, total, cls = '') {
@@ -2603,8 +2632,11 @@ function reportHtml(R) {
   if (R.k === 'trial') return trialReport(R.from, R.to, R.prj, R.lv);
   return '';
 }
+/* per-company printed letterhead (company_info: brandLogo, brandFooter, nameEn, shortName) */
+const brandOf = () => { const c = company(); return c.brandLogo ? { logo: c.brandLogo, footer: c.brandFooter || '', en: c.nameEn || '', short: c.shortName || '' } : null; };
 function letterheadHtml(isPrint) {
-  const co = company();
+  const co = company(), B = brandOf();
+  if (B) return `<div class="${isPrint ? 'pr-head' : 'p-head'} bh"><img src="${escA(B.logo)}" alt=""></div>`;
   const vat = co.vatNo || co['الرقم الضريبي'] || '';
   const cr = co.crNo || co['السجل التجاري'] || '';
   return `<div class="${isPrint ? 'pr-head' : 'p-head'}">
@@ -2617,18 +2649,25 @@ function renderPaper() {
   const body = reportHtml(S.report), co = company();
   $('#view').innerHTML = `<div class="toolbar"><button class="btn ghost" id="p-back">${ic('back')} رجوع</button><div class="spacer"></div>
     <button class="btn primary" id="p-print">${ic('print')} طباعة / حفظ PDF</button></div>
-    <div class="card paper-wrap"><div class="paper">${letterheadHtml(false)}<div class="rep">${body}</div>
-      <div class="p-foot"><span>${esc(CO())}</span><span>${esc(co.currency || 'ريال سعودي')}</span></div></div></div>`;
+    <div class="card paper-wrap"><div class="paper${brandOf() ? ' brand' : ''}">${letterheadHtml(false)}<div class="rep">${body}</div>
+      ${footHtml(false)}</div></div>`;
   $('#p-back').onclick = () => { S.report = null; renderReports(); };
   $('#p-print').onclick = () => printNow(body);
 }
+function footHtml(isPrint) {
+  const co = company(), B = brandOf();
+  if (B && B.footer) return `<div class="${isPrint ? 'pr-foot' : 'p-foot'} bf"><img src="${escA(B.footer)}" alt=""></div>`;
+  return `<div class="${isPrint ? 'pr-foot' : 'p-foot'}"><span>${esc(CO())}</span><span>${esc(co.currency || 'ريال سعودي')}</span></div>`;
+}
 function printNow(body) {
-  const co = company();
-  $('#print-root').innerHTML = `${letterheadHtml(true)}
-    <div class="pr-foot"><span>${esc(CO())}</span><span>${esc(co.currency || 'ريال سعودي')}</span></div>
-    <table class="pr-wrap"><thead><tr><td><div style="height:36mm"></div></td></tr></thead><tbody><tr><td><div class="rep">${body}</div></td></tr></tbody>
-    <tfoot><tr><td><div style="height:18mm"></div></td></tr></tfoot></table>`;
-  setTimeout(() => window.print(), 60);
+  const B = brandOf(), root = $('#print-root');
+  root.className = B ? 'brand' : '';
+  root.innerHTML = `${letterheadHtml(true)}${footHtml(true)}
+    <table class="pr-wrap"><thead><tr><td><div style="height:${B ? 34 : 36}mm"></div></td></tr></thead><tbody><tr><td><div class="rep">${body}</div></td></tr></tbody>
+    <tfoot><tr><td><div style="height:${B && B.footer ? 36 : 18}mm"></div></td></tr></tfoot></table>`;
+  // wait for the letterhead images so they make it into the printout
+  const imgs = [...root.querySelectorAll('img')].filter(i => !i.complete);
+  Promise.race([Promise.all(imgs.map(i => new Promise(r => { i.onload = i.onerror = r; }))), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(() => window.print(), 60));
 }
 
 /* ---------- journal entries ---------- */
