@@ -419,6 +419,13 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 .cl-sec{margin-top:16px}.cl-sec h4{margin:0 0 8px;font-size:13px}
 .cl-kvs{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.cl-kv{display:flex;flex-direction:column;gap:1px;min-width:0}.cl-kv span{font-size:11px;color:var(--muted)}.cl-kv b,.cl-kv a{font-size:13px;overflow-wrap:anywhere}.cl-kv a{color:#c2410c;text-decoration:none;font-weight:600}
 .cl-hb{flex-wrap:wrap;gap:10px}
+.catbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:4px;scrollbar-width:thin}
+.cat-chip{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;flex-direction:column;gap:2px;min-width:128px;padding:9px 13px;border-radius:16px;background:#fff;border:1px solid #e6e8ee;position:relative}
+.cat-chip span{font-size:12px;font-weight:700;color:#3b414d;white-space:nowrap}
+.cat-chip b{font-size:15px;color:#14161a}
+.cat-chip small{font-size:10px;font-weight:600;color:var(--muted);background:#f3f4f6;border-radius:999px;padding:0 7px;margin-inline-start:4px}
+.cat-chip:hover{border-color:#f26b2a}
+.cat-chip.on{background:#14161a;border-color:#14161a}.cat-chip.on span,.cat-chip.on b{color:#fff}.cat-chip.on small{background:rgba(255,255,255,.15);color:#fff}
 .gate-alt{text-align:center;margin-top:14px}.gate-alt .otp-chg{font-size:13px}
 @media(max-width:640px){.cl-kvs{grid-template-columns:1fr}.cl-hb>div{width:100%}.cl-hb #cl-q{flex:1;min-width:0!important}}
 .item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.84);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;min-width:0}
@@ -2095,6 +2102,16 @@ function renderTable(name) {
   if (f.q) rows = rows.filter(r => def.search(r).includes(f.q.trim()));
   if (f.m) rows = rows.filter(r => r.date.startsWith(f.m));
   if (f.p) rows = rows.filter(r => [].concat(def.person(r)).includes(f.p));
+  // expenses: one chip per category (بند) with its total; picking one filters the list
+  let catBar = '';
+  if (name === 'expenses') {
+    const g = {};
+    rows.forEach(r => { const k = r.category || 'بدون بند'; (g[k] = g[k] || { n: 0, t: 0 }).n++; g[k].t += r.amount; });
+    const cats = Object.entries(g).sort((a, b) => b[1].t - a[1].t);
+    if (f.c && !g[f.c]) f.c = '';
+    catBar = `<div class="catbar"><button class="cat-chip ${!f.c ? 'on' : ''}" data-cat=""><span>كل البنود <small>${num(rows.length)}</small></span><b>${num(fmt(sum(rows, 'amount')))}</b></button>${cats.map(([k, o]) => `<button class="cat-chip ${f.c === k ? 'on' : ''}" data-cat="${escA(k)}"><span>${esc(k)} <small>${num(o.n)}</small></span><b>${num(fmt(o.t))}</b></button>`).join('')}</div>`;
+    if (f.c) rows = rows.filter(r => (r.category || 'بدون بند') === f.c);
+  }
   rows = byDate(rows, -1);
   let sums = '';
   if (name === 'expenses') sums = [['العدد', rows.length], ['الإجمالي', fmt(sum(rows, 'amount'))], ['ضريبة المدخلات', fmt(sum(rows, 'vat'))], ['بدون ضريبة', fmt(sum(rows, r => r.amount - r.vat))]];
@@ -2109,7 +2126,7 @@ function renderTable(name) {
       ${def.person ? `<label class="field-inline"><select id="f-p"><option value="">كل الأشخاص</option>${persons.map(p => `<option ${p === f.p ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('')}</select></label>` : ''}
       <div class="spacer"></div>
       ${isAdmin() ? `<button class="btn primary" id="btn-add">${ic('plus')} ${def.single} جديد</button>` : ''}</div>
-    <div class="sums">${sums.map(([k, v]) => `<div class="sum"><div class="k">${esc(k)}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
+    ${catBar}<div class="sums">${sums.map(([k, v]) => `<div class="sum"><div class="k">${esc(k)}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
     <div class="card" style="padding:8px"><div class="tbl-wrap">${rows.length ? `<table class="tbl"><thead><tr>${def.cols.map(c => `<th class="${c[3] || ''}">${c[1]}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(r => `<tr data-id="${escA(r.id)}">${def.cols.map(c => `<td class="${c[3] || ''}">${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش سجلات لسه</div>'}</div></div>`;
 
@@ -2117,6 +2134,7 @@ function renderTable(name) {
   q.oninput = () => { f.q = q.value; clearTimeout(renderTable._t); renderTable._t = setTimeout(() => { renderTable(name); const n = $('#f-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 200); };
   $('#f-m').onchange = e => { f.m = e.target.value; renderTable(name); };
   if ($('#f-p')) $('#f-p').onchange = e => { f.p = e.target.value; renderTable(name); };
+  $('#view').querySelectorAll('[data-cat]').forEach(b => (b.onclick = () => { f.c = b.dataset.cat; renderTable(name); }));
   if (!isAdmin()) { $('#view').querySelectorAll('tr[data-id]').forEach(tr => (tr.style.cursor = 'default')); return; }
   $('#btn-add').onclick = () => openForm(name);
   $('#view').querySelectorAll('tr[data-id]').forEach(tr => (tr.onclick = () => openForm(name, (S.db[name] || []).find(r => r.id === tr.dataset.id))));
