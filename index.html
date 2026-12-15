@@ -1189,6 +1189,7 @@ const ICONS = {
   bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   print: '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+  download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   tax: '<path d="M5 19L19 5"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',
@@ -2733,11 +2734,13 @@ function renderPaper() {
   const cstBar = cst ? `<div class="seg" role="group" aria-label="لغة الكشف"><button class="${R.lang !== 'en' ? 'on' : ''}" data-lang="ar">عربي</button><button class="${R.lang === 'en' ? 'on' : ''}" data-lang="en">English</button></div>
     <label class="field-inline" style="gap:6px">حتى تاريخ<input type="date" id="p-to" value="${escA(R.to || todayIso())}"></label>` : '';
   $('#view').innerHTML = `<div class="toolbar"><button class="btn ghost" id="p-back">${ic('back')} رجوع</button>${cstBar}<div class="spacer"></div>
-    <button class="btn primary" id="p-print">${ic('print')} طباعة / حفظ PDF</button></div>
+    <button class="btn ghost" id="p-pdf">${ic('download')} تحميل PDF</button>
+    <button class="btn primary" id="p-print">${ic('print')} طباعة</button></div>
     <div class="card paper-wrap"><div class="paper${brandOf() ? ' brand' : ''}">${letterheadHtml(false)}<div class="rep">${body}</div>
       ${footHtml(false)}</div></div>`;
   $('#p-back').onclick = () => { S.report = null; renderReports(); };
   $('#p-print').onclick = () => printNow(body);
+  $('#p-pdf').onclick = e => savePdf(body, e.currentTarget);
   if (cst) {
     $('#view').querySelectorAll('[data-lang]').forEach(x => (x.onclick = () => { R.lang = x.dataset.lang; renderPaper(); }));
     $('#p-to').onchange = e => { R.to = e.target.value || todayIso(); renderPaper(); };
@@ -2761,6 +2764,62 @@ function printNow(body) {
   if (t) document.title = t.textContent.trim().replace(/[\\/:*?"<>|]+/g, ' ');
   window.addEventListener('afterprint', () => { document.title = old; }, { once: true });
   Promise.race([Promise.all(imgs.map(i => new Promise(r => { i.onload = i.onerror = r; }))), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(() => window.print(), 60));
+}
+
+/* ---------- PDF download: built in the page, so no browser header/footer (site link, date) gets printed on it.
+   Pages are snapshots of the real page rendering (html-to-image), so Arabic text stays exactly as on screen;
+   page breaks fall between table rows / blocks, and the letterhead + footer repeat on every page. ---------- */
+const PDF_LIBS = ['https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js'];
+let pdfLibs = null;
+const loadScript = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+const loadPdfLibs = () => pdfLibs || (pdfLibs = Promise.all(PDF_LIBS.map(loadScript)).catch(e => { pdfLibs = null; throw e; }));
+async function savePdf(body, btn) {
+  const B = brandOf(), topMM = B ? 34 : 41, botMM = B && B.footer ? 36 : 18, br = B ? ' brand' : '';
+  const PX = 96 / 25.4, W = Math.round(210 * PX), pageH = Math.floor((297 - topMM - botMM) * PX);
+  const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'جاري تجهيز الملف…';
+  const box = document.createElement('div');
+  box.style.cssText = `position:fixed;left:-12000px;top:0;width:${W}px;pointer-events:none`;
+  const pg = (h, inner, extra = '') => `<div class="paper${br}" style="width:${W}px;min-height:0;${h ? `height:${Math.round(h * PX)}px;` : ''}padding:0;margin:0;box-shadow:none;overflow:hidden;${extra}">${inner}</div>`;
+  box.innerHTML = pg(topMM, letterheadHtml(false)) + pg(botMM, footHtml(false)) + pg(0, `<div class="pdf-body" style="will-change:transform"><div class="rep">${body}</div></div>`);
+  document.body.appendChild(box);
+  const [headEl, footEl, win] = box.children, inner = win.firstElementChild;
+  try {
+    await Promise.all([...box.querySelectorAll('img')].filter(i => !i.complete).map(i => new Promise(r => { i.onload = i.onerror = r; })));
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await loadPdfLibs();
+    const H = window.htmlToImage, { jsPDF } = window.jspdf;
+    // page breaks: never inside a table row or one of the summary blocks
+    const top0 = inner.getBoundingClientRect().top, total = Math.ceil(inner.scrollHeight);
+    const keep = [...inner.querySelectorAll('tr, .net, .signs, .r-meta, h1, h2, p, li, .b-sub, .b-names')].map(el => { const r = el.getBoundingClientRect(); return [r.top - top0, r.bottom - top0]; });
+    const cuts = []; let y = 0;
+    while (y < total - 1) {
+      let end = Math.min(y + pageH, total);
+      if (end < total) {
+        const split = keep.find(([a, b]) => a < end && b > end && a > y + 20);
+        if (split) end = split[0];
+      }
+      cuts.push([y, Math.ceil(end)]); y = Math.ceil(end);
+    }
+    let fontEmbedCSS; try { fontEmbedCSS = await H.getFontEmbedCSS(box); } catch (e) { fontEmbedCSS = ''; }
+    const o = { pixelRatio: 2, backgroundColor: '#ffffff', fontEmbedCSS, skipFonts: !fontEmbedCSS, cacheBust: false, imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' };
+    const snap = async el => { let u = await H.toJpeg(el, { ...o, quality: 0.95 }); if (u.length < 3000) u = await H.toJpeg(el, { ...o, quality: 0.95 }); return u; };
+    const head = await snap(headEl), foot = await snap(footEl);
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    for (let k = 0; k < cuts.length; k++) {
+      const [a, b] = cuts[k];
+      win.style.height = (b - a) + 'px'; inner.style.transform = `translateY(${-a}px)`;
+      const img = await snap(win);
+      if (k) pdf.addPage();
+      pdf.addImage(head, 'JPEG', 0, 0, 210, topMM);
+      pdf.addImage(img, 'JPEG', 0, topMM, 210, (b - a) / PX);
+      pdf.addImage(foot, 'JPEG', 0, 297 - botMM, 210, botMM);
+    }
+    const t = inner.querySelector('.r-title'), name = ((t && t.textContent.trim()) || 'تقرير').replace(/[\\/:*?"<>|]+/g, ' ');
+    pdf.save(`${name} - ${dmy(todayIso()).replace(/\//g, '-')}.pdf`);
+  } catch (err) {
+    console.error(err);
+    toast('مقدرتش أجهز ملف الـPDF دلوقتي — جرّب تاني أو استخدم الطباعة');
+  } finally { box.remove(); btn.disabled = false; btn.innerHTML = label; }
 }
 
 /* ---------- journal entries ---------- */
