@@ -965,6 +965,18 @@ body{background:var(--em-bg)!important;padding:14px 18px 30px!important}
 .brand .rep .signs div{border-top-color:#14161a}
 .brand .rep .vch,.brand .rep .vch-amt .box{border-color:#8a8a8a}
 .brand .rep .vch-title,.brand .rep .vch-amt .box{color:#14161a}
+.rep .cst .ref{font-size:7.8pt;word-break:break-all}
+.rep .cst td .sm{display:block}
+.rep .cst.en{font-family:'Times New Roman','Liberation Serif',serif;text-align:left}
+.rep .cst.en th,.rep .cst.en td{text-align:left}.rep .cst.en th.c,.rep .cst.en td.c{text-align:center}
+.rep .cst.en th.n,.rep .cst.en td.n{text-align:right}
+.rep .cst .b-names{text-align:center;margin:0 0 3mm;line-height:1.25}.rep .cst .b-names b{display:block;font-size:15pt}
+.rep .cst .b-sub{text-align:center;font-size:9.6pt;margin:0 0 1mm}
+.rep .cst .r-title{margin:0 0 2mm;font-size:15pt}
+.rep .cst h2{margin:6mm 0 2mm}
+.rep .cst p{margin:1.5mm 0;font-size:9pt}
+.rep .cst-notes{margin:1mm 0;padding-inline-start:5mm;font-size:8.6pt}.rep .cst-notes li{margin:1mm 0}
+.rep .cst-bank{margin-top:4mm!important;font-size:8.6pt!important}
 .brand .rep .bar{background:#d6cfb6}.brand .rep .bars tr:nth-child(-n+2) .bar{background:#b9ad86}.brand .rep .bars tr:nth-child(-n+2) td{color:#14161a}
 @media print{
   @page{size:A4;margin:0}
@@ -1233,7 +1245,8 @@ function mapWorkspace(w) {
     workers: (w.workers || []).map(r => Object.assign({}, r, { no: Number(r.no), amount: Number(r.amount || 0) })),
     invoices: (w.invoices || []).map(r => Object.assign({}, r, {
       no: Number(r.no), net: Number(r.net || 0), vat: Number(r.vat || 0), total: Number(r.total || 0),
-      status: r.status || 'غير محصّلة', collectedDate: r.collectedDate || r.collected_date || '', collectedMethod: r.collectedMethod || r.collected_method || ''
+      status: r.status || 'غير محصّلة', collectedDate: r.collectedDate || r.collected_date || '', collectedMethod: r.collectedMethod || r.collected_method || '',
+      po: r.po || r.po_no || '', items: r.items || '', dueDate: r.dueDate || r.due_date || '', collectedRef: r.collectedRef || r.collected_ref || ''
     })),
     journal: (w.journal || []).map(r => Object.assign({}, r, {
       no: Number(r.no), debit: Number(r.debit || 0), credit: Number(r.credit || 0),
@@ -1461,13 +1474,13 @@ function autoEntries(prj = S.project) {
   return out.concat(factoryEntries(prj));
 }
 /* open sales invoices per client after manual receipts: a receipt that names an invoice pays it first, the rest pays oldest first; manual debits (opening balances) are paid before 2026 invoices */
-function clientOpenItems(prj = S.project) {
+function clientOpenItems(prj = S.project, to = '') {
   const rows = [], extra = [];
   if (!AX) return { rows, extra };
-  const inv = byDate((S.db.invoices || []).filter(i => inPrj(i, prj) && i.status !== 'محصّلة'));
+  const inv = byDate((S.db.invoices || []).filter(i => inPrj(i, prj) && (!to || i.date <= to) && (i.status !== 'محصّلة' || (to && (i.collectedDate || i.date) > to))));
   const byCl = {};
   inv.forEach(i => { const cl = linkCode('client:' + i.client); (byCl[cl] = byCl[cl] || { inv: [], name: i.client }).inv.push({ i, gross: r2(sign(i) * i.total), paid: 0 }); });
-  const man = manualEntries(prj);
+  const man = manualEntries(prj).filter(e => !to || e.date <= to);
   const accts = new Set(Object.keys(byCl));
   man.forEach(e => e.lines.forEach(l => { if (String((AX.byCode[l.a] || {}).link || '').startsWith('client:')) accts.add(l.a); }));
   accts.forEach(cl => {
@@ -2066,7 +2079,8 @@ const TABLES = {
   invoices: { title: 'فواتير المبيعات', single: 'فاتورة', icon: 'file', prefix: 'ق',
     fields: [['date', 'التاريخ', 'date', 1], ['project', 'المشروع', 'project', 0], ['kind', 'النوع', 'kind', 1], ['number', 'رقم الفاتورة', 'text', 1],
       ['client', 'العميل', 'list:clients', 1], ['net', 'قبل الضريبة', 'money', 1], ['vat', 'الضريبة 15%', 'money'], ['total', 'الإجمالي', 'money', 1],
-      ['status', 'الحالة', 'status', 1], ['collectedDate', 'تاريخ التحصيل', 'date'], ['collectedMethod', 'اتحصّلت على (البنك)', 'list:methods']],
+      ['status', 'الحالة', 'status', 1], ['collectedDate', 'تاريخ التحصيل', 'date'], ['collectedMethod', 'اتحصّلت على (البنك)', 'list:methods'],
+      ['po', 'رقم أمر الشراء (PO)', 'text'], ['dueDate', 'تاريخ الاستحقاق', 'date'], ['items', 'الأصناف', 'text', 0, 1], ['collectedRef', 'مرجع التحويل', 'text']],
     cols: [['date', 'التاريخ', r => num(dmy(r.date))], ['number', 'الفاتورة', r => `${esc(r.kind)} <b>${esc(r.number)}</b>`], ['client', 'العميل', r => esc(r.client)],
       ['net', 'قبل الضريبة', r => num(fmtN(sign(r) * r.net)), 'n'], ['vat', 'الضريبة', r => num(fmtN(sign(r) * r.vat)), 'n'], ['total', 'الإجمالي', r => `<b>${num(fmtN(sign(r) * r.total))}</b>`, 'n'],
       ['status', 'الحالة', r => `<span class="tag ${r.status === 'محصّلة' ? 'ok' : 'no'}">${esc(r.status)}</span>`]],
@@ -2616,6 +2630,7 @@ function receiptsCard() {
       : '<div class="empty">مفيش فواتير محصّلة لسه. لما تعلّم فاتورة "محصّلة" هيظهر سند القبض بتاعها هنا.</div>'}</section>`;
 }
 function reportHtml(R) {
+  if (R.k === 'cstmt') return clientStatement(R.name, R.lang, R.to);
   if (R.k === 'custody') return custodyReport(R.p, R.prj);
   if (R.k === 'expenses') return expensesReport(R.prj);
   if (R.k === 'vat') return vatReport(R.from, R.to, R.prj);
@@ -3262,6 +3277,73 @@ function trialReport(from, to, prj, lv) {
     (orphan.length ? `<p class="sm" style="margin-top:4mm">في حركات على أكواد مش موجودة في الشجرة: ${orphan.map(esc).join('، ')}.</p>` : '') + rSigns(['المحاسب', 'المراجع', 'المدير العام']);
 }
 
+/* ---------- customer statement (كشف حساب عميل) with PO, items, due dates, ageing ---------- */
+const invShort = n => String(n || '').replace(/^.*-\d{4}-/, '');
+const bankEn = a => { const n = (AX.byCode[a] || {}).name || ''; return /إنماء|انماء/.test(n) ? 'Alinma Bank' : /أهلي|اهلي|SNB/i.test(n) ? 'SNB' : /صندوق|نقد/.test(n) ? 'Cash' : n; };
+function clientStatement(name, lang, to) {
+  const en = lang === 'en', T = (a, e) => (en ? e : a), co = company(), B = brandOf(), card = (clCard(name).data || {});
+  to = to || todayIso();
+  const cl = linkCode('client:' + name), days = Number(card.payment_terms_days || 0);
+  const dueOf = i => i.dueDate || (days ? isoD(new Date(new Date(i.date).getTime() + days * 864e5)) : '');
+  const { rows: openRows, extra } = clientOpenItems('', to);
+  const open = openRows.filter(x => x.i.client === name), remOf = {};
+  open.forEach(x => (remOf[x.i.id] = x.rem));
+  const ev = [];
+  // invoices and credit notes
+  (S.db.invoices || []).filter(i => i.client === name && i.date <= to).forEach(i => {
+    const s = sign(i), rem = remOf[i.id];
+    const st = rem === undefined ? T('مسددة', 'paid') : Math.abs(rem - s * i.total) < 0.005 ? T('غير مسددة', 'unpaid') : T('مسددة جزئياً', 'partially paid');
+    const due = dueOf(i);
+    const l1 = s > 0 ? `${T('فاتورة مبيعات', 'Sales invoice')} – ${st}${due ? ` | ${T('الاستحقاق', 'Due')}: ${num(dmy(due))}` : ''}` : T('إشعار دائن', 'Credit note');
+    const l2 = [i.po ? `${T('أمر الشراء', 'PO#')} ${num(esc(i.po))}` : T('بدون أمر شراء', 'No PO shown'), i.items ? `${T('الأصناف', 'Product')}: ${esc(i.items)}` : ''].filter(Boolean).join(' | ');
+    const l3 = i.vat ? `${T('الصافي', 'Net')} ${num(fmt(i.net))} + ${T('الضريبة', 'VAT')} ${num(fmt(i.vat))}` : '';
+    ev.push({ date: i.date, o: 0, ref: i.number, d: `<b>${l1}</b><span class="sm">${l2}</span>${l3 ? `<span class="sm">${l3}</span>` : ''}`, dr: s > 0 ? i.total : 0, cr: s < 0 ? i.total : 0 });
+  });
+  // collections recorded on the invoices
+  const g = {};
+  (S.db.invoices || []).filter(i => i.client === name && i.status === 'محصّلة' && (i.collectedDate || i.date) <= to).forEach(i => { const k = colKey(i); (g[k] = g[k] || []).push(i); });
+  Object.values(g).forEach(gr => {
+    const m = gr[0], acct = companyAcct(m.collectedMethod || 'تحويل'), amt = sum(gr, x => sign(x) * x.total);
+    ev.push({ date: m.collectedDate || m.date, o: 1, ref: m.collectedRef || '', d: `<b>${T('تحويل بنكي مستلم – ' + acctName(acct), 'Bank transfer received - ' + bankEn(acct))}</b><span class="sm">${T('سداد الفواتير', 'Settles invoice' + (gr.length > 1 ? 's' : ''))} ${gr.map(x => num(esc(invShort(x.number)))).join(' + ')}</span>`, dr: 0, cr: amt });
+  });
+  // manual entries on the customer account (opening balances, receipts)
+  manualEntries('').filter(e => e.date <= to).forEach(e => e.lines.filter(l => l.a === cl).forEach(l => {
+    const money = e.lines.find(x => x !== l && x.v > 0 && /^111/.test(x.a));
+    const refs = (String(e.desc).match(/(SEAB-INV-[\w-]+|INV\.SV \d+-\d+)/g) || []).map(x => /SEAB/.test(x) ? invShort(x) : x);
+    let d;
+    if (l.v > 0 && !money) d = `<b>${T('رصيد افتتاحي', 'Opening balance')}</b><span class="sm">${esc(en ? String(l.memo || e.desc).replace(/\s*و(?=[A-Za-z])/g, ' and ') : (l.memo || e.desc))}</span>`;
+    else if (money) d = `<b>${T('تحويل بنكي مستلم – ' + acctName(money.a), 'Bank transfer received - ' + bankEn(money.a))}</b>${refs.length ? `<span class="sm">${T('سداد', 'Settles')} ${refs.map(x => num(esc(x))).join(' + ')}${/جزئي/.test(e.desc) ? T(' (جزئي)', ' (part)') : ''}</span>` : `<span class="sm">${esc(e.desc)}</span>`}`;
+    else d = `<b>${esc(e.desc)}</b>`;
+    ev.push({ date: e.date, o: l.v > 0 ? 0 : 1, ref: e.ref || '', d, dr: l.v > 0 ? l.v : 0, cr: l.v < 0 ? -l.v : 0 });
+  }));
+  ev.sort((a, b) => a.date.localeCompare(b.date) || a.o - b.o);
+  let run = 0;
+  const rows = ev.map((x, k) => { run = r2(run + x.dr - x.cr); return [k + 1, num(dmy(x.date)), x.ref ? `<span class="ref">${num(esc(x.ref))}</span>` : '–', x.d, x.dr ? num(fmt(x.dr)) : num('0.00'), x.cr ? num(fmt(x.cr)) : num('0.00'), num(fmt(run))]; });
+  const from = ev.length ? ev[0].date : to;
+  const cols = [{ h: '#', c: 'c', w: '4%' }, { h: T('التاريخ', 'Date'), w: '10%' }, { h: T('المرجع', 'Reference'), w: '17%' }, { h: T('البيان', 'Description') },
+    { h: T('مدين', 'Debit'), c: 'n', w: '11%' }, { h: T('دائن', 'Credit'), c: 'n', w: '11%' }, { h: T('الرصيد', 'Balance'), c: 'n', w: '11%' }];
+  // ageing by invoice date as at the statement date
+  const bk = [0, 0, 0, 0, 0], age = d => Math.round((new Date(to) - new Date(d)) / 864e5);
+  open.forEach(x => { const a = age(x.i.date); bk[a <= 30 ? 0 : a <= 60 ? 1 : a <= 90 ? 2 : a <= 180 ? 3 : 4] += x.rem; });
+  extra.filter(x => x.name === name).forEach(x => (bk[4] += x.am));
+  const fmtD = d => en ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : dmy(d);
+  const title = en ? `${esc(card.name_en || name)} Account Statement` : `كشف حساب – ${esc(name)}`;
+  const head = (B && B.en ? `<div class="b-names"><b>${esc(B.en)}</b>${B.short ? `<span>${esc(B.short)}</span>` : ''}</div>` : `<div class="b-names"><b>${esc(en ? (co.nameEn || CO()) : (co.name || CO()))}</b></div>`) +
+    `<h1 class="r-title">${title}</h1><div class="b-sub">${en ? `From ${fmtD(from)}, to ${fmtD(to)}` : `من ${num(dmy(from))} حتى ${num(dmy(to))} · المبالغ بالريال السعودي`}</div>` +
+    (card.vat_no ? `<div class="b-sub">${T('الرقم الضريبي للعميل', 'Customer VAT No.')}: ${num(esc(card.vat_no))}${days ? ` · ${T('مدة السداد', 'Payment terms')}: ${num(days)} ${T('يوم', 'days')}` : ''}</div>` : '');
+  const ageT = rTable([{ h: '' }, { h: T('0–30 يوم', '0-30 days'), c: 'n' }, { h: T('31–60 يوم', '31-60 days'), c: 'n' }, { h: T('61–90 يوم', '61-90 days'), c: 'n' }, { h: T('91–180 يوم', '91-180 days'), c: 'n' }, { h: T('أكثر من 180', 'Over 180 days'), c: 'n' }, { h: T('الإجمالي', 'Total'), c: 'n' }],
+    [[`<b>${T('المستحق', 'Outstanding')}</b>`].concat(bk.map(v => num(fmt(v))), [`<b>${num(fmt(sum(bk, v => v)))}</b>`])]);
+  const notes = open.map(x => { const i = x.i, due = dueOf(i), part = Math.abs(x.rem - sign(i) * i.total) > 0.005;
+    return `<li><b>${num(esc(i.number))}</b> | ${T('قيمة الفاتورة', 'Invoice value')}: ${num(fmt(i.total))}${part ? ` | ${T('المتبقي', 'Outstanding')}: ${num(fmt(x.rem))}` : ''} | ${T('بتاريخ', 'Dated')} ${num(dmy(i.date))}${due ? ` | ${T('تستحق', 'Due')} ${num(dmy(due))}${due < to ? ` <b>(${T('متأخرة', 'overdue')})</b>` : ''}` : ''}${i.po ? ` | ${T('أمر الشراء', 'PO#')} ${num(esc(i.po))}` : ''}${i.items ? ` | ${esc(i.items)}` : ''}.</li>`; }).join('');
+  return `<div class="cst ${en ? 'en' : ''}" ${en ? 'dir="ltr"' : ''}>${head}
+    ${rTable(cols, rows, ['', '', '', `<b>${T('الإجمالي', 'TOTAL')}</b>`, num(fmt(sum(ev, 'dr'))), num(fmt(sum(ev, 'cr'))), num(fmt(run))], 'ledger')}
+    <h2>${T(`أعمار الرصيد المستحق حتى ${dmy(to)}`, `AGEING OF OUTSTANDING BALANCE AS AT ${dmy(to)}`)}</h2>${ageT}
+    <h2>${T('ملاحظات على الرصيد المستحق', 'OUTSTANDING BALANCE NOTES')}</h2>
+    <p>${T('إجمالي الرصيد المستحق', 'Total outstanding balance')}: <b>${T('', 'SAR ')}${num(fmt(run))}${T(' ر.س', '')}</b> ${T('حتى', 'as at')} ${num(dmy(to))}.</p>
+    ${notes ? `<ul class="cst-notes">${notes}</ul>` : `<p>${T('كل الفواتير مسددة بالكامل.', 'All invoices are fully settled.')}</p>`}
+    ${co.bankDetails ? `<p class="cst-bank"><b>${T('بيانات الحسابات البنكية', 'Bank details')}:</b> <span dir="ltr">${esc(co.bankDetails)}</span></p>` : ''}</div>`;
+}
+
 /* ---------- supplier cards (الموردين) ---------- */
 const SP_FIELDS = [['name_en', 'الاسم بالإنجليزي', 'ltr'], ['code', 'كود المورد', 'ltr'], ['category', 'التصنيف'], ['vat_no', 'الرقم الضريبي', 'ltr'], ['cr_no', 'السجل التجاري', 'ltr'],
   ['country', 'الدولة', 'ltr'], ['city', 'المدينة'], ['bank_name', 'البنك', 'ltr'], ['iban', 'الآيبان', 'ltr'], ['swift', 'السويفت', 'ltr'],
@@ -3455,7 +3537,7 @@ function openClientCard(n) {
       </tbody></table></div>` : '<div class="muted" style="font-size:12px">مفيش حركات</div>'}</div>
     <div class="cl-sec"><h4>الملفات والكشوف</h4><div id="cl-files" class="muted" style="font-size:12px">جاري التحميل…</div>
       ${isAdmin() ? `<label class="btn ghost" style="margin-top:8px;cursor:pointer">${ic('plus')} إرفاق ملف (كشف حساب، عقد…)<input type="file" id="cl-up" hidden accept=".pdf,image/*,.xlsx,.xls,.doc,.docx"></label>` : ''}</div>
-    <div class="foot">${isAdmin() ? `<button class="btn primary" id="cl-edit">تعديل البيانات</button>${code ? '<button class="btn ghost" id="cl-ledger">طباعة كشف الحساب</button>' : ''}` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+    <div class="foot">${isAdmin() ? `<button class="btn primary" id="cl-edit">تعديل البيانات</button>${code ? '<button class="btn ghost" id="cl-st-ar">كشف حساب العميل</button><button class="btn ghost" id="cl-st-en">Statement (English)</button><button class="btn ghost" id="cl-ledger">حركة الحساب</button>' : ''}` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
   const drawFiles = async () => {
     const box = $('#cl-files'); if (!box) return;
     try {
@@ -3476,6 +3558,9 @@ function openClientCard(n) {
     catch (e) { toast('تعذر رفع الملف: ' + e.message); }
   };
   if ($('#cl-edit')) $('#cl-edit').onclick = () => openClientEdit(n);
+  const openStmt = lang => { closeSheet(); S.view = 'reports'; S.report = { k: 'cstmt', name: n, lang, to: todayIso() }; render(true); window.scrollTo({ top: 0 }); };
+  if ($('#cl-st-ar')) $('#cl-st-ar').onclick = () => openStmt('ar');
+  if ($('#cl-st-en')) $('#cl-st-en').onclick = () => openStmt('en');
   if ($('#cl-ledger')) $('#cl-ledger').onclick = () => { closeSheet(); S.view = 'reports'; S.report = { k: 'ledger', code, from: '', to: '', prj: '' }; render(true); window.scrollTo({ top: 0 }); };
 }
 function openClientEdit(n) {
