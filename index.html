@@ -1184,6 +1184,7 @@ function mapWorkspace(w) {
     myTabs: Array.isArray(w.myTabs) ? w.myTabs : null,
     factory: w.factory ? normFactory(w.factory) : null,
     clientCards: Array.isArray(w.clientCards) ? w.clientCards : [],
+    supplierCards: Array.isArray(w.supplierCards) ? w.supplierCards : [],
     company: Object.assign({}, COMPANY_DEFAULT, w.company || {}),
     settings: st,
     members: Array.isArray(w.members) ? w.members : [],
@@ -1263,6 +1264,12 @@ async function apiCall(req) {
   if (act === 'saveSettings') {
     const { data, error } = await sb.rpc('save_app_settings', { p_company_id: S.companyId, p_settings: req.settings });
     if (error) throw new Error(error.message || 'حصل خطأ في حفظ الإعدادات');
+    return Object.assign({}, req.settings, data);
+  }
+
+  if (act === 'saveSupplierCard') {
+    const { data, error } = await sb.from('supplier_profiles').upsert({ company_id: S.companyId, name: req.name, data: req.data, updated_at: new Date().toISOString() }, { onConflict: 'company_id,name' }).select('name,data').single();
+    if (error) throw new Error(error.message || 'حصل خطأ في حفظ بيانات المورد');
     return data;
   }
 
@@ -1814,6 +1821,7 @@ function renderView() {
   else if (v === 'accounts') renderAccounts();
   else if (v === 'vouchers') renderVouchers();
   else if (v === 'clients') renderClients();
+  else if (v === 'suppliers') renderSuppliers();
   else if (FRENDER[v] && isFactory()) FRENDER[v]();
 }
 
@@ -1828,7 +1836,7 @@ function render(keepBar) {
 function quickAdd() {
   if (!isAdmin()) return;
   openSheet(`<h3>عملية جديدة – ${esc(CO())}</h3><div class="due">
-    ${Object.entries(TABLES).map(([k, t]) => `<button class="item" style="cursor:pointer;border:1px solid var(--edge)" data-add="${k}"><span class="ic blue">${ic(t.icon)}</span><span class="tt">${t.single}</span></button>`).join('')}
+    ${Object.entries(TABLES).filter(([k]) => !(S.db.settings.hiddenTabs || []).includes(k)).map(([k, t]) => `<button class="item" style="cursor:pointer;border:1px solid var(--edge)" data-add="${k}"><span class="ic blue">${ic(t.icon)}</span><span class="tt">${t.single}</span></button>`).join('')}
     <button class="item" style="cursor:pointer;border:1px solid var(--edge)" id="qa-rec"><span class="ic green">${ic('receipt')}</span><span class="tt">سند قبض</span></button>
     <button class="item" style="cursor:pointer;border:1px solid var(--edge)" id="qa-pay"><span class="ic orange">${ic('receipt')}</span><span class="tt">سند صرف</span></button>
     <button class="item" style="cursor:pointer;border:1px solid var(--edge)" id="qa-entry"><span class="ic green">${ic('book')}</span><span class="tt">قيد يومية</span></button>
@@ -2687,10 +2695,10 @@ const ENTRY_TPL = [
   ['رصيد افتتاحي', () => ({ desc: 'قيد افتتاحي – أرصدة أول المدة', lines: [{ a: linkCode('sys:bank'), v: 0 }, { a: linkCode('sys:cash'), v: 0 }, { a: AX.byCode['3111'] ? '3111' : '', v: 0 }] })]
 ];
 
-function openEntry(e) {
+function openEntry(e, preset) {
   if (!isAdmin()) { if (e) viewEntry(e); return; }
   const isNew = !e, prjs = S.db.settings.projects || [];
-  e = e || { date: todayIso(), project: S.project || prjs[0] || '', desc: '', ref: '', lines: [{ a: '', v: 0 }, { a: '', v: 0 }] };
+  e = e || Object.assign({ date: todayIso(), project: S.project || prjs[0] || '', desc: '', ref: '', lines: [{ a: '', v: 0 }, { a: '', v: 0 }] }, preset || {});
   const lineRow = (l = {}) => `<tr>
     <td style="width:34%"><input class="ja" list="acct-dl" value="${l.a ? escA(acctLabel(l.a)) : ''}" placeholder="اكتب الكود أو اسم الحساب" autocomplete="off"><span class="an"></span></td>
     <td style="width:15%"><input class="jd" type="number" step="0.01" min="0" inputmode="decimal" value="${l.v > 0 ? r2(l.v) : ''}" placeholder="مدين"></td>
@@ -2894,6 +2902,7 @@ function openVForm(kind, e) {
   if (!isAdmin()) return;
   const K = VK[kind], rec = kind === 'قبض', isNew = !e, prjs = S.db.settings.projects || [];
   let cur = { date: todayIso(), project: S.project || prjs[0] || '', desc: '', ref: '', amount: '', party: '', name: '', money: linkCode('sys:bank') };
+  if (!e && arguments[2]) Object.assign(cur, arguments[2]);
   if (e) { const p = vParts(e); cur = { date: e.date, project: e.project, desc: e.desc, ref: e.ref || '', amount: entryDr(e), party: p.party[0] ? p.party[0].a : '', name: p.party[0] ? p.party[0].memo || '' : '', money: p.money ? p.money.a : '' }; }
   const moneyList = moneyAccts().concat(rec ? [] : personAccts());
   if (cur.money && !moneyList.includes(cur.money)) moneyList.push(cur.money);
@@ -3200,6 +3209,115 @@ function trialReport(from, to, prj, lv) {
     rTable(cols, rows, ['', 'الإجمالي'].concat(showOp ? [''] : [], [num(fmt(T_.dr)), num(fmt(T_.cr)), num(fmt(T_.bd)), num(fmt(T_.bc))]), 'ledger') +
     rNet(ok ? 'الميزان متوازن – إجمالي الأرصدة' : 'فرق في ميزان المراجعة', ok ? T_.bd : Math.abs(T_.bd - T_.bc)) +
     (orphan.length ? `<p class="sm" style="margin-top:4mm">في حركات على أكواد مش موجودة في الشجرة: ${orphan.map(esc).join('، ')}.</p>` : '') + rSigns(['المحاسب', 'المراجع', 'المدير العام']);
+}
+
+/* ---------- supplier cards (الموردين) ---------- */
+const SP_FIELDS = [['name_en', 'الاسم بالإنجليزي', 'ltr'], ['code', 'كود المورد', 'ltr'], ['category', 'التصنيف'], ['vat_no', 'الرقم الضريبي', 'ltr'], ['cr_no', 'السجل التجاري', 'ltr'],
+  ['country', 'الدولة', 'ltr'], ['city', 'المدينة'], ['bank_name', 'البنك', 'ltr'], ['iban', 'الآيبان', 'ltr'], ['swift', 'السويفت', 'ltr'],
+  ['contact_name', 'المسؤول'], ['email', 'الإيميل', 'ltr'], ['phone', 'الجوال', 'ltr'], ['notes', 'ملاحظات', 'wide']];
+const spCard = n => ((S.db.supplierCards || []).find(c => c.name === n) || { name: n, data: {} });
+const spAcct = n => (AX && AX.byLink['supplier:' + n]) || '';
+const spNames = () => [...new Set((S.db.supplierCards || []).map(c => c.name).concat((S.db.accounts || []).filter(a => String(a.link || '').startsWith('supplier:')).map(a => a.link.slice(9))))];
+const spKey = n => { const c = spCard(n).data || {}; if (c.code) return String(c.code).replace(/[^A-Za-z0-9_-]/g, ''); let h = 5381; for (const ch of n) h = ((h << 5) + h + ch.codePointAt(0)) >>> 0; return 's' + h.toString(36); };
+const spParent = () => (AX.byCode['2112'] && !AX.byCode['2112'].link ? '2112' : '211');
+function renderSuppliers() {
+  const gl = glLines(), bal = {}, cnt = {}, q = (S.spQ || '').trim().toLowerCase();
+  gl.forEach(l => { bal[l.a] = r2((bal[l.a] || 0) + l.v); cnt[l.a] = (cnt[l.a] || 0) + 1; });
+  const due = n => -(bal[spAcct(n)] || 0), moves = n => cnt[spAcct(n)] || 0;
+  const all = spNames(), names = all.filter(n => !q || (n + ' ' + JSON.stringify(spCard(n).data || {})).toLowerCase().includes(q))
+    .sort((a, b) => due(b) - due(a) || moves(b) - moves(a) || String((spCard(a).data || {}).code || a).localeCompare(String((spCard(b).data || {}).code || b)));
+  const tot = sum(all, n => Math.max(0, due(n)));
+  $('#view').innerHTML = `<div class="grid">
+    <section class="card s12">
+      <div class="card-head cl-hb"><div><h3>الموردين</h3><div class="sub">${num(all.length)} مورد · المستحق لهم ${num(fmt(tot))} ر.س</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sp-q" value="${escA(S.spQ || '')}" placeholder="بحث بالاسم أو التصنيف أو الرقم الضريبي…" style="min-width:220px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
+        ${isAdmin() ? `<button class="btn primary" id="sp-new">${ic('plus')} مورد جديد</button>` : ''}</div></div>
+      <div class="cl-grid">${names.map(n => { const d = spCard(n).data || {}, b = due(n), m = moves(n);
+        return `<button class="cl-card" data-sp="${escA(n)}">
+          <div class="cl-top"><span class="cl-av">${esc((d.name_en || n).trim().slice(0, 1))}</span><div style="min-width:0"><b>${esc(n)}</b>${d.name_en ? `<small class="ltr">${esc(d.name_en)}</small>` : ''}</div>${d.code ? `<span class="tag">${esc(d.code)}</span>` : ''}</div>
+          <div class="cl-meta">${d.category ? `<span>${esc(d.category)}</span>` : ''}${d.vat_no ? `<span>ضريبي <bdi class="ltr">${esc(d.vat_no)}</bdi></span>` : ''}${d.bank_name ? `<span class="ltr">${esc(d.bank_name)}</span>` : ''}${d.city ? `<span>${esc(d.city)}</span>` : ''}</div>
+          <div class="cl-bal"><span>${!m ? 'مفيش حركات لسه' : Math.abs(b) < 0.005 ? 'مسدد بالكامل' : b > 0 ? 'المستحق له' : 'له رصيد مدين (دفعنا زيادة)'}</span><b class="${b > 0.005 ? 'due' : ''}">${num(fmt(Math.abs(b)))}</b></div>
+          ${m ? `<div class="cl-ok">${num(m)} حركة على الحساب</div>` : ''}
+        </button>`; }).join('') || '<div class="empty">مفيش موردين</div>'}</div>
+    </section></div>`;
+  const qi = $('#sp-q'); qi.oninput = () => { S.spQ = qi.value; const p = qi.selectionStart; renderSuppliers(); const n = $('#sp-q'); n.focus(); n.setSelectionRange(p, p); };
+  $('#view').querySelectorAll('[data-sp]').forEach(b => (b.onclick = () => openSupplierCard(b.dataset.sp)));
+  if ($('#sp-new')) $('#sp-new').onclick = () => openSupplierEdit('');
+}
+async function spFiles(n) {
+  if (window.__MOCK_API__ || !sb) return [];
+  const dir = `${S.companyId}/suppliers/${spKey(n)}`;
+  const { data, error } = await sb.storage.from('company-files').list(dir, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
+  if (error) throw error;
+  return (data || []).filter(f => f.name && !f.name.startsWith('.')).map(f => ({ path: dir + '/' + f.name, name: f.name, size: (f.metadata || {}).size || 0, at: f.created_at }));
+}
+function openSupplierCard(n) {
+  const d = spCard(n).data || {}, code = spAcct(n), gl = code ? glLines().filter(l => l.a === code) : [];
+  const b = -sum(gl, 'v');
+  let run = 0;
+  const kv = (l, v, ltr) => v ? `<div class="cl-kv"><span>${l}</span><b${ltr ? ' class="ltr"' : ''}>${esc(v)}</b></div>` : '';
+  openSheet(`<div class="cl-head"><span class="cl-av lg">${esc((d.name_en || n).trim().slice(0, 1))}</span><div style="min-width:0"><h3 style="margin:0">${esc(n)}</h3>${d.name_en ? `<div class="sub ltr" style="text-align:right">${esc(d.name_en)}</div>` : ''}</div>
+      <div class="cl-bal big"><span>${!gl.length ? 'مفيش حركات لسه' : Math.abs(b) < 0.005 ? 'مسدد بالكامل' : b > 0 ? 'المستحق له' : 'رصيد مدين لنا'}</span><b class="${b > 0.005 ? 'due' : ''}">${num(fmt(Math.abs(b)))} <small>ر.س</small></b></div></div>
+    <div class="cl-sec"><h4>البيانات</h4><div class="cl-kvs">
+      ${kv('كود المورد', d.code, 1)}${kv('رقم الحساب في الشجرة', code, 1)}${kv('التصنيف', d.category)}${kv('الرقم الضريبي', d.vat_no, 1)}${kv('السجل التجاري', d.cr_no, 1)}
+      ${kv('الدولة / المدينة', [d.city, d.country].filter(Boolean).join(' – '))}${kv('البنك', d.bank_name, 1)}${kv('الآيبان', d.iban, 1)}${kv('السويفت', d.swift, 1)}
+      ${kv('المسؤول', d.contact_name)}${d.email ? `<div class="cl-kv"><span>الإيميل</span><a class="ltr" href="mailto:${escA(d.email)}">${esc(d.email)}</a></div>` : ''}${kv('الجوال', d.phone, 1)}</div>
+      ${d.notes ? `<div class="fbox" style="margin-top:8px;font-size:12.5px">${esc(d.notes)}</div>` : ''}</div>
+    <div class="cl-sec"><h4>حركة الحساب</h4>${gl.length ? `<div class="tbl-wrap" style="max-height:300px;overflow:auto"><table class="tbl"><thead><tr><th>التاريخ</th><th>القيد</th><th>البيان</th><th>عليه (مدفوع)</th><th>له (فواتير)</th><th>الرصيد</th></tr></thead><tbody>
+      ${gl.map(l => { run = r2(run - l.v); return `<tr><td>${num(dmy(l.date))}</td><td><bdi>${esc(l.label)}</bdi></td><td>${esc(l.desc)}</td><td>${l.v > 0 ? num(fmt(l.v)) : ''}</td><td>${l.v < 0 ? num(fmt(-l.v)) : ''}</td><td style="white-space:nowrap"><b>${Math.abs(run) < 0.005 ? '0.00' : (run > 0 ? 'له ' : 'لنا ') + num(fmt(Math.abs(run)))}</b></td></tr>`; }).join('')}
+      </tbody></table></div>` : `<div class="muted" style="font-size:12px">مفيش حركات على حساب المورد ده لسه.${isAdmin() ? ' سجّل فاتورته بقيد يومية أو دفعته بسند صرف من الأزرار تحت.' : ''}</div>`}</div>
+    <div class="cl-sec"><h4>الملفات والكشوف</h4><div id="sp-files" class="muted" style="font-size:12px">جاري التحميل…</div>
+      ${isAdmin() ? `<label class="btn ghost" style="margin-top:8px;cursor:pointer">${ic('plus')} إرفاق ملف (كشف حساب، فاتورة، عقد…)<input type="file" id="sp-up" hidden accept=".pdf,image/*,.xlsx,.xls,.doc,.docx"></label>` : ''}</div>
+    <div class="foot">${isAdmin() ? `<button class="btn primary" id="sp-pay">سند صرف له</button><button class="btn ghost" id="sp-bill">قيد فاتورة مورد</button><button class="btn ghost" id="sp-edit">تعديل البيانات</button>${gl.length ? '<button class="btn ghost" id="sp-ledger">طباعة كشف الحساب</button>' : ''}` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+  const drawFiles = async () => {
+    const box = $('#sp-files'); if (!box) return;
+    try {
+      const fs = await spFiles(n);
+      box.innerHTML = fs.length ? `<div class="due">${fs.map(f => `<div class="item"><span class="ic blue">${ic('file')}</span><div style="min-width:0"><div class="tt ltr" style="text-align:right">${esc(f.name.replace(/^\d+_/, ''))}</div><div class="ss">${f.at ? num(dmy(String(f.at).slice(0, 10))) : ''}${f.size ? ' · ' + num(Math.round(f.size / 1024)) + ' ك.ب' : ''}</div></div><button class="btn ghost" data-of="${escA(f.path)}" style="min-height:30px;padding:3px 12px">فتح</button></div>`).join('')}</div>` : 'مفيش ملفات مرفوعة';
+      box.classList.toggle('muted', !fs.length);
+      box.querySelectorAll('[data-of]').forEach(x => (x.onclick = () => clOpenFile(x.dataset.of)));
+    } catch (e) { box.textContent = 'تعذر تحميل الملفات: ' + e.message; }
+  };
+  drawFiles();
+  if ($('#sp-up')) $('#sp-up').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    if (f.size > 15 * 1024 * 1024) return toast('الملف أكبر من 15 ميجا');
+    const safe = f.name.replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+/, '') || 'file';
+    toast('جاري رفع الملف…');
+    try { const { error } = await sb.storage.from('company-files').upload(`${S.companyId}/suppliers/${spKey(n)}/${Date.now()}_${safe}`, f, { contentType: f.type || undefined }); if (error) throw error; toast('اترفع الملف'); drawFiles(); }
+    catch (e) { toast('تعذر رفع الملف: ' + e.message); }
+  };
+  if ($('#sp-edit')) $('#sp-edit').onclick = () => openSupplierEdit(n);
+  if ($('#sp-pay')) $('#sp-pay').onclick = () => { if (!code) return toast('المورد ملوش حساب في الشجرة'); openVForm('صرف', null, { party: code, name: n, desc: 'سداد إلى ' + n }); };
+  if ($('#sp-bill')) $('#sp-bill').onclick = () => { if (!code) return toast('المورد ملوش حساب في الشجرة'); openEntry(null, { desc: 'فاتورة مورد – ' + n, lines: [{ a: '', v: 0, memo: '' }, { a: linkCode('sys:vat_in'), v: 0, memo: 'ضريبة المدخلات' }, { a: code, v: 0, memo: n }] }); };
+  if ($('#sp-ledger')) $('#sp-ledger').onclick = () => { closeSheet(); S.view = 'reports'; S.report = { k: 'ledger', code, from: '', to: '', prj: '' }; render(true); window.scrollTo({ top: 0 }); };
+}
+function openSupplierEdit(n) {
+  const isNew = !n, d = Object.assign({}, spCard(n).data || {});
+  openSheet(`<h3>${isNew ? 'مورد جديد' : 'تعديل بيانات ' + esc(n)}</h3>
+    <form class="form" id="sp-form">
+      <label class="wide">اسم المورد *<input name="__name" value="${escA(n)}" ${isNew ? '' : 'readonly style="background:#f3f4f6"'}></label>
+      ${SP_FIELDS.map(([k, l, t]) => `<label class="${t === 'wide' ? 'wide' : ''}">${l}${t === 'wide' ? `<textarea name="${k}" rows="2">${esc(d[k] || '')}</textarea>` : `<input name="${k}" ${t === 'ltr' ? 'dir="ltr"' : ''} value="${escA(d[k] || '')}">`}</label>`).join('')}
+    </form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="sp-save">حفظ</button><div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
+  $('#sp-save').onclick = async () => {
+    const f = $('#sp-form').elements, name = f.__name.value.trim();
+    if (!name) return ($('#form-err').textContent = 'اكتب اسم المورد');
+    if (isNew && spNames().includes(name)) return ($('#form-err').textContent = 'المورد ده موجود بالفعل');
+    const data = {}; SP_FIELDS.forEach(([k]) => { const v = f[k].value.trim(); if (v) data[k] = v; });
+    const btn = $('#sp-save'); btn.disabled = true; btn.textContent = 'جاري الحفظ…';
+    try {
+      const saved = await apiCall({ action: 'saveSupplierCard', name, data });
+      const arr = S.db.supplierCards = S.db.supplierCards || [], i = arr.findIndex(c => c.name === name);
+      if (i >= 0) arr[i] = saved; else arr.push(saved);
+      if (!spAcct(name)) {
+        const p = spParent(), acc = await apiCall({ action: 'save', table: 'accounts', record: { code: nextCode(p), name, parent: p, type: 'خصوم', link: 'supplier:' + name } });
+        (S.db.accounts = S.db.accounts || []).push(acc); AX = acctIndex();
+      }
+      closeSheet(); render(true); openSupplierCard(name); toast('اتحفظت بيانات المورد');
+    } catch (e) { $('#form-err').textContent = e.message; btn.disabled = false; btn.textContent = 'حفظ'; }
+  };
 }
 
 /* ---------- client cards (العملاء) ---------- */
@@ -3548,13 +3666,21 @@ const FVIEWS = [
 ];
 const FACTORY_HIDDEN_STD = ['invoices', 'clients'];
 
+/* per-company tab layout from settings: hiddenTabs removes, extraTabs adds (الموردين goes where العهد was) */
+const EXTRA_VIEWS = { suppliers: ['suppliers', 'الموردين', 'building'] };
+function coTabs(list) {
+  const st = (S.db && S.db.settings) || {}, hid = st.hiddenTabs || [], ext = st.extraTabs || [];
+  let out = list.filter(([k]) => !hid.includes(k));
+  ext.forEach(k => { const v = EXTRA_VIEWS[k]; if (!v || out.some(x => x[0] === k)) return; const at = out.findIndex(x => x[0] === 'expenses'); out.splice(at >= 0 ? at + 1 : out.length, 0, v); });
+  return out;
+}
 function allTabs() {
-  const std = VIEWS.filter(([k]) => !(isFactory() && FACTORY_HIDDEN_STD.includes(k)));
+  const std = coTabs(VIEWS).filter(([k]) => !(isFactory() && FACTORY_HIDDEN_STD.includes(k)));
   return isFactory() ? FVIEWS.map(v => v.slice(0, 3)).concat(std) : std;
 }
 function roleTabs(role, superAdmin) {
   const br = superAdmin ? 'admin' : baseRole(role), adm = br === 'admin';
-  const std = VIEWS.filter(([k]) => adm || !ADMIN_VIEWS.includes(k));
+  const std = coTabs(VIEWS).filter(([k]) => adm || !ADMIN_VIEWS.includes(k));
   if (!isFactory()) return std;
   const fv = FVIEWS.filter(v => v[3].includes(superAdmin ? 'admin' : role)).map(v => v.slice(0, 3));
   if (br === 'staff') return fv;
@@ -3591,7 +3717,7 @@ function openMemberTabs(m) {
 }
 const allowedView = v => navViews().some(x => x[0] === v) || (v === 'settings' && isAdmin());
 const defaultView = () => (navViews()[0] || ['home'])[0];
-const viewMeta = v => VIEWS.concat(FVIEWS).find(x => x[0] === v);
+const viewMeta = v => VIEWS.concat(FVIEWS, Object.values(EXTRA_VIEWS)).find(x => x[0] === v);
 
 function normFactory(f) {
   const o = Object.assign({ settings: {}, products: [], materials: [], recipes: [], purchases: [], production: [], customers: [], bookings: [], loadings: [], payments: [], taxInvoices: [] }, f || {});
