@@ -406,6 +406,20 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 .tile .v{font-size:17px;font-weight:800}
 .collect{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center}
 .due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.cl-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #e6e8ee;border-radius:18px;background:#fff;transition:box-shadow .15s,border-color .15s}
+.cl-card:hover,.cl-card:focus-visible{border-color:#f26b2a;box-shadow:0 6px 20px rgba(20,22,26,.07)}
+.cl-top{display:flex;align-items:center;gap:10px}.cl-top>div{flex:1}.cl-top b{display:block;font-size:13.5px;line-height:1.4}.cl-top small{display:block;color:var(--muted);font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#14161a;color:#fff;font-weight:800;font-size:15px}.cl-av.lg{width:48px;height:48px;font-size:19px;background:linear-gradient(150deg,#f7884a,#ec5a1c)}
+.cl-meta{display:flex;flex-wrap:wrap;gap:6px}.cl-meta span{font-size:11px;background:rgba(20,22,26,.05);border-radius:999px;padding:3px 9px;color:#3b414d}
+.cl-bal{display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-top:1px dashed #e6e8ee;padding-top:9px}.cl-bal span{font-size:11.5px;color:var(--muted)}.cl-bal b{font-size:17px}.cl-bal b.due{color:#c2410c}
+.cl-bal.big{border:0;padding:0;flex-direction:column;align-items:flex-end;margin-inline-start:auto}.cl-bal.big b{font-size:22px}
+.cl-od{font-size:11.5px;color:#b91c1c;background:#fef2f2;border-radius:10px;padding:5px 9px}.cl-ok{font-size:11.5px;color:#3b414d;background:rgba(20,22,26,.04);border-radius:10px;padding:5px 9px}
+.cl-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.cl-sec{margin-top:16px}.cl-sec h4{margin:0 0 8px;font-size:13px}
+.cl-kvs{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.cl-kv{display:flex;flex-direction:column;gap:1px;min-width:0}.cl-kv span{font-size:11px;color:var(--muted)}.cl-kv b,.cl-kv a{font-size:13px;overflow-wrap:anywhere}.cl-kv a{color:#c2410c;text-decoration:none;font-weight:600}
+.cl-hb{flex-wrap:wrap;gap:10px}
+@media(max-width:640px){.cl-kvs{grid-template-columns:1fr}.cl-hb>div{width:100%}.cl-hb #cl-q{flex:1;min-width:0!important}}
 .item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.84);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;min-width:0}
 .item .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none}
 .item .ic svg{width:16px;height:16px}
@@ -1169,6 +1183,7 @@ function mapWorkspace(w) {
     role: w.role || 'viewer',
     myTabs: Array.isArray(w.myTabs) ? w.myTabs : null,
     factory: w.factory ? normFactory(w.factory) : null,
+    clientCards: Array.isArray(w.clientCards) ? w.clientCards : [],
     company: Object.assign({}, COMPANY_DEFAULT, w.company || {}),
     settings: st,
     members: Array.isArray(w.members) ? w.members : [],
@@ -1178,7 +1193,7 @@ function mapWorkspace(w) {
     workers: (w.workers || []).map(r => Object.assign({}, r, { no: Number(r.no), amount: Number(r.amount || 0) })),
     invoices: (w.invoices || []).map(r => Object.assign({}, r, {
       no: Number(r.no), net: Number(r.net || 0), vat: Number(r.vat || 0), total: Number(r.total || 0),
-      status: r.status || 'غير محصّلة', collectedDate: r.collectedDate || r.collected_date || ''
+      status: r.status || 'غير محصّلة', collectedDate: r.collectedDate || r.collected_date || '', collectedMethod: r.collectedMethod || r.collected_method || ''
     })),
     journal: (w.journal || []).map(r => Object.assign({}, r, {
       no: Number(r.no), debit: Number(r.debit || 0), credit: Number(r.credit || 0),
@@ -1251,6 +1266,12 @@ async function apiCall(req) {
     return data;
   }
 
+  if (act === 'saveClientCard') {
+    const { data, error } = await sb.from('client_profiles').upsert({ company_id: S.companyId, name: req.name, data: req.data, updated_at: new Date().toISOString() }, { onConflict: 'company_id,name' }).select('name,data').single();
+    if (error) throw new Error(error.message || 'حصل خطأ في حفظ بيانات العميل');
+    return data;
+  }
+
   if (act === 'saveCompanyInfo') {
     const { data, error } = await sb.rpc('save_company_info', { p_company_id: S.companyId, p_info: req.info });
     if (error) throw new Error(error.message || 'حصل خطأ في حفظ بيانات الشركة');
@@ -1311,15 +1332,16 @@ function totals(prj = S.project) {
     invCount: inv.filter(i => i.kind !== 'إشعار دائن').length
   };
   t.expNet = r2(t.expGross - t.vatIn);
-  t.manRev = 0; t.manExp = 0; t.manExpBy = {}; t.manVatIn = 0; t.manVatOut = 0; t.manCol = 0;
+  t.manRev = 0; t.manExp = 0; t.manExpBy = {}; t.manVatIn = 0; t.manVatOut = 0; t.manCol = 0; t.manOpen = 0; t.manCl = {};
   if (AX) manualLines(prj).forEach(l => {
     const ty = acctType(l.a);
     if (ty === 'إيرادات') t.manRev += -l.v;
     else if (ty === 'مصروفات') { t.manExp += l.v; t.manExpBy[l.a] = (t.manExpBy[l.a] || 0) + l.v; }
     if (l.a === AX.byLink['sys:vat_in']) t.manVatIn += l.v;
     if (l.a === AX.byLink['sys:vat_out']) t.manVatOut += -l.v;
-    if (String((AX.byCode[l.a] || {}).link || '').startsWith('client:') && l.v < 0) t.manCol += -l.v;
+    if (String((AX.byCode[l.a] || {}).link || '').startsWith('client:')) t.manCl[l.a] = (t.manCl[l.a] || 0) + l.v;
   });
+  Object.values(t.manCl).forEach(v => { if (v < 0) t.manCol += -v; else t.manOpen += v; });
   t.manRev = r2(t.manRev); t.manExp = r2(t.manExp); t.manCol = r2(t.manCol); t.revSales = t.revNet;
   if (t.manCol > 0) {
     const addCol = Math.min(t.manCol, Math.max(0, t.outstanding));
@@ -1329,6 +1351,7 @@ function totals(prj = S.project) {
     t.collectedNet = r2(t.collectedNet + addNet);
     t.outstandingNet = r2(Math.max(0, t.outstandingNet - addNet));
   }
+  t.manOpen = r2(t.manOpen); if (t.manOpen > 0) t.outstanding = r2(t.outstanding + t.manOpen);
   t.revNet = r2(t.revNet + t.manRev); t.vatIn = r2(t.vatIn + t.manVatIn); t.vatOut = r2(t.vatOut + t.manVatOut);
   t.costNet = r2(t.expNet + t.wk + t.manExp); t.vatDue = r2(t.vatOut - t.vatIn);
   t.profit = r2(t.revNet - t.costNet); t.margin = t.revNet ? t.profit / t.revNet : 0;
@@ -1361,7 +1384,8 @@ const isLeaf = c => !(AX.kids[c] || []).length;
 const descendants = c => [c].concat(...(AX.kids[c] || []).map(descendants));
 const acctLevel = c => { let n = 1, a = AX.byCode[c]; while (a && a.parent && AX.byCode[a.parent]) { n++; a = AX.byCode[a.parent]; } return n; };
 const linkCode = (link, fb = 'sys:suspense') => AX.byLink[link] || AX.byLink[fb] || AX.byLink['sys:suspense'] || '';
-const companyAcct = m => (/كاش|نقد/.test(m || '') ? linkCode('sys:cash') : linkCode('sys:bank'));
+const companyAcct = m => ((m && AX && AX.byLink['method:' + m]) || (/كاش|نقد/.test(m || '') ? linkCode('sys:cash') : linkCode('sys:bank')));
+const colKey = i => i.client + '|' + (i.collectedDate || i.date) + '|' + (i.collectedMethod || '');
 const partyAcct = (p, m) => (!p || p === CO() ? companyAcct(m) : linkCode('person:' + p));
 const PFX = { exp: 'م', cus: 'ع', wrk: 'ر', inv: 'ف', col: 'ت' };
 const pad4 = n => String(n).padStart(4, '0');
@@ -1381,19 +1405,47 @@ function autoEntries(prj = S.project) {
     const s = sign(i), cl = linkCode('client:' + i.client);
     add('inv', i, i.date, `${i.kind} ${i.number} – ${i.client}`, [{ a: cl, v: s * i.total, memo: i.client }, { a: linkCode('sys:revenue'), v: -s * i.net, memo: 'إيرادات' },
       { a: linkCode('sys:vat_out'), v: -s * i.vat, memo: 'ضريبة المخرجات' }]);
-    if (i.status === 'محصّلة') { const k = i.client + '|' + (i.collectedDate || i.date); (colG[k] = colG[k] || []).push(i); }
+    if (i.status === 'محصّلة') { const k = colKey(i); (colG[k] = colG[k] || []).push(i); }
   });
   Object.values(colG).forEach(g => {
     const amt = sum(g, i => sign(i) * i.total), main = g.find(i => sign(i) > 0) || g[0], cl = linkCode('client:' + main.client);
-    add('col', main, main.collectedDate || main.date, collectDesc(g), [{ a: companyAcct('تحويل'), v: amt, memo: 'تحويل من ' + main.client }, { a: cl, v: -amt, memo: main.client }]);
+    const ca = companyAcct(main.collectedMethod || 'تحويل');
+    add('col', main, main.collectedDate || main.date, collectDesc(g), [{ a: ca, v: amt, memo: (main.collectedMethod || 'تحويل') + ' من ' + main.client }, { a: cl, v: -amt, memo: main.client }]);
   });
   return out.concat(factoryEntries(prj));
+}
+/* open sales invoices per client after manual receipts: a receipt that names an invoice pays it first, the rest pays oldest first; manual debits (opening balances) are paid before 2026 invoices */
+function clientOpenItems(prj = S.project) {
+  const rows = [], extra = [];
+  if (!AX) return { rows, extra };
+  const inv = byDate((S.db.invoices || []).filter(i => inPrj(i, prj) && i.status !== 'محصّلة'));
+  const byCl = {};
+  inv.forEach(i => { const cl = linkCode('client:' + i.client); (byCl[cl] = byCl[cl] || { inv: [], name: i.client }).inv.push({ i, gross: r2(sign(i) * i.total), paid: 0 }); });
+  const man = manualEntries(prj);
+  const accts = new Set(Object.keys(byCl));
+  man.forEach(e => e.lines.forEach(l => { if (String((AX.byCode[l.a] || {}).link || '').startsWith('client:')) accts.add(l.a); }));
+  accts.forEach(cl => {
+    const o = byCl[cl] || { inv: [], name: (AX.byCode[cl] || {}).name || cl };
+    let open = 0, pool = 0;
+    byDate(man).forEach(e => e.lines.filter(l => l.a === cl).forEach(l => {
+      if (l.v > 0) { open = r2(open + l.v); return; }
+      let amt = -l.v;
+      const hit = o.inv.find(x => x.gross > 0 && x.paid < x.gross && (String(e.desc) + ' ' + String(e.ref || '')).includes(x.i.number));
+      if (hit) { const p = Math.min(amt, r2(hit.gross - hit.paid)); hit.paid = r2(hit.paid + p); amt = r2(amt - p); }
+      const fo = Math.min(amt, open); open = r2(open - fo); amt = r2(amt - fo);
+      pool = r2(pool + amt);
+    }));
+    o.inv.forEach(x => { if (pool > 0 && x.gross > 0) { const p = Math.min(pool, r2(x.gross - x.paid)); x.paid = r2(x.paid + p); pool = r2(pool - p); } });
+    o.inv.forEach(x => { const rem = r2(x.gross - x.paid); if (Math.abs(rem) > 0.005) rows.push({ i: x.i, paid: x.paid, rem }); });
+    if (open > 0.005) extra.push({ name: o.name, am: open });
+  });
+  return { rows: byDate(rows.map(r => Object.assign(r, { date: r.i.date }))), extra };
 }
 function collectDesc(g) {
   const pos = g.filter(i => sign(i) > 0), neg = g.filter(i => sign(i) < 0), lst = a => a.map(i => `${i.kind} ${i.number}`).join(' و');
   return pos.length ? `تحويل من ${g[0].client} – سداد ${lst(pos)}${neg.length ? ' بعد خصم ' + lst(neg) : ''}` : `${lst(neg)} – ${g[0].client}`;
 }
-const collectGroup = r => (r.status === 'محصّلة' ? (S.db.invoices || []).filter(i => i.status === 'محصّلة' && i.client === r.client && (i.collectedDate || i.date) === (r.collectedDate || r.date)) : [r]);
+const collectGroup = r => (r.status === 'محصّلة' ? (S.db.invoices || []).filter(i => i.status === 'محصّلة' && colKey(i) === colKey(r)) : [r]);
 function manualEntries(prj = S.project) {
   const g = {};
   (S.db.journal || []).filter(l => inPrj(l, prj)).forEach(l => {
@@ -1471,6 +1523,7 @@ const VIEWS = [
   ['custody', 'العهد', 'swap'],
   ['workers', 'العمال', 'users'],
   ['invoices', 'الفواتير', 'file'],
+  ['clients', 'العملاء', 'users'],
   ['vouchers', 'السندات', 'receipt'],
   ['journal', 'القيود', 'book'],
   ['accounts', 'الحسابات', 'tree'],
@@ -1760,6 +1813,7 @@ function renderView() {
   else if (v === 'journal') renderJournal();
   else if (v === 'accounts') renderAccounts();
   else if (v === 'vouchers') renderVouchers();
+  else if (v === 'clients') renderClients();
   else if (FRENDER[v] && isFactory()) FRENDER[v]();
 }
 
@@ -1853,15 +1907,9 @@ function renderHome() {
   const dueItems = [], vl = vatLiability();
   if (vl > 0.005) dueItems.push({ c: 'orange', i: 'tax', tt: 'ضريبة القيمة المضافة', ss: 'للهيئة – صافي المخرجات ناقص المدخلات والمسدد', am: vl });
   people().forEach(p => { const b = balance(p); if (b.bal < -0.005) dueItems.push({ c: 'amber', i: 'user', tt: p, ss: 'صرف من جيبه زيادة عن عهدته', am: -b.bal }); });
-  const recvItems = [], manColBy = {};
-  if (AX) manualLines().forEach(l => { if (String((AX.byCode[l.a] || {}).link || '').startsWith('client:') && l.v < 0) manColBy[l.a] = r2((manColBy[l.a] || 0) - l.v); });
-  byDate(T('invoices').filter(i => i.status !== 'محصّلة')).forEach(i => {
-    const cl = AX ? linkCode('client:' + i.client) : '', gross = sign(i) * i.total;
-    const paid = cl && gross > 0 ? Math.min(gross, manColBy[cl] || 0) : 0;
-    if (paid > 0) manColBy[cl] = r2((manColBy[cl] || 0) - paid);
-    const rem = r2(gross - paid);
-    if (Math.abs(rem) > 0.005) recvItems.push({ c: 'blue', i: 'file', tt: i.client || 'عميل', ss: `${i.kind} ${i.number} – ${dmy(i.date)}${paid > 0.005 ? ` (محصّل ${fmt(paid)})` : ''}`, am: rem });
-  });
+  const recvItems = [], { rows: openInv, extra: openExtra } = clientOpenItems();
+  openInv.forEach(x => recvItems.push({ c: 'blue', i: 'file', tt: x.i.client || 'عميل', ss: `${x.i.kind} ${x.i.number} – ${dmy(x.i.date)}${x.paid > 0.005 ? ` (محصّل ${fmt(x.paid)})` : ''}`, am: x.rem }));
+  openExtra.forEach(x => recvItems.push({ c: 'blue', i: 'file', tt: x.name, ss: 'رصيد سابق (أرصدة افتتاحية)', am: x.am }));
   people().forEach(p => { const b = balance(p); if (b.bal > 0.005) recvItems.push({ c: 'green', i: 'wallet', tt: p, ss: 'المتبقي في عهدته', am: b.bal }); });
   const item = x => `<div class="item"><span class="ic ${x.c}">${ic(x.i)}</span><div style="min-width:0"><div class="tt">${esc(x.tt)}</div><div class="ss">${esc(x.ss)}</div></div><div class="am">${num(fmt(x.am))}</div></div>`;
 
@@ -1971,7 +2019,7 @@ const TABLES = {
   invoices: { title: 'فواتير المبيعات', single: 'فاتورة', icon: 'file', prefix: 'ق',
     fields: [['date', 'التاريخ', 'date', 1], ['project', 'المشروع', 'project', 0], ['kind', 'النوع', 'kind', 1], ['number', 'رقم الفاتورة', 'text', 1],
       ['client', 'العميل', 'list:clients', 1], ['net', 'قبل الضريبة', 'money', 1], ['vat', 'الضريبة 15%', 'money'], ['total', 'الإجمالي', 'money', 1],
-      ['status', 'الحالة', 'status', 1], ['collectedDate', 'تاريخ التحصيل', 'date']],
+      ['status', 'الحالة', 'status', 1], ['collectedDate', 'تاريخ التحصيل', 'date'], ['collectedMethod', 'اتحصّلت على (البنك)', 'list:methods']],
     cols: [['date', 'التاريخ', r => num(dmy(r.date))], ['number', 'الفاتورة', r => `${esc(r.kind)} <b>${esc(r.number)}</b>`], ['client', 'العميل', r => esc(r.client)],
       ['net', 'قبل الضريبة', r => num(fmtN(sign(r) * r.net)), 'n'], ['vat', 'الضريبة', r => num(fmtN(sign(r) * r.vat)), 'n'], ['total', 'الإجمالي', r => `<b>${num(fmtN(sign(r) * r.total))}</b>`, 'n'],
       ['status', 'الحالة', r => `<span class="tag ${r.status === 'محصّلة' ? 'ok' : 'no'}">${esc(r.status)}</span>`]],
@@ -2510,7 +2558,7 @@ function bankRecon(all, openRow, tx, to, cl) {
 
 function receiptsCard() {
   const g = {};
-  (S.db.invoices || []).filter(i => i.status === 'محصّلة' && inPrj(i)).forEach(i => { const k = i.client + '|' + (i.collectedDate || i.date); (g[k] = g[k] || []).push(i); });
+  (S.db.invoices || []).filter(i => i.status === 'محصّلة' && inPrj(i)).forEach(i => { const k = colKey(i); (g[k] = g[k] || []).push(i); });
   const list = Object.values(g).map(a => ({ main: a.find(i => sign(i) > 0) || a[0], amt: sum(a, i => sign(i) * i.total), a })).sort((x, y) => ((x.main.collectedDate || '') < (y.main.collectedDate || '') ? 1 : -1));
   return `<section class="card rcard" style="grid-column:1/-1"><h3>سندات القبض – التحويلات من العملاء</h3><div class="sub">كل تحويل وصل من عميل بسند قبض بالمبلغ المحصّل</div>
     ${list.length ? `<div class="due">${list.map(x => `<div class="item"><span class="ic green">${ic('receipt')}</span><div style="min-width:0"><div class="tt">${esc(x.main.client)} – ${num(dmy(x.main.collectedDate || x.main.date))}</div>
@@ -2796,7 +2844,7 @@ function allVouchers(prj = S.project) {
   f('custody').forEach(r => out.push({ key: 'custody:' + r.id, src: 'custody', vt: 'pay', id: r.id, kind: 'صرف', label: `ع-${pad4(r.no)}`, date: r.date, amount: r.amount, name: r.to, desc: `عهدة من ${r.from}` + (r.desc ? ' – ' + r.desc : '') }));
   f('workers').forEach(r => out.push({ key: 'workers:' + r.id, src: 'workers', vt: 'pay', id: r.id, kind: 'صرف', label: `ر-${pad4(r.no)}`, date: r.date, amount: r.amount, name: r.worker, desc: r.type + (r.desc ? ' – ' + r.desc : '') }));
   const g = {};
-  f('invoices').filter(i => i.status === 'محصّلة').forEach(i => { const k = i.client + '|' + (i.collectedDate || i.date); (g[k] = g[k] || []).push(i); });
+  f('invoices').filter(i => i.status === 'محصّلة').forEach(i => { const k = colKey(i); (g[k] = g[k] || []).push(i); });
   Object.values(g).forEach(a => { const m = a.find(i => sign(i) > 0) || a[0];
     out.push({ key: 'invoices:' + m.id, src: 'invoices', vt: 'rec', id: m.id, kind: 'قبض', label: `ق-${pad4(m.no)}`, date: m.collectedDate || m.date, amount: sum(a, i => sign(i) * i.total), name: m.client, desc: collectDesc(a).replace(/^تحويل من [^–]+– /, '') }); });
   return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.label < b.label ? 1 : -1));
@@ -3154,6 +3202,145 @@ function trialReport(from, to, prj, lv) {
     (orphan.length ? `<p class="sm" style="margin-top:4mm">في حركات على أكواد مش موجودة في الشجرة: ${orphan.map(esc).join('، ')}.</p>` : '') + rSigns(['المحاسب', 'المراجع', 'المدير العام']);
 }
 
+/* ---------- client cards (العملاء) ---------- */
+const CL_FIELDS = [['name_en', 'الاسم بالإنجليزي', 'ltr'], ['code', 'كود العميل', 'ltr'], ['vat_no', 'الرقم الضريبي', 'ltr'], ['cr_no', 'السجل التجاري', 'ltr'],
+  ['payment_terms_days', 'مدة السداد (يوم)', 'ltr'], ['portal', 'بوابة الفواتير'], ['building_no', 'رقم المبنى', 'ltr'], ['street', 'الشارع'], ['district', 'الحي'], ['city', 'المدينة'],
+  ['postal_code', 'الرمز البريدي', 'ltr'], ['country', 'الدولة', 'ltr'], ['phone', 'الهاتف', 'ltr'], ['invoice_email', 'إيميل الفواتير', 'ltr'], ['statement_email', 'إيميل كشوف الحساب', 'ltr'],
+  ['payments_email', 'إيميل متابعة الدفع', 'ltr'], ['notes', 'ملاحظات', 'wide']];
+const clCard = n => ((S.db.clientCards || []).find(c => c.name === n) || { name: n, data: {} });
+const clNames = () => [...new Set((S.db.settings.clients || []).concat((S.db.invoices || []).map(i => i.client)).concat((S.db.clientCards || []).map(c => c.name)).filter(Boolean))];
+const clKey = n => { const c = clCard(n).data || {}; if (c.code) return String(c.code).replace(/[^A-Za-z0-9_-]/g, ''); let h = 5381; for (const ch of n) h = ((h << 5) + h + ch.codePointAt(0)) >>> 0; return 'c' + h.toString(36); };
+const clAddr = d => [d.building_no, d.street, d.district, d.city, d.postal_code, d.country && d.country !== 'SA' ? d.country : ''].filter(Boolean).join('، ');
+function clStats() {
+  const gl = glLines(), bal = {}, open = clientOpenItems(), due = {}, cnt = {}, today = todayIso();
+  gl.forEach(l => { bal[l.a] = r2((bal[l.a] || 0) + l.v); });
+  open.rows.forEach(x => {
+    const n = x.i.client, days = Number((clCard(n).data || {}).payment_terms_days || 0);
+    cnt[n] = (cnt[n] || 0) + 1;
+    if (days && isoD(new Date(new Date(x.i.date).getTime() + days * 864e5)) < today) due[n] = r2((due[n] || 0) + x.rem);
+  });
+  return { bal: n => bal[linkCode('client:' + n)] || 0, due: n => due[n] || 0, cnt: n => cnt[n] || 0, open };
+}
+function renderClients() {
+  const st = clStats(), q = (S.clQ || '').trim().toLowerCase();
+  const names = clNames().filter(n => !q || (n + ' ' + JSON.stringify(clCard(n).data || {})).toLowerCase().includes(q))
+    .sort((a, b) => st.bal(b) - st.bal(a) || a.localeCompare(b, 'ar'));
+  const tot = sum(clNames(), n => Math.max(0, st.bal(n))), od = sum(clNames(), n => st.due(n));
+  $('#view').innerHTML = `<div class="grid">
+    <section class="card s12">
+      <div class="card-head cl-hb"><div><h3>العملاء</h3><div class="sub">${num(clNames().length)} عميل · المستحق ${num(fmt(tot))} ر.س${od > 0.005 ? ` · منه متأخر ${num(fmt(od))}` : ''}</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cl-q" value="${escA(S.clQ || '')}" placeholder="بحث بالاسم أو الرقم الضريبي أو الإيميل…" style="min-width:220px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
+        ${isAdmin() ? `<button class="btn primary" id="cl-new">${ic('plus')} عميل جديد</button>` : ''}</div></div>
+      <div class="cl-grid">${names.map(n => { const d = clCard(n).data || {}, b = st.bal(n), du = st.due(n);
+        return `<button class="cl-card" data-cl="${escA(n)}">
+          <div class="cl-top"><span class="cl-av">${esc((d.name_en || n).trim().slice(0, 1))}</span><div style="min-width:0"><b>${esc(n)}</b>${d.name_en ? `<small class="ltr">${esc(d.name_en)}</small>` : ''}</div>${d.code ? `<span class="tag">${esc(d.code)}</span>` : ''}</div>
+          <div class="cl-meta">${d.vat_no ? `<span>ضريبي <bdi class="ltr">${esc(d.vat_no)}</bdi></span>` : ''}${d.city ? `<span>${esc(d.city)}</span>` : ''}${d.payment_terms_days ? `<span>سداد ${num(d.payment_terms_days)} يوم</span>` : ''}${(d.contacts || []).length ? `<span>${num((d.contacts || []).length)} جهة اتصال</span>` : ''}</div>
+          <div class="cl-bal"><span>${Math.abs(b) < 0.005 ? 'مسدد بالكامل' : b > 0 ? 'المتبقي عليه' : 'له عندنا'}</span><b class="${b > 0.005 ? 'due' : ''}">${num(fmt(Math.abs(b)))}</b></div>
+          ${du > 0.005 ? `<div class="cl-od">متأخر عن موعد السداد: ${num(fmt(du))}</div>` : st.cnt(n) ? `<div class="cl-ok">${num(st.cnt(n))} فاتورة مفتوحة</div>` : ''}
+        </button>`; }).join('') || '<div class="empty">مفيش عملاء</div>'}</div>
+    </section></div>`;
+  const qi = $('#cl-q'); qi.oninput = () => { S.clQ = qi.value; const p = qi.selectionStart; renderClients(); const n = $('#cl-q'); n.focus(); n.setSelectionRange(p, p); };
+  $('#view').querySelectorAll('[data-cl]').forEach(b => (b.onclick = () => openClientCard(b.dataset.cl)));
+  if ($('#cl-new')) $('#cl-new').onclick = () => openClientEdit('');
+}
+async function clFiles(n) {
+  if (window.__MOCK_API__ || !sb) return [];
+  const dir = `${S.companyId}/clients/${clKey(n)}`;
+  const { data, error } = await sb.storage.from('company-files').list(dir, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
+  if (error) throw error;
+  return (data || []).filter(f => f.name && !f.name.startsWith('.')).map(f => ({ path: dir + '/' + f.name, name: f.name, size: (f.metadata || {}).size || 0, at: f.created_at }));
+}
+async function clOpenFile(path) {
+  const w = window.open('', '_blank');
+  try {
+    const { data, error } = await sb.storage.from('company-files').createSignedUrl(path, 900);
+    if (error) throw error;
+    if (w) w.location = data.signedUrl; else location.href = data.signedUrl;
+  } catch (e) { if (w) w.close(); toast('تعذر فتح الملف: ' + e.message); }
+}
+function openClientCard(n) {
+  const c = clCard(n), d = c.data || {}, st = clStats(), b = st.bal(n), code = linkCode('client:' + n);
+  const days = Number(d.payment_terms_days || 0), today = todayIso();
+  const open = st.open.rows.filter(x => x.i.client === n), extra = st.open.extra.filter(x => x.name === n);
+  const gl = code ? glLines().filter(l => l.a === code) : [];
+  let run = 0;
+  const kv = (l, v, ltr) => v ? `<div class="cl-kv"><span>${l}</span><b${ltr ? ' class="ltr"' : ''}>${esc(v)}</b></div>` : '';
+  const mail = (l, v) => v ? `<div class="cl-kv"><span>${l}</span><a class="ltr" href="mailto:${escA(v)}">${esc(v)}</a></div>` : '';
+  openSheet(`<div class="cl-head"><span class="cl-av lg">${esc((d.name_en || n).trim().slice(0, 1))}</span><div style="min-width:0"><h3 style="margin:0">${esc(n)}</h3>${d.name_en ? `<div class="sub ltr" style="text-align:right">${esc(d.name_en)}</div>` : ''}</div>
+      <div class="cl-bal big"><span>${Math.abs(b) < 0.005 ? 'مسدد بالكامل' : b > 0 ? 'المتبقي عليه' : 'له عندنا'}</span><b class="${b > 0.005 ? 'due' : ''}">${num(fmt(Math.abs(b)))} <small>ر.س</small></b></div></div>
+    <div class="cl-sec"><h4>البيانات</h4><div class="cl-kvs">
+      ${kv('كود العميل', d.code, 1)}${kv('الرقم الضريبي', d.vat_no, 1)}${kv('السجل التجاري', d.cr_no, 1)}${kv('مدة السداد', days ? days + ' يوم من تاريخ الفاتورة' : '')}
+      ${kv('بوابة الفواتير', d.portal)}${kv('العنوان', clAddr(d))}${kv('الهاتف', d.phone, 1)}
+      ${mail('إيميل الفواتير', d.invoice_email)}${mail('إيميل كشوف الحساب', d.statement_email)}${mail('إيميل متابعة الدفع', d.payments_email)}
+      ${CL_FIELDS.some(([k]) => d[k]) ? '' : '<div class="muted" style="font-size:12px">مفيش بيانات مسجلة لسه</div>'}</div>
+      ${d.notes ? `<div class="fbox" style="margin-top:8px;font-size:12.5px">${esc(d.notes)}</div>` : ''}</div>
+    ${(d.contacts || []).length ? `<div class="cl-sec"><h4>جهات الاتصال</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>الاسم</th><th>الدور</th><th>الإيميل</th><th>الجوال</th><th>نسخة في الفواتير</th></tr></thead><tbody>
+      ${d.contacts.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.role || '')}</td><td>${x.email ? `<a class="ltr" href="mailto:${escA(x.email)}">${esc(x.email)}</a>` : ''}</td><td class="ltr">${esc(x.phone || '')}</td><td>${x.cc ? '✓' : ''}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    <div class="cl-sec"><h4>الفواتير المفتوحة</h4>${open.length || extra.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الفاتورة</th><th>التاريخ</th><th>الاستحقاق</th><th>القيمة</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody>
+      ${extra.map(x => `<tr><td colspan="4">رصيد سابق (أرصدة افتتاحية)</td><td><b>${num(fmt(x.am))}</b></td><td></td></tr>`).join('')}
+      ${open.map(x => { const dd = days ? isoD(new Date(new Date(x.i.date).getTime() + days * 864e5)) : '', late = dd && dd < today ? Math.round((new Date(today) - new Date(dd)) / 864e5) : 0;
+        return `<tr><td><bdi>${esc(x.i.number)}</bdi></td><td>${num(dmy(x.i.date))}</td><td>${dd ? num(dmy(dd)) : '—'}</td><td>${num(fmt(sign(x.i) * x.i.total))}</td><td><b>${num(fmt(x.rem))}</b></td><td>${late ? `<span class="tag no">متأخرة ${num(late)} يوم</span>` : dd ? '<span class="tag">لم تستحق</span>' : ''}</td></tr>`; }).join('')}
+      </tbody></table></div>` : '<div class="muted" style="font-size:12px">مفيش فواتير مفتوحة</div>'}</div>
+    <div class="cl-sec"><h4>حركة الحساب</h4>${gl.length ? `<div class="tbl-wrap" style="max-height:260px;overflow:auto"><table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>
+      ${gl.map(l => { run = r2(run + l.v); return `<tr><td>${num(dmy(l.date))}</td><td>${esc(l.desc)}</td><td>${l.v > 0 ? num(fmt(l.v)) : ''}</td><td>${l.v < 0 ? num(fmt(-l.v)) : ''}</td><td><b>${num(fmt(run))}</b></td></tr>`; }).join('')}
+      </tbody></table></div>` : '<div class="muted" style="font-size:12px">مفيش حركات</div>'}</div>
+    <div class="cl-sec"><h4>الملفات والكشوف</h4><div id="cl-files" class="muted" style="font-size:12px">جاري التحميل…</div>
+      ${isAdmin() ? `<label class="btn ghost" style="margin-top:8px;cursor:pointer">${ic('plus')} إرفاق ملف (كشف حساب، عقد…)<input type="file" id="cl-up" hidden accept=".pdf,image/*,.xlsx,.xls,.doc,.docx"></label>` : ''}</div>
+    <div class="foot">${isAdmin() ? `<button class="btn primary" id="cl-edit">تعديل البيانات</button>${code ? '<button class="btn ghost" id="cl-ledger">طباعة كشف الحساب</button>' : ''}` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+  const drawFiles = async () => {
+    const box = $('#cl-files'); if (!box) return;
+    try {
+      const fs = await clFiles(n);
+      box.innerHTML = fs.length ? `<div class="due">${fs.map(f => `<div class="item"><span class="ic blue">${ic('file')}</span><div style="min-width:0"><div class="tt ltr" style="text-align:right">${esc(f.name.replace(/^\d+_/, ''))}</div><div class="ss">${f.at ? num(dmy(String(f.at).slice(0, 10))) : ''}${f.size ? ' · ' + num(Math.round(f.size / 1024)) + ' ك.ب' : ''}</div></div><button class="btn ghost" data-of="${escA(f.path)}" style="min-height:30px;padding:3px 12px">فتح</button></div>`).join('')}</div>` : 'مفيش ملفات مرفوعة';
+      box.classList.toggle('muted', !fs.length);
+      box.querySelectorAll('[data-of]').forEach(x => (x.onclick = () => clOpenFile(x.dataset.of)));
+    } catch (e) { box.textContent = 'تعذر تحميل الملفات: ' + e.message; }
+  };
+  drawFiles();
+  if ($('#cl-up')) $('#cl-up').onchange = async ev => {
+    const f = ev.target.files[0]; if (!f) return;
+    if (f.size > 15 * 1024 * 1024) return toast('الملف أكبر من 15 ميجا');
+    const safe = f.name.replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+/, '') || 'file';
+    const path = `${S.companyId}/clients/${clKey(n)}/${Date.now()}_${safe}`;
+    toast('جاري رفع الملف…');
+    try { const { error } = await sb.storage.from('company-files').upload(path, f, { contentType: f.type || undefined }); if (error) throw error; toast('اترفع الملف'); drawFiles(); }
+    catch (e) { toast('تعذر رفع الملف: ' + e.message); }
+  };
+  if ($('#cl-edit')) $('#cl-edit').onclick = () => openClientEdit(n);
+  if ($('#cl-ledger')) $('#cl-ledger').onclick = () => { closeSheet(); S.view = 'reports'; S.report = { k: 'ledger', code, from: '', to: '', prj: '' }; render(true); window.scrollTo({ top: 0 }); };
+}
+function openClientEdit(n) {
+  const isNew = !n, d = Object.assign({}, clCard(n).data || {});
+  const contactsTxt = (d.contacts || []).map(x => [x.name, x.role, x.email, x.phone, x.cc ? 'نسخة' : ''].map(v => v || '').join(' | ').replace(/( \| )+$/, '')).join('\n');
+  openSheet(`<h3>${isNew ? 'عميل جديد' : 'تعديل بيانات ' + esc(n)}</h3>
+    <form class="form" id="cl-form">
+      <label class="wide">اسم العميل *<input name="__name" value="${escA(n)}" ${isNew ? '' : 'readonly style="background:#f3f4f6"'}></label>
+      ${CL_FIELDS.map(([k, l, t]) => `<label class="${t === 'wide' ? 'wide' : ''}">${l}${t === 'wide' ? `<textarea name="${k}" rows="2">${esc(d[k] || '')}</textarea>` : `<input name="${k}" ${t === 'ltr' ? 'dir="ltr"' : ''} value="${escA(d[k] || '')}">`}</label>`).join('')}
+      <label class="wide">جهات الاتصال – كل جهة في سطر: الاسم | الدور | الإيميل | الجوال | نسخة<textarea name="__contacts" rows="4" dir="auto" placeholder="Tariq | المسؤول الأول | tshafie@catrion.com | 05xxxxxxxx">${esc(contactsTxt)}</textarea></label>
+    </form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="cl-save">حفظ</button><div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
+  $('#cl-save').onclick = async () => {
+    const f = $('#cl-form').elements, name = f.__name.value.trim();
+    if (!name) return ($('#form-err').textContent = 'اكتب اسم العميل');
+    if (isNew && clNames().includes(name)) return ($('#form-err').textContent = 'العميل ده موجود بالفعل');
+    const data = { contacts: f.__contacts.value.split('\n').map(x => x.split('|').map(v => v.trim())).filter(a => a[0] || a[2]).map(a => ({ name: a[0] || '', role: a[1] || '', email: a[2] || '', phone: a[3] || '', cc: /نسخة|cc|y/i.test(a[4] || '') })) };
+    CL_FIELDS.forEach(([k]) => { const v = f[k].value.trim(); if (v) data[k] = v; });
+    const btn = $('#cl-save'); btn.disabled = true; btn.textContent = 'جاري الحفظ…';
+    try {
+      const saved = await apiCall({ action: 'saveClientCard', name, data });
+      const arr = S.db.clientCards = S.db.clientCards || [], i = arr.findIndex(c => c.name === name);
+      if (i >= 0) arr[i] = saved; else arr.push(saved);
+      if (!(S.db.settings.clients || []).includes(name)) {
+        const st = Object.assign({}, S.db.settings, { clients: (S.db.settings.clients || []).concat(name) });
+        S.db.settings = await apiCall({ action: 'saveSettings', settings: st });
+        await syncAccounts();
+      }
+      closeSheet(); render(true); openClientCard(name); toast('اتحفظت بيانات العميل');
+    } catch (e) { $('#form-err').textContent = e.message; btn.disabled = false; btn.textContent = 'حفظ'; }
+  };
+}
+
 /* ---------- settings (Mullion 4 underline tabs) ---------- */
 const LIST_LABELS = [['projects', 'المشاريع'], ['people', 'الأشخاص (أصحاب العهد)'], ['categories', 'بنود المصروفات'], ['workers', 'العمال'], ['methods', 'طرق الدفع'], ['clients', 'العملاء']];
 function renderSettings() {
@@ -3359,7 +3546,7 @@ const FVIEWS = [
   ['fpay', 'التحويلات والفواتير', 'receipt', ['admin', 'accountant']],
   ['fset', 'إعدادات المصنع', 'sliders', ['admin']]
 ];
-const FACTORY_HIDDEN_STD = ['invoices'];
+const FACTORY_HIDDEN_STD = ['invoices', 'clients'];
 
 function allTabs() {
   const std = VIEWS.filter(([k]) => !(isFactory() && FACTORY_HIDDEN_STD.includes(k)));
