@@ -2126,6 +2126,7 @@ function renderTable(name) {
       <label class="field-inline"><select id="f-m"><option value="">كل الشهور</option>${months.map(mn => `<option value="${mn}" ${mn === f.m ? 'selected' : ''}>${monthLabel(mn)}</option>`).join('')}</select></label>
       ${def.person ? `<label class="field-inline"><select id="f-p"><option value="">كل الأشخاص</option>${persons.map(p => `<option ${p === f.p ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('')}</select></label>` : ''}
       <div class="spacer"></div>
+      ${name === 'expenses' ? `<button class="btn ghost" id="btn-catst">${ic('print')} ${f.c ? 'كشف حساب ' + esc(f.c) : 'كشف حساب بند'}</button>` : ''}
       ${isAdmin() ? `<button class="btn primary" id="btn-add">${ic('plus')} ${def.single} جديد</button>` : ''}</div>
     ${catBar}<div class="sums">${sums.map(([k, v]) => `<div class="sum"><div class="k">${esc(k)}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
     <div class="card" style="padding:8px"><div class="tbl-wrap">${rows.length ? `<table class="tbl"><thead><tr>${def.cols.map(c => `<th class="${c[3] || ''}">${c[1]}</th>`).join('')}</tr></thead>
@@ -2136,6 +2137,7 @@ function renderTable(name) {
   $('#f-m').onchange = e => { f.m = e.target.value; renderTable(name); };
   if ($('#f-p')) $('#f-p').onchange = e => { f.p = e.target.value; renderTable(name); };
   $('#view').querySelectorAll('[data-cat]').forEach(b => (b.onclick = () => { f.c = b.dataset.cat; renderTable(name); }));
+  if ($('#btn-catst')) $('#btn-catst').onclick = () => openCatPicker(f.c);
   if (!isAdmin()) { $('#view').querySelectorAll('tr[data-id]').forEach(tr => (tr.style.cursor = 'default')); return; }
   $('#btn-add').onclick = () => openForm(name);
   $('#view').querySelectorAll('tr[data-id]').forEach(tr => (tr.onclick = () => openForm(name, (S.db[name] || []).find(r => r.id === tr.dataset.id))));
@@ -2461,7 +2463,12 @@ function renderReports() {
   if (S.report) return renderPaper();
   const prj = S.db.settings.projects || [], pr = `<option value="">كل المشاريع</option>` + prj.map(p => `<option ${p === S.project ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('');
   const [qs, qe] = quarterOf(new Date());
+  const cats = expCats();
   $('#view').innerHTML = `<div class="rcards">
+    <section class="card rcard"><h3>كشف حساب بند</h3><div class="sub">كل مصروفات بند معين (الحديد، الخرسانة، الرواتب…) بالتاريخ والرصيد التراكمي وملخص كل شهر</div>
+      <div class="opts"><label>البند<select id="o-cat">${cats.map(c => `<option value="${escA(c)}">${esc(c)}</option>`).join('') || '<option value="">مفيش بنود</option>'}</select></label>
+        <label>من<input type="date" id="o-cf"></label><label>إلى<input type="date" id="o-ct"></label><label>المشروع<select id="o-prj7">${pr}</select></label></div>
+      <div><button class="btn primary" data-r="cat" ${cats.length ? '' : 'disabled'}>عرض الكشف</button></div></section>
     <section class="card rcard"><h3>كشف عهدة</h3><div class="sub">المستلم والمصروف والرصيد لكل شخص</div>
       <div class="opts"><label>الشخص<select id="o-person">${people().map(p => `<option value="${escA(p)}">${esc(p)}</option>`).join('') || '<option value="">مفيش أشخاص</option>'}</select></label><label>المشروع<select id="o-prj1">${pr}</select></label></div>
       <div><button class="btn primary" data-r="custody" ${people().length ? '' : 'disabled'}>عرض التقرير</button></div></section>
@@ -2494,6 +2501,7 @@ function renderReports() {
   $('#view').querySelectorAll('[data-vr]').forEach(b => (b.onclick = () => openVoucher('invoices', 'rec', b.dataset.vr)));
   $('#view').querySelectorAll('[data-r]').forEach(b => (b.onclick = () => {
     const k = b.dataset.r;
+    if (k === 'cat') S.report = { k, cat: $('#o-cat').value, from: $('#o-cf').value, to: $('#o-ct').value, prj: $('#o-prj7').value };
     if (k === 'custody') S.report = { k, p: $('#o-person').value, prj: $('#o-prj1').value };
     if (k === 'expenses') S.report = { k, prj: $('#o-prj2').value };
     if (k === 'vat') S.report = { k, from: $('#o-from').value, to: $('#o-to').value, prj: $('#o-prj3').value };
@@ -2649,6 +2657,7 @@ function receiptsCard() {
       : '<div class="empty">مفيش فواتير محصّلة لسه. لما تعلّم فاتورة "محصّلة" هيظهر سند القبض بتاعها هنا.</div>'}</section>`;
 }
 function reportHtml(R) {
+  if (R.k === 'cat') return catStatement(R.cat, R.from, R.to, R.prj);
   if (R.k === 'cstmt') return clientStatement(R.name, R.lang, R.to);
   if (R.k === 'custody') return custodyReport(R.p, R.prj);
   if (R.k === 'expenses') return expensesReport(R.prj);
@@ -3301,6 +3310,58 @@ function trialReport(from, to, prj, lv) {
     rTable(cols, rows, ['', 'الإجمالي'].concat(showOp ? [''] : [], [num(fmt(T_.dr)), num(fmt(T_.cr)), num(fmt(T_.bd)), num(fmt(T_.bc))]), 'ledger') +
     rNet(ok ? 'الميزان متوازن – إجمالي الأرصدة' : 'فرق في ميزان المراجعة', ok ? T_.bd : Math.abs(T_.bd - T_.bc)) +
     (orphan.length ? `<p class="sm" style="margin-top:4mm">في حركات على أكواد مش موجودة في الشجرة: ${orphan.map(esc).join('، ')}.</p>` : '') + rSigns(['المحاسب', 'المراجع', 'المدير العام']);
+}
+
+/* ---------- category statement (كشف حساب بند) ---------- */
+const expCats = () => [...new Set((S.db.settings.categories || []).concat((S.db.expenses || []).map(e => e.category)).filter(Boolean))];
+function catStatement(cat, from, to, prj) {
+  const code = linkCode('cat:' + cat), byId = {};
+  (S.db.expenses || []).forEach(e => (byId['exp:' + e.id] = e));
+  const lines = [];
+  autoEntries(prj).concat(manualEntries(prj)).forEach(e => e.lines.forEach(l => {
+    if (l.a !== code) return;
+    const ex = byId[e.key];
+    lines.push({ date: e.date, label: e.label, desc: ex ? ex.desc : e.desc, doc: ex ? ex.doc : (e.ref || ''), project: (ex ? ex.project : e.project) || '',
+      by: ex ? (ex.payer && ex.payer !== CO() ? [ex.payer, ex.method].filter(Boolean).join(' – ') : (ex.method || 'الشركة')) : (e.kind || 'قيد'), v: l.v });
+  }));
+  lines.sort((a, b) => a.date.localeCompare(b.date) || String(a.label).localeCompare(String(b.label)));
+  const inP = l => (!from || l.date >= from) && (!to || l.date <= to);
+  const op = from ? r2(sum(lines.filter(l => l.date < from), 'v')) : 0, cur = lines.filter(inP);
+  let run = op;
+  const rows = cur.map((l, i) => { run = r2(run + l.v); return [i + 1, num(dmy(l.date)), `<bdi>${esc(l.label)}</bdi>`,
+    `${esc(l.desc)}${l.doc ? `<span class="sm">${esc(l.doc)}</span>` : ''}`, esc(l.project || 'عام'), esc(l.by), l.v > 0 ? num(fmt(l.v)) : '', l.v < 0 ? num(fmt(-l.v)) : '', num(fmt(run))]; });
+  if (from) rows.unshift(['', num(dmy(from)), '', '<b>رصيد أول المدة</b>', '', '', '', '', `<b>${num(fmt(op))}</b>`]);
+  const dr = sum(cur.filter(l => l.v > 0), 'v'), cr = sum(cur.filter(l => l.v < 0), l => -l.v);
+  // monthly summary
+  const mo = {};
+  cur.forEach(l => { const k = l.date.slice(0, 7); (mo[k] = mo[k] || { n: 0, t: 0 }).n++; mo[k].t += l.v; });
+  const moRows = Object.keys(mo).sort().map(k => [esc(monthLabel(k)), num(mo[k].n), num(fmt(mo[k].t))]);
+  return rHead(`كشف حساب بند: ${cat}`, periodTxt(from, to, cur)) +
+    `<div class="r-meta" style="margin-top:-2mm"><div><span class="l">رقم الحساب:</span><b>${num(esc(code || '–'))}</b></div><div><span class="l">المشروع:</span><b>${esc(prjLabel(prj))}</b></div><div><span class="l">عدد الحركات:</span><b>${num(cur.length)}</b></div></div>` +
+    (rows.length ? rTable([{ h: 'م', c: 'c', w: '4%' }, { h: 'التاريخ', w: '10%' }, { h: 'الرقم', w: '8%' }, { h: 'البيان' }, { h: 'المشروع', w: '11%' }, { h: 'دفعها / الطريقة', w: '12%' },
+      { h: 'مدين', c: 'n', w: '10%' }, { h: 'دائن', c: 'n', w: '9%' }, { h: 'الرصيد', c: 'n', w: '11%' }], rows, ['', '', '', 'الإجمالي', '', '', num(fmt(dr)), num(fmt(cr)), num(fmt(r2(op + dr - cr)))], 'ledger')
+      : '<p>مفيش حركات على البند ده في الفترة دي.</p>') +
+    (moRows.length > 1 ? `<h2>ملخص حسب الشهر</h2>` + rTable([{ h: 'الشهر' }, { h: 'عدد الحركات', c: 'c', w: '18%' }, { h: 'الإجمالي', c: 'n', w: '24%' }], moRows, ['الإجمالي', num(cur.length), num(fmt(dr - cr))]) : '') +
+    rNet(`إجمالي بند ${cat}`, r2(op + dr - cr)) + rSigns(['المحاسب', 'المراجع', 'المدير العام']);
+}
+function openCatPicker(pre) {
+  const cats = expCats(), prjs = S.db.settings.projects || [];
+  if (!cats.length) return toast('مفيش بنود مصروفات لسه');
+  openSheet(`<h3>كشف حساب بند</h3><p class="muted" style="margin-top:-4px">اختار البند والفترة، وبعدين اضغط "عرض الكشف"</p>
+    <form class="form" id="cp-form">
+      <label class="wide">البند *<select name="cat">${cats.map(c => `<option value="${escA(c)}" ${c === pre ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+      <label>من<input type="date" name="from"></label><label>إلى<input type="date" name="to"></label>
+      <label class="wide">المشروع<select name="prj"><option value="">كل المشاريع</option>${prjs.map(p => `<option value="${escA(p)}" ${p === S.project ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+    </form>
+    <div id="cp-prev" class="fbox" style="margin-top:10px"></div>
+    <div class="foot"><button class="btn primary" id="cp-go">عرض الكشف</button><div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button></div>`);
+  const f = $('#cp-form').elements;
+  const prev = () => {
+    const xs = (S.db.expenses || []).filter(e => e.category === f.cat.value && (!f.prj.value || e.project === f.prj.value) && (!f.from.value || e.date >= f.from.value) && (!f.to.value || e.date <= f.to.value));
+    $('#cp-prev').innerHTML = `<div><b>${esc(f.cat.value)}</b>: ${num(xs.length)} مصروف بإجمالي <b>${num(fmt(sum(xs, 'amount')))}</b> ر.س</div>`;
+  };
+  $('#cp-form').onchange = prev; prev();
+  $('#cp-go').onclick = () => { const R = { k: 'cat', cat: f.cat.value, from: f.from.value, to: f.to.value, prj: f.prj.value }; closeSheet(); S.view = 'reports'; S.report = R; render(true); window.scrollTo({ top: 0 }); };
 }
 
 /* ---------- customer statement (كشف حساب عميل) with PO, items, due dates, ageing ---------- */
