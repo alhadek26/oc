@@ -1245,6 +1245,7 @@ function mapWorkspace(w) {
     role: w.role || 'viewer',
     myTabs: Array.isArray(w.myTabs) ? w.myTabs : null,
     factory: w.factory ? normFactory(w.factory) : null,
+    broker: w.broker ? normBroker(w.broker) : null,
     clientCards: Array.isArray(w.clientCards) ? w.clientCards : [],
     supplierCards: Array.isArray(w.supplierCards) ? w.supplierCards : [],
     company: Object.assign({}, COMPANY_DEFAULT, w.company || {}),
@@ -1351,7 +1352,7 @@ async function apiCall(req) {
   if (act === 'createCompany') {
     const { data, error } = await sb.rpc('create_company', {
       p_name: req.name, p_subtitle: req.subtitle || req.name,
-      p_vat_no: req.vatNo || '', p_cr_no: req.crNo || '', p_accent: req.accent || '#9ca3af', p_kind: req.kind === 'factory' ? 'factory' : 'standard'
+      p_vat_no: req.vatNo || '', p_cr_no: req.crNo || '', p_accent: req.accent || '#9ca3af', p_kind: req.kind === 'factory' ? 'factory' : req.kind === 'broker' ? 'broker' : 'standard'
     });
     if (error) throw new Error(error.message || 'تعذر إنشاء الشركة');
     return data;
@@ -1751,7 +1752,7 @@ function switchCompany(cid) {
     S.role = baseRole(S.db.role);
     const savedPrj = store.get('oc_prj_' + cid);
     S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
-    if (isFactory() ? !String(S.view).startsWith('f') : String(S.view).startsWith('f')) S.view = defaultView();
+    if (isFactory() ? !String(S.view).startsWith('f') : isBroker() ? S.view !== 'bdash' : (String(S.view).startsWith('f') || S.view === 'bdash')) S.view = defaultView();
     document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     const bar = $('#co-bar');
     if (bar) {
@@ -1783,6 +1784,7 @@ function renderShell(keepBar) {
   $('#rail').innerHTML = '';
   const kpis = isFactory()
     ? FD().products.filter(p => p.is_active).slice(0, 3).map(p => { const n = fStock(p).trailers; return { l: `متاح ${p.size_label || p.name}`, v: fmt0(n), b: n ? 'ترلة' : 'خلص', c: n ? 'up' : 'down' }; })
+    : isBroker() ? brokerTopKpis()
     : [{ l: 'صافي الربح', v: fmt0(t.profit), b: Math.round(t.margin * 100) + '%', c: t.profit >= 0 ? 'up' : 'down' }, { l: 'قيمة الأعمال', v: fmt0(t.revNet), b: '', c: '' }, { l: 'المطلوب للضريبة', v: fmt0(vl), b: vl > 0.005 ? 'مستحق' : '', c: 'warn' }];
   const crumb = isFactory() && (S.view[0] === 'f' || S.role === 'staff') ? fTopSub() : `${S.project ? esc(S.project) : 'كل المشاريع'} · ${esc(CO())}`;
   const showPrj = !(S.role === 'staff' || (isFactory() && S.view[0] === 'f'));
@@ -1791,7 +1793,7 @@ function renderShell(keepBar) {
       <button class="em-brand" id="em-brand" aria-haspopup="true"><span class="em-logo">OC</span><span class="em-bn"><b>${esc(CO())}</b><small>${S.isSuperAdmin ? 'Opulent Crest' : esc(roleTxt)}</small></span>${S.companies.length > 1 || S.isSuperAdmin ? ic('chev', 'i em-caret') : ''}</button>
       <div class="em-pop" id="em-cos" hidden>
         <div class="em-pop-h">الشركات</div>
-        ${S.companies.map(c => `<button class="em-pop-i ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}"><span class="em-dot" style="background:${escA(accentOf(c.accent))}"></span><span>${esc(c.name)}</span>${c.kind === 'factory' ? '<small>مصنع</small>' : ''}</button>`).join('')}
+        ${S.companies.map(c => `<button class="em-pop-i ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}"><span class="em-dot" style="background:${escA(accentOf(c.accent))}"></span><span>${esc(c.name)}</span>${c.kind === 'factory' ? '<small>مصنع</small>' : c.kind === 'broker' ? '<small>وساطة</small>' : ''}</button>`).join('')}
         ${S.isSuperAdmin ? `<button class="em-pop-i add" id="em-newco">${ic('plus')}<span>شركة جديدة</span></button>` : ''}
       </div></div>`;
   $('#side').innerHTML = `<div class="es">
@@ -1896,6 +1898,7 @@ function renderView() {
   else if (v === 'clients') renderClients();
   else if (v === 'suppliers') renderSuppliers();
   else if (FRENDER[v] && isFactory()) FRENDER[v]();
+  else if (v === 'bdash' && isBroker()) renderBDash();
 }
 
 function render(keepBar) {
@@ -1928,7 +1931,7 @@ function openNewCompanyModal() {
   openSheet(`<h3>إضافة شركة أو مؤسسة جديدة</h3>
     <form class="form" id="co-new-form">
       <label class="wide">اسم الشركة أو المؤسسة *<input name="name" placeholder="مثلاً: شركة النور للمقاولات" required></label>
-      <label class="wide">النوع<select name="kind"><option value="standard">شركة / مؤسسة عادية</option><option value="factory">مصنع (مخزون + حجوزات + بوابة عملاء)</option></select></label>
+      <label class="wide">النوع<select name="kind"><option value="standard">شركة / مؤسسة عادية</option><option value="broker">وساطة وتوريد فسوح</option><option value="factory">مصنع (مخزون + حجوزات + بوابة عملاء)</option></select></label>
       <label>الرقم الضريبي<input name="vatNo" dir="ltr" placeholder="300000000000003"></label>
       <label>السجل التجاري<input name="crNo" dir="ltr" placeholder="1010000000"></label>
       <label class="wide">لون المؤشر في القائمة
@@ -4046,6 +4049,10 @@ const FROLE_LABEL = { admin: 'مدير', accountant: 'محاسب', sales: 'مب�
 const FACTORY_ROLES = ['admin', 'accountant', 'sales', 'loader', 'production', 'purchasing', 'viewer'];
 const baseRole = r => (r === 'viewer' ? 'viewer' : r === 'admin' || r === 'accountant' ? 'admin' : 'staff');
 const isFactory = () => !!(S.db && S.db.factory);
+const isBroker = () => !!(S.db && S.db.broker);
+const BD = () => S.db.broker;
+const BVIEWS = [['bdash', 'الوساطة والفسوح', 'layers']];
+const BROKER_HIDDEN_STD = ['home', 'custody', 'workers', 'invoices'];
 const fRole = () => (S.db && S.db.role) || 'viewer';
 const FD = () => S.db.factory;
 
@@ -4070,12 +4077,15 @@ function coTabs(list) {
   return out;
 }
 function allTabs() {
-  const std = coTabs(VIEWS).filter(([k]) => !(isFactory() && FACTORY_HIDDEN_STD.includes(k)));
-  return isFactory() ? FVIEWS.map(v => v.slice(0, 3)).concat(std) : std;
+  const hid = isFactory() ? FACTORY_HIDDEN_STD : isBroker() ? BROKER_HIDDEN_STD : [];
+  const std = coTabs(VIEWS).filter(([k]) => !hid.includes(k));
+  return isFactory() ? FVIEWS.map(v => v.slice(0, 3)).concat(std) : isBroker() ? BVIEWS.concat(std) : std;
 }
 function roleTabs(role, superAdmin) {
   const br = superAdmin ? 'admin' : baseRole(role), adm = br === 'admin';
-  const std = coTabs(VIEWS).filter(([k]) => adm || !ADMIN_VIEWS.includes(k));
+  const hid = isFactory() ? FACTORY_HIDDEN_STD : isBroker() ? BROKER_HIDDEN_STD : [];
+  const std = coTabs(VIEWS).filter(([k]) => (adm || !ADMIN_VIEWS.includes(k)) && !hid.includes(k));
+  if (isBroker()) return BVIEWS.concat(std);
   if (!isFactory()) return std;
   const fv = FVIEWS.filter(v => v[3].includes(superAdmin ? 'admin' : role)).map(v => v.slice(0, 3));
   if (br === 'staff') return fv;
@@ -4112,7 +4122,20 @@ function openMemberTabs(m) {
 }
 const allowedView = v => navViews().some(x => x[0] === v) || (v === 'settings' && isAdmin());
 const defaultView = () => (navViews()[0] || ['home'])[0];
-const viewMeta = v => VIEWS.concat(FVIEWS, Object.values(EXTRA_VIEWS)).find(x => x[0] === v);
+const viewMeta = v => VIEWS.concat(FVIEWS, BVIEWS, Object.values(EXTRA_VIEWS)).find(x => x[0] === v);
+
+function normBroker(b) {
+  const o = Object.assign({ batches: [], sales: [], collections: [], payments: [] }, b || {});
+  const nk = ['no', 'permits_qty', 'unit_cost', 'total_cost', 'total_amount', 'cost_amount', 'profit_amount', 'amount'];
+  ['batches', 'sales', 'collections', 'payments'].forEach(k => {
+    o[k] = (Array.isArray(o[k]) ? o[k] : []).map(x => {
+      const r = Object.assign({}, x);
+      nk.forEach(n => { if (r[n] !== undefined && r[n] !== null && r[n] !== '') r[n] = Number(r[n]); });
+      return r;
+    });
+  });
+  return o;
+}
 
 function normFactory(f) {
   const o = Object.assign({ settings: {}, products: [], materials: [], recipes: [], purchases: [], production: [], customers: [], bookings: [], loadings: [], payments: [], taxInvoices: [] }, f || {});
@@ -4949,6 +4972,260 @@ function fTopSub() {
   return `المتاح للحجز: ${av || '—'}${['admin', 'accountant'].includes(fRole()) ? ` · تحويلات بانتظار المراجعة ${num(cnt.payPending)}` : ''}`;
 }
 
+/* =================== BROKERAGE & PERMITS MODULE =================== */
+function brokerCalc() {
+  const B = BD(), R = rollup(glLines(''));
+  const bal = c => r2((R.by[c] && R.by[c].cl) || 0);
+  const invCode = linkCode('sys:broker_inv', '1171') || '1171';
+  const revCode = linkCode('sys:broker_rev', '4112') || '4112';
+  const cogsCode = linkCode('sys:broker_cogs', '5131') || '5131';
+  const supAcct = AX.list.find(a => String(a.link || '').startsWith('supplier:')) || AX.byCode['2112'];
+  const supCode = supAcct ? supAcct.code : '2112';
+  const invBal = bal(invCode), revBal = r2(-bal(revCode)), cogsBal = bal(cogsCode), profit = r2(revBal - cogsBal);
+  const salehBal = bal('1134'), cashBal = bal('1111'), bankBal = bal('1112'), ownerBal = r2(-bal('3211'));
+  const supBal = r2(-bal(supCode));
+  const boughtQty = B.batches.reduce((s, x) => s + fN(x.permits_qty), 0);
+  const soldQty = B.sales.reduce((s, x) => s + fN(x.permits_qty), 0);
+  const remQty = boughtQty - soldQty;
+  const avgCost = remQty > 0 && invBal > 0 ? r2(invBal / remQty) : 4830;
+  const clientAccts = AX.list.filter(a => String(a.link || '').startsWith('client:')).map(a => ({ code: a.code, name: a.name, bal: bal(a.code) })).filter(c => Math.abs(c.bal) > 0.005 || !/عامة/.test(c.name));
+  const clientsTotal = r2(clientAccts.reduce((s, c) => s + c.bal, 0));
+  const assetsTotal = r2(invBal + salehBal + clientsTotal + cashBal + bankBal);
+  const netOnGround = r2(assetsTotal - supBal);
+  return { B, invBal, revBal, cogsBal, profit, salehBal, cashBal, bankBal, ownerBal, supBal, supName: supAcct ? supAcct.name.replace(/^المورد\s*[–-]\s*/, '') : 'شركة الطوب المميز (العمودي)', boughtQty, soldQty, remQty, avgCost, clientAccts, clientsTotal, assetsTotal, netOnGround };
+}
+function brokerTopKpis() {
+  const b = brokerCalc();
+  return [
+    { l: 'رصيد الفسوح', v: fmt0(b.remQty), b: b.remQty ? 'فسح متاح' : 'صفر', c: b.remQty ? 'up' : 'down' },
+    { l: 'صافي الربح', v: fmt0(b.profit), b: b.soldQty ? fmt0(b.profit / b.soldQty) + '/فسح' : '', c: b.profit >= 0 ? 'up' : 'down' },
+    { l: 'لنا عند صالح', v: fmt0(b.salehBal), b: b.supBal <= 0.005 ? 'المورد مقفول' : 'المورد ' + fmt0(b.supBal), c: b.supBal <= 0.005 ? 'up' : 'warn' }
+  ];
+}
+async function bMutate(fn, args, okMsg) {
+  await frpc(fn, args);
+  await boot(true);
+  if (okMsg) toast(okMsg);
+}
+function renderBDash() {
+  const d = brokerCalc(), B = d.B, adm = isAdmin();
+  const f = S.filters.bdash = S.filters.bdash || { tab: 'recv' };
+  const actions = adm ? `<div class="toolbar" style="margin-bottom:14px">
+    <button class="btn primary" id="b-add-batch">${ic('plus')} شراء فسوح</button>
+    <button class="btn primary" style="background:#141414" id="b-add-sale">${ic('plus')} بيع فسوح</button>
+    <button class="btn ghost" id="b-add-col">${ic('plus')} تحصيل (عميل / صالح)</button>
+    <button class="btn ghost" id="b-add-pay">${ic('plus')} سداد للمورد</button>
+  </div>` : '';
+
+  const delBtn = (tbl, id) => adm ? `<button class="btn ghost" style="min-height:28px;padding:3px 9px;color:#b91c1c" data-bdel="${tbl}" data-bid="${escA(id)}">حذف</button>` : '';
+  let tabBody = '';
+  if (f.tab === 'recv') {
+    const rows = [
+      { kind: 'وسيط تحصيل', name: 'مؤسسة صالح الحربي (1134)', bal: d.salehBal, note: 'وصل 103,379 − مدفوع للمورد 66,000' },
+      ...d.clientAccts.map(c => ({ kind: 'عميل آجل', name: `${c.name} (${c.code})`, bal: c.bal, note: ((S.db.clientCards || []).find(x => x.name === c.name)?.data?.notes) || '' })),
+      { kind: 'نقدية', name: 'الصندوق (1111)', bal: d.cashBal, note: 'المتبقي من الكاش المباشر' },
+      { kind: 'بنك', name: 'البنك (1112)', bal: d.bankBal, note: '' },
+      { kind: 'مورد', name: `${d.supName} (2112)`, bal: -d.supBal, note: d.supBal <= 0.005 ? '✔ مقفول صفر بالكامل حسب كشف الحساب' : 'مستحق للمورد' }
+    ].filter(r => Math.abs(r.bal) > 0.005 || r.kind === 'مورد');
+    tabBody = fTable([
+      ['النوع', r => `<span class="tag ${r.kind === 'مورد' ? (d.supBal <= 0.005 ? 'ok' : 'no') : 'td'}">${esc(r.kind)}</span>`],
+      ['الجهة / الحساب', r => `<b>${esc(r.name)}</b>`],
+      ['الرصيد (ر.س)', r => `<b style="color:${r.bal >= 0 ? '#15803d' : '#b91c1c'}">${num(fmt(r.bal))}</b>`, 'n'],
+      ['ملاحظات', r => `<span class="small" style="display:inline">${esc(r.note || '—')}</span>`]
+    ], rows, '', 'لا توجد أرصدة');
+  } else if (f.tab === 'batches') {
+    tabBody = fTable([
+      ['#', r => num(r.no), 'c'],
+      ['التاريخ', r => num(dmy(r.date))],
+      ['المورد', r => `<b>${esc(r.supplier_name)}</b><span class="small">${esc(r.item_name)}</span>`],
+      ['العدد', r => `<b>${num(r.permits_qty)}</b> فسح`, 'c'],
+      ['سعر الفسح', r => num(fmt(r.unit_cost)), 'n'],
+      ['الإجمالي', r => `<b>${num(fmt(r.total_cost))}</b>`, 'n'],
+      ['ملاحظات', r => esc(r.notes || '—')],
+      ['', r => delBtn('broker_batches', r.id), 'c']
+    ], B.batches.slice().reverse(), '', 'لا توجد مشتريات فسوح');
+  } else if (f.tab === 'sales') {
+    tabBody = fTable([
+      ['#', r => num(r.no), 'c'],
+      ['التاريخ', r => num(dmy(r.date))],
+      ['العميل', r => `<b>${esc(r.client_name)}</b><span class="small">${esc(r.item_name)}</span>`],
+      ['العدد', r => `<b>${num(r.permits_qty)}</b> فسح`, 'c'],
+      ['قيمة البيع', r => `<b>${num(fmt(r.total_amount))}</b>`, 'n'],
+      ['التكلفة', r => num(fmt(r.cost_amount)), 'n'],
+      ['الربح', r => `<b style="color:#15803d">${num(fmt(r.profit_amount))}</b>`, 'n'],
+      ['ملاحظات', r => esc(r.notes || '—')],
+      ['', r => delBtn('broker_sales', r.id), 'c']
+    ], B.sales.slice().reverse(), '', 'لا توجد مبيعات فسوح');
+  } else if (f.tab === 'cols') {
+    tabBody = fTable([
+      ['#', r => num(r.no), 'c'],
+      ['التاريخ', r => num(dmy(r.date))],
+      ['من العميل / الجهة', r => `<b>${esc(r.client_name)}</b>`],
+      ['إلى حساب', r => esc(r.destination)],
+      ['المبلغ', r => `<b>${num(fmt(r.amount))}</b>`, 'n'],
+      ['ملاحظات', r => esc(r.notes || '—')],
+      ['', r => delBtn('broker_collections', r.id), 'c']
+    ], B.collections.slice().reverse(), '', 'لا توجد تحصيلات مسجلة');
+  } else if (f.tab === 'pays') {
+    tabBody = fTable([
+      ['#', r => num(r.no), 'c'],
+      ['التاريخ', r => num(dmy(r.date))],
+      ['المورد', r => `<b>${esc(r.supplier_name)}</b>`],
+      ['مصدر السداد', r => esc(r.source)],
+      ['المبلغ', r => `<b>${num(fmt(r.amount))}</b>`, 'n'],
+      ['البيان / رقم السند', r => esc(r.notes || '—')],
+      ['', r => delBtn('broker_payments', r.id), 'c']
+    ], B.payments.slice().reverse(), '', 'لا توجد سدادات');
+  }
+
+  $('#view').innerHTML = `<div class="grid">
+    <section class="card s12">
+      ${actions}
+      <div class="fkpis">
+        ${fKpi('رصيد الفسوح المتبقي', `${num(d.remQty)} فسح`, `اشترينا ${num(d.boughtQty)} − بعنا ${num(d.soldQty)} · قيمة ${num(fmt0(d.invBal))} ر.س`, 'hot')}
+        ${fKpi('صافي ربح الوساطة', num(fmt(d.profit)), `مبيعات ${num(fmt0(d.revBal))} − تكلفة ${num(fmt0(d.cogsBal))}`)}
+        ${fKpi('لنا عند مؤسسة صالح', num(fmt(d.salehBal)), 'وسيط تحصيل (1134)')}
+        ${fKpi('ذمم العملاء الآجلة', num(fmt(d.clientsTotal)), `${num(d.clientAccts.filter(c => c.bal > 0.005).length)} عملاء عليهم أرصدة`)}
+        ${fKpi(`حساب المورد (${esc(d.supName.split('(')[0].trim())})`, num(fmt(d.supBal)), d.supBal <= 0.005 ? '✔ مقفول صفر بالكامل' : 'مستحق للمورد')}
+        ${fKpi('الكاش والتمويل', `${num(fmt(r2(d.cashBal + d.bankBal)))} ر.س`, `تمويل المالك: ${num(fmt0(d.ownerBal))} ر.س`)}
+      </div>
+      <div class="fbox" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between">
+        <div><b>أين ذهب الربح؟</b> <span class="muted" style="font-size:12.5px">موجودات على الأرض (مخزون ${num(fmt0(d.invBal))} + صالح ${num(fmt0(d.salehBal))} + عملاء ${num(fmt0(d.clientsTotal))} + صندوق/بنك ${num(fmt0(r2(d.cashBal + d.bankBal)))}) = <b>${num(fmt(d.assetsTotal))}</b> − مورد (${num(fmt(d.supBal))}) − تمويل المالك (${num(fmt(d.ownerBal))})</span></div>
+        <div style="font-size:15px;font-weight:800;color:#15803d">صافي الربح = ${num(fmt(r2(d.netOnGround - d.ownerBal)))} ر.س ✓</div>
+      </div>
+    </section>
+    <section class="card s12">
+      ${fTabs(f.tab, [
+        ['recv', 'الذمم والأرصدة'],
+        ['batches', 'مشتريات الفسوح', B.batches.length],
+        ['sales', 'مبيعات الفسوح', B.sales.length],
+        ['cols', 'التحصيلات', B.collections.length],
+        ['pays', 'سدادات المورد', B.payments.length]
+      ], 'btab')}
+      ${tabBody}
+    </section>
+  </div>`;
+
+  $('#view').querySelectorAll('[data-btab]').forEach(b => (b.onclick = () => { f.tab = b.dataset.btab; renderBDash(); }));
+  if ($('#b-add-batch')) $('#b-add-batch').onclick = openBBatch;
+  if ($('#b-add-sale')) $('#b-add-sale').onclick = openBSale;
+  if ($('#b-add-col')) $('#b-add-col').onclick = openBCollection;
+  if ($('#b-add-pay')) $('#b-add-pay').onclick = openBPayment;
+  $('#view').querySelectorAll('[data-bdel]').forEach(btn => (btn.onclick = async () => {
+    if (!confirm('متأكد من حذف الحركة والقيد المرتبط بيها؟')) return;
+    const done = fBusy(btn, '…');
+    try { await bMutate('delete_broker_record', { p_company_id: S.companyId, p_table: btn.dataset.bdel, p_id: btn.dataset.bid }, 'تم الحذف وتحديث الأرصدة'); } catch (e) { done(); toast(e.message); }
+  }));
+}
+
+function openBBatch() {
+  const d = brokerCalc();
+  openSheet(`<h3>شراء دفعة فسوح جديدة</h3>
+    <form class="form" id="bb-f">
+      <label>التاريخ *<input name="date" type="date" value="${todayIso()}" required></label>
+      <label>المورد *<input name="supplier_name" value="${escA(d.supName)}" required></label>
+      <label>الصنف *<input name="item_name" value="فسح عمودي" required></label>
+      <label>عدد الفسوح *<input name="permits_qty" type="number" min="1" step="1" value="10" required></label>
+      <label>سعر الفسح (شامل) *<input name="unit_cost" type="number" min="0.01" step="0.01" value="${d.avgCost}" required></label>
+      <label>رقم الفاتورة / المرجع<input name="ref" placeholder="مثلاً: 5400"></label>
+      <label class="wide">ملاحظات<input name="notes"></label>
+    </form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="bb-save">حفظ الدفعة والقيد</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  $('#bb-save').onclick = async () => {
+    const fm = $('#bb-f'); if (!fm.reportValidity()) return;
+    const done = fBusy($('#bb-save'), 'جاري الحفظ…');
+    try {
+      await bMutate('save_broker_batch', { p_company_id: S.companyId, p_record: {
+        date: fm.elements.date.value, supplier_name: fm.elements.supplier_name.value.trim(),
+        item_name: fm.elements.item_name.value.trim(), permits_qty: Number(fm.elements.permits_qty.value),
+        unit_cost: Number(fm.elements.unit_cost.value), ref: fm.elements.ref.value.trim(), notes: fm.elements.notes.value.trim()
+      } }, 'تم تسجيل دفعة الفسوح والقيد المحاسبي');
+      closeSheet();
+    } catch (e) { done(); fErr(e.message); }
+  };
+}
+function openBSale() {
+  const d = brokerCalc(), cls = (S.db.settings.clients || []).filter(c => !/عامة/.test(c));
+  openSheet(`<h3>بيع فسوح</h3>
+    <div class="sub" style="margin:-6px 0 12px">المتاح في الرصيد الآن: <b>${num(d.remQty)}</b> فسح (متوسط تكلفة ${num(fmt(d.avgCost))} ر.س)</div>
+    <form class="form" id="bs-f">
+      <label>التاريخ *<input name="date" type="date" value="${todayIso()}" required></label>
+      <label>طريقة التحصيل / الوجهة *<select name="collection_mode"><option value="آجل">آجل على عميل</option><option value="مؤسسة صالح الحربي">وصل على مؤسسة صالح الحربي</option><option value="الصندوق">كاش (الصندوق)</option><option value="البنك">تحويل بنكي</option></select></label>
+      <label>اسم العميل *<input name="client_name" list="b-cl-list" placeholder="اختر أو اكتب اسم عميل جديد" required><datalist id="b-cl-list">${cls.map(c => `<option value="${escA(c)}">`).join('')}</datalist></label>
+      <label>عدد الفسوح المباعة *<input name="permits_qty" type="number" min="1" max="${Math.max(1, d.remQty)}" step="1" value="1" required></label>
+      <label>إجمالي مبلغ البيع *<input name="total_amount" type="number" min="0.01" step="0.01" placeholder="مثلاً: 5100" required></label>
+      <label>الصنف<input name="item_name" value="فسح عمودي"></label>
+      <label class="wide">ملاحظات<input name="notes"></label>
+    </form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="bs-save">تسجيل البيع والقيد</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  $('#bs-save').onclick = async () => {
+    const fm = $('#bs-f'); if (!fm.reportValidity()) return;
+    const done = fBusy($('#bs-save'), 'جاري الحفظ…');
+    try {
+      await bMutate('save_broker_sale', { p_company_id: S.companyId, p_record: {
+        date: fm.elements.date.value, collection_mode: fm.elements.collection_mode.value,
+        client_name: fm.elements.client_name.value.trim(), permits_qty: Number(fm.elements.permits_qty.value),
+        total_amount: Number(fm.elements.total_amount.value), item_name: fm.elements.item_name.value.trim(),
+        notes: fm.elements.notes.value.trim()
+      } }, 'تم تسجيل بيع الفسوح وحساب الربح');
+      closeSheet();
+    } catch (e) { done(); fErr(e.message); }
+  };
+}
+function openBCollection() {
+  const d = brokerCalc(), opts = ['مؤسسة صالح الحربي'].concat(d.clientAccts.map(c => c.name));
+  openSheet(`<h3>تحصيل مبلغ (من عميل أو مؤسسة صالح)</h3>
+    <form class="form" id="bc-f">
+      <label>التاريخ *<input name="date" type="date" value="${todayIso()}" required></label>
+      <label>محصّل من *<select name="client_name">${opts.map(c => `<option value="${escA(c)}">${esc(c)}</option>`).join('')}</select></label>
+      <label>دخل فين *<select name="destination"><option value="البنك">البنك</option><option value="الصندوق">الصندوق (كاش)</option><option value="مؤسسة صالح الحربي">حساب مؤسسة صالح الحربي</option></select></label>
+      <label>المبلغ *<input name="amount" type="number" min="0.01" step="0.01" required></label>
+      <label class="wide">ملاحظات / مرجع<input name="notes"></label>
+    </form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="bc-save">حفظ سند القبض</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  $('#bc-save').onclick = async () => {
+    const fm = $('#bc-f'); if (!fm.reportValidity()) return;
+    const done = fBusy($('#bc-save'), 'جاري الحفظ…');
+    try {
+      await bMutate('save_broker_collection', { p_company_id: S.companyId, p_record: {
+        date: fm.elements.date.value, client_name: fm.elements.client_name.value,
+        destination: fm.elements.destination.value, amount: Number(fm.elements.amount.value),
+        notes: fm.elements.notes.value.trim()
+      } }, 'تم تسجيل التحصيل وسند القبض');
+      closeSheet();
+    } catch (e) { done(); fErr(e.message); }
+  };
+}
+function openBPayment() {
+  const d = brokerCalc();
+  openSheet(`<h3>سداد للمورد</h3>
+    <form class="form" id="bp-f">
+      <label>التاريخ *<input name="date" type="date" value="${todayIso()}" required></label>
+      <label>المورد *<input name="supplier_name" value="${escA(d.supName)}" required></label>
+      <label>مصدر الدفع *<select name="source"><option value="الصندوق">الصندوق (كاش)</option><option value="البنك">البنك</option><option value="مؤسسة صالح الحربي">من حساب مؤسسة صالح الحربي</option><option value="جاري المالك">من جاري المالك (شخصي)</option></select></label>
+      <label>المبلغ *<input name="amount" type="number" min="0.01" step="0.01" required></label>
+      <label>رقم السند<input name="ref" placeholder="مثلاً: 148"></label>
+      <label class="wide">ملاحظات<input name="notes"></label>
+    </form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="bp-save">حفظ سند الصرف</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  $('#bp-save').onclick = async () => {
+    const fm = $('#bp-f'); if (!fm.reportValidity()) return;
+    const done = fBusy($('#bp-save'), 'جاري الحفظ…');
+    try {
+      await bMutate('save_broker_payment', { p_company_id: S.companyId, p_record: {
+        date: fm.elements.date.value, supplier_name: fm.elements.supplier_name.value.trim(),
+        source: fm.elements.source.value, amount: Number(fm.elements.amount.value),
+        ref: fm.elements.ref.value.trim(), notes: fm.elements.notes.value.trim()
+      } }, 'تم تسجيل سداد المورد وسند الصرف');
+      closeSheet();
+    } catch (e) { done(); fErr(e.message); }
+  };
+}
+
 /* ---------- Glassy OTP V15 + Boot ---------- */
 const OTP_ROW = [[-125, 0], [-75, 0], [-25, 0], [25, 0], [75, 0], [125, 0]];
 const OTP_P1  = [[-66, -44], [0, -44], [66, -44], [-66, 44], [0, 44], [66, 44]];
@@ -5127,7 +5404,7 @@ async function boot(refresh) {
     S.role = baseRole(S.db.role);
     const savedPrj = store.get('oc_prj_' + S.companyId);
     S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
-    if (!refresh && isFactory()) S.view = defaultView();
+    if (!refresh && (isFactory() || isBroker())) S.view = defaultView();
     document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     $('#gate').hidden = true; $('#app').hidden = false; $('#dock').hidden = false;
     render(false);
