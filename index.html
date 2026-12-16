@@ -4988,7 +4988,7 @@ function brokerCalc() {
   const soldQty = B.sales.reduce((s, x) => s + fN(x.permits_qty), 0);
   const remQty = boughtQty - soldQty;
   const avgCost = remQty > 0 && invBal > 0 ? r2(invBal / remQty) : 4830;
-  const clientAccts = AX.list.filter(a => String(a.link || '').startsWith('client:')).map(a => ({ code: a.code, name: a.name, bal: bal(a.code) })).filter(c => Math.abs(c.bal) > 0.005 || !/عامة/.test(c.name));
+  const clientAccts = AX.list.filter(a => String(a.link || '').startsWith('client:') && a.code !== '1134').map(a => ({ code: a.code, name: a.name, bal: bal(a.code) })).filter(c => Math.abs(c.bal) > 0.005 || !/عامة/.test(c.name));
   const clientsTotal = r2(clientAccts.reduce((s, c) => s + c.bal, 0));
   const assetsTotal = r2(invBal + salehBal + clientsTotal + cashBal + bankBal);
   const netOnGround = r2(assetsTotal - supBal);
