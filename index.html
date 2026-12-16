@@ -1169,6 +1169,8 @@ const byDate = (a, dir = 1) => a.slice().sort((x, y) => (x.date < y.date ? -dir 
 const sign = i => (i.kind === 'إشعار دائن' ? -1 : 1);
 const inPrj = (r, p = S.project) => !p || r.project === p;
 const isAdmin = () => S.role === 'admin' || S.isSuperAdmin;
+const canBrokerOp = () => isAdmin() || !!(S.db && S.db.broker && S.companyId);
+const canLedger = () => isAdmin() || !!(S.db && S.db.broker);
 const initial = n => (String(n || '').replace(/^(استاذ|أستاذ|م\.|مهندس)\s*/, '').trim().charAt(0) || 'أ');
 const store = {
   get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
@@ -1778,7 +1780,7 @@ function renderShell(keepBar) {
   if (!keepBar || !$('#co-bar').innerHTML) renderCoBar(false);
 
   const sqPrev = ($('#side-q') && $('#side-q').value) || (S.filters[S.view] && S.filters[S.view].q) || '';
-  const roleTxt = S.isSuperAdmin ? 'مدير النظام العام' : isFactory() ? (fRole() === 'viewer' ? '' : FROLE_LABEL[fRole()] || fRole()) : isAdmin() ? 'محاسب / مدير' : 'اطلاع فقط';
+  const roleTxt = S.isSuperAdmin ? 'مدير النظام العام' : isFactory() ? (fRole() === 'viewer' ? '' : FROLE_LABEL[fRole()] || fRole()) : isAdmin() ? 'محاسب / مدير' : isBroker() ? 'تشغيل واطلاع' : 'اطلاع فقط';
   const navAll = visibleViews.concat(isAdmin() ? [['settings', 'الإعدادات والشركة', 'gear']] : []);
   const curLabel = (navAll.find(x => x[0] === S.view) || vMeta)[1];
   $('#rail').innerHTML = '';
@@ -1816,12 +1818,12 @@ function renderShell(keepBar) {
         <div class="pill-select" ${showPrj ? '' : 'hidden'}>${ic('chart')}<select id="prj-select" aria-label="المشروع"><option value="">كل المشاريع</option>${prj.map(p => `<option ${p === S.project ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('')}</select></div>
         <button class="em-ic" id="btn-refresh" title="تحديث من الخادم">${ic('refresh')}</button>
         <button class="em-ic" id="btn-due" title="المطلوب">${ic('bell')}${owed ? `<span class="em-badge">${owed}</span>` : ''}</button>
-        ${fcta ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${fcta[0]}</button>` : isAdmin() && !(isFactory() && S.view[0] === 'f') ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${TABLES[S.view] ? TABLES[S.view].single + ' جديد' : S.view === 'journal' ? 'قيد جديد' : S.view === 'accounts' ? 'حساب جديد' : 'عملية جديدة'}</button>` : ''}
+        ${fcta ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${fcta[0]}</button>` : (isAdmin() && !(isFactory() && S.view[0] === 'f')) || (!isAdmin() && isBroker() && S.view === 'expenses') ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${TABLES[S.view] ? TABLES[S.view].single + ' جديد' : S.view === 'journal' ? 'قيد جديد' : S.view === 'accounts' ? 'حساب جديد' : 'عملية جديدة'}</button>` : ''}
       </div>
     </div>`;
 
   $('#dock').innerHTML = visibleViews.map(([k, l, i]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}">${ic(i)}<span>${l}</span></button>`).join('') +
-    (fcta || (isAdmin() && !(isFactory() && S.view[0] === 'f')) ? `<button class="plus" id="dock-plus" title="إضافة">${ic('plus')}</button>` : '');
+    (fcta || (isAdmin() && !(isFactory() && S.view[0] === 'f')) || (!isAdmin() && isBroker() && S.view === 'expenses') ? `<button class="plus" id="dock-plus" title="إضافة">${ic('plus')}</button>` : '');
 
   $('#rail').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
   $('#side').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
@@ -1845,6 +1847,10 @@ function renderShell(keepBar) {
     const triggerAdd = () => (TABLES[S.view] ? openForm(S.view) : S.view === 'journal' ? openEntry() : S.view === 'accounts' ? openAccount() : quickAdd());
     if ($('#btn-cta')) $('#btn-cta').onclick = triggerAdd;
     if ($('#dock-plus')) $('#dock-plus').onclick = triggerAdd;
+  } else if (isBroker() && S.view === 'expenses') {
+    const triggerExp = () => openForm('expenses');
+    if ($('#btn-cta')) $('#btn-cta').onclick = triggerExp;
+    if ($('#dock-plus')) $('#dock-plus').onclick = triggerExp;
   }
   wireSideSearch();
 }
@@ -1904,7 +1910,7 @@ function renderView() {
 function render(keepBar) {
   AX = acctIndex();
   if (!allowedView(S.view)) S.view = defaultView();
-  if (!isAdmin() && S.report && ADMIN_REPORTS.includes(S.report.k)) S.report = null;
+  if (!isAdmin() && S.report && ADMIN_REPORTS.includes(S.report.k) && !(canLedger() && S.report.k === 'ledger')) S.report = null;
   renderShell(keepBar);
   renderView();
 }
@@ -2151,7 +2157,7 @@ function renderTable(name) {
       <div class="spacer"></div>
       ${name === 'expenses' ? `<button class="btn ghost" id="btn-expst">${ic('print')} طباعة كشف حساب</button>` : ''}
       ${name === 'expenses' ? `<button class="btn ghost" id="btn-catst">${ic('print')} ${f.c ? 'كشف حساب ' + esc(f.c) : 'كشف حساب بند'}</button>` : ''}
-      ${isAdmin() ? `<button class="btn primary" id="btn-add">${ic('plus')} ${def.single} جديد</button>` : ''}</div>
+      ${isAdmin() || (name === 'expenses' && canBrokerOp()) ? `<button class="btn primary" id="btn-add">${ic('plus')} ${def.single} جديد</button>` : ''}</div>
     ${catBar}<div class="sums">${sums.map(([k, v]) => `<div class="sum"><div class="k">${esc(k)}</div><div class="v">${num(v)}</div></div>`).join('')}</div>
     <div class="card" style="padding:8px"><div class="tbl-wrap">${rows.length ? `<table class="tbl"><thead><tr>${def.cols.map(c => `<th class="${c[3] || ''}">${c[1]}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(r => `<tr data-id="${escA(r.id)}">${def.cols.map(c => `<td class="${c[3] || ''}">${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش سجلات لسه</div>'}</div></div>`;
@@ -2164,7 +2170,8 @@ function renderTable(name) {
   $('#view').querySelectorAll('[data-cat]').forEach(b => (b.onclick = () => { f.c = b.dataset.cat; renderTable(name); }));
   if ($('#btn-catst')) $('#btn-catst').onclick = () => openCatPicker(f.c);
   if ($('#btn-expst')) $('#btn-expst').onclick = () => { S.view = 'reports'; S.report = { k: 'explist', q: f.q || '', m: f.m || '', p: f.p || '', c: f.c || '', prj: S.project || '' }; render(true); window.scrollTo({ top: 0 }); };
-  if (!isAdmin()) { $('#view').querySelectorAll('tr[data-id]').forEach(tr => (tr.style.cursor = 'default')); return; }
+  const canEditTbl = isAdmin() || (name === 'expenses' && canBrokerOp());
+  if (!canEditTbl) { $('#view').querySelectorAll('tr[data-id]').forEach(tr => (tr.style.cursor = 'default')); return; }
   $('#btn-add').onclick = () => openForm(name);
   $('#view').querySelectorAll('tr[data-id]').forEach(tr => (tr.onclick = () => openForm(name, (S.db[name] || []).find(r => r.id === tr.dataset.id))));
 }
@@ -2265,7 +2272,7 @@ function wireComboFields(form) {
 }
 
 function openForm(name, rec) {
-  if (!isAdmin()) return;
+  if (!isAdmin() && !(name === 'expenses' && canBrokerOp())) return;
   const def = TABLES[name], isNew = !rec;
   const coName = CO();
   const baseDefaults = {
@@ -2282,7 +2289,7 @@ function openForm(name, rec) {
     <div class="err" id="form-err"></div>
     <div class="foot"><button class="btn primary" id="f-save">حفظ</button>
       ${isNew ? '' : def.vouchers.map(([t, l]) => `<button class="btn dark" data-vch="${t}">${ic('receipt')} ${l}</button>`).join('')}
-      <div class="spacer"></div>${isNew ? '' : '<button class="btn danger" id="f-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
+      <div class="spacer"></div>${!isNew && isAdmin() ? '<button class="btn danger" id="f-del">حذف</button>' : ''}<button class="btn ghost" data-close>إلغاء</button></div>`);
   const form = $('#rec-form'), el = n => form.elements[n];
   wireComboFields(form);
 
@@ -2325,7 +2332,7 @@ function openForm(name, rec) {
 
     const b = $('#f-save'); b.disabled = true; b.textContent = 'جاري الحفظ…';
     try {
-      if (setChanged) {
+      if (setChanged && isAdmin()) {
         S.db.settings = await apiCall({ action: 'saveSettings', settings: nextSet });
         await syncAccounts();
       }
@@ -2336,7 +2343,7 @@ function openForm(name, rec) {
     } catch (e) { $('#form-err').textContent = e.message; b.disabled = false; b.textContent = 'حفظ'; }
   };
   if (!isNew) {
-    $('#f-del').onclick = () => {
+    if ($('#f-del')) $('#f-del').onclick = () => {
       const f = $('#sheet .foot');
       f.innerHTML = `<span style="font-weight:700">متأكد إنك عايز تحذف السجل ده؟</span><div class="spacer"></div><button class="btn danger" id="f-del-ok">أيوه احذف</button><button class="btn ghost" data-close>لا</button>`;
       f.querySelector('[data-close]').onclick = closeSheet;
@@ -2526,11 +2533,11 @@ function renderReports() {
       <div class="opts"><label>الشركاء<input value="${escA(partners().join('، ') || 'مش متسجلين في الإعدادات')}" disabled style="min-width:240px"></label></div><div><button class="btn primary" data-r="dist">عرض التقرير</button></div></section>
     <section class="card rcard"><h3>مؤشر السيولة</h3><div class="sub">الفلوس الموجودة والمنتظرة مقابل الالتزامات، ونسبة السيولة الفورية ونسبة التداول</div>
       <div><button class="btn primary" data-r="liq">عرض التقرير</button></div></section>
-    ${isAdmin() ? `<section class="card rcard"><h3>كشف حساب</h3><div class="sub">حركة أي حساب من الشجرة والرصيد بعد كل حركة. لو اخترت حساب رئيسي هيجمع كل اللي تحته</div>
+    ${canLedger() ? `<section class="card rcard"><h3>كشف حساب</h3><div class="sub">حركة أي حساب من الشجرة والرصيد بعد كل حركة. لو اخترت حساب رئيسي هيجمع كل اللي تحته</div>
       <div class="opts"><label>الحساب<select id="o-acct" style="max-width:280px">${AX.list.map(a => `<option value="${escA(a.code)}" ${a.code === (AX.byLink['sys:bank'] || '') ? 'selected' : ''}>${esc(indentLbl(a.code))}</option>`).join('')}</select></label>
         <label>من<input type="date" id="o-lf"></label><label>إلى<input type="date" id="o-lt"></label><label>المشروع<select id="o-prj5">${pr}</select></label></div>
-      <div><button class="btn primary" data-r="ledger">عرض التقرير</button></div></section>
-    <section class="card rcard"><h3>ميزان المراجعة</h3><div class="sub">الحركة والرصيد لكل حساب في الشجرة، وإن المدين بيساوي الدائن</div>
+      <div><button class="btn primary" data-r="ledger">عرض التقرير</button></div></section>` : ''}
+    ${isAdmin() ? `<section class="card rcard"><h3>ميزان المراجعة</h3><div class="sub">الحركة والرصيد لكل حساب في الشجرة، وإن المدين بيساوي الدائن</div>
       <div class="opts"><label>من<input type="date" id="o-tf"></label><label>إلى<input type="date" id="o-tt"></label>
         <label>المستوى<select id="o-lv"><option value="1">المستوى الأول</option><option value="2">لحد المستوى التاني</option><option value="3">لحد المستوى التالت</option><option value="0" selected>كل الحسابات</option></select></label>
         <label>المشروع<select id="o-prj6">${pr}</select></label></div>
@@ -2708,7 +2715,7 @@ function reportHtml(R) {
   if (R.k === 'pnl') return pnlReport(R.prj);
   if (R.k === 'liq') return liqReport();
   if (R.k === 'dist') return distReport();
-  if (!isAdmin() && ADMIN_REPORTS.includes(R.k)) return '';
+  if (!isAdmin() && ADMIN_REPORTS.includes(R.k) && !(canLedger() && R.k === 'ledger')) return '';
   if (R.k === 'bank') return bankReport(R.from, R.to);
   if (R.k === 'ledger') return ledgerReport(R.code, R.from, R.to, R.prj);
   if (R.k === 'voucher') {
@@ -3735,7 +3742,7 @@ function openSupplierCard(n) {
       </tbody></table></div>` : `<div class="muted" style="font-size:12px">مفيش حركات على حساب المورد ده لسه.${isAdmin() ? ' سجّل فاتورته بقيد يومية أو دفعته بسند صرف من الأزرار تحت.' : ''}</div>`}</div>
     <div class="cl-sec"><h4>الملفات والكشوف</h4><div id="sp-files" class="muted" style="font-size:12px">جاري التحميل…</div>
       ${isAdmin() ? `<label class="btn ghost" style="margin-top:8px;cursor:pointer">${ic('plus')} إرفاق ملف (كشف حساب، فاتورة، عقد…)<input type="file" id="sp-up" hidden accept=".pdf,image/*,.xlsx,.xls,.doc,.docx"></label>` : ''}</div>
-    <div class="foot">${isAdmin() ? `<button class="btn primary" id="sp-pay">سند صرف له</button><button class="btn ghost" id="sp-bill">قيد فاتورة مورد</button><button class="btn ghost" id="sp-edit">تعديل البيانات</button>${gl.length ? '<button class="btn ghost" id="sp-ledger">طباعة كشف الحساب</button>' : ''}` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+    <div class="foot">${isAdmin() ? `<button class="btn primary" id="sp-pay">سند صرف له</button><button class="btn ghost" id="sp-bill">قيد فاتورة مورد</button><button class="btn ghost" id="sp-edit">تعديل البيانات</button>` : ''}${canLedger() && gl.length ? '<button class="btn ghost" id="sp-ledger">طباعة كشف الحساب</button>' : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
   const drawFiles = async () => {
     const box = $('#sp-files'); if (!box) return;
     try {
@@ -3877,7 +3884,7 @@ function openClientCard(n) {
       </tbody></table></div>` : '<div class="muted" style="font-size:12px">مفيش حركات</div>'}</div>
     <div class="cl-sec"><h4>الملفات والكشوف</h4><div id="cl-files" class="muted" style="font-size:12px">جاري التحميل…</div>
       ${isAdmin() ? `<label class="btn ghost" style="margin-top:8px;cursor:pointer">${ic('plus')} إرفاق ملف (كشف حساب، عقد…)<input type="file" id="cl-up" hidden accept=".pdf,image/*,.xlsx,.xls,.doc,.docx"></label>` : ''}</div>
-    <div class="foot">${isAdmin() ? `<button class="btn primary" id="cl-edit">تعديل البيانات</button>${code ? '<button class="btn ghost" id="cl-st-ar">كشف حساب العميل</button><button class="btn ghost" id="cl-st-en">Statement (English)</button><button class="btn ghost" id="cl-ledger">حركة الحساب</button>' : ''}` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+    <div class="foot">${isAdmin() ? `<button class="btn primary" id="cl-edit">تعديل البيانات</button>` : ''}${canLedger() && code ? '<button class="btn ghost" id="cl-st-ar">كشف حساب العميل</button><button class="btn ghost" id="cl-st-en">Statement (English)</button><button class="btn ghost" id="cl-ledger">حركة الحساب</button>' : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
   const drawFiles = async () => {
     const box = $('#cl-files'); if (!box) return;
     try {
@@ -5128,9 +5135,9 @@ async function bMutate(fn, args, okMsg) {
   if (okMsg) toast(okMsg);
 }
 function renderBDash() {
-  const d = brokerCalc(), B = d.B, adm = isAdmin();
+  const d = brokerCalc(), B = d.B, adm = isAdmin(), canOp = canBrokerOp();
   const f = S.filters.bdash = S.filters.bdash || { tab: 'recv' };
-  const actions = adm ? `<div class="toolbar" style="margin-bottom:14px">
+  const actions = canOp ? `<div class="toolbar" style="margin-bottom:14px">
     <button class="btn primary" id="b-add-batch">${ic('plus')} شراء فسوح</button>
     <button class="btn primary" style="background:#141414" id="b-add-sale">${ic('plus')} بيع فسوح</button>
     <button class="btn ghost" id="b-add-col">${ic('plus')} تحصيل (عميل / صالح)</button>
