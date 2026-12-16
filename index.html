@@ -3394,25 +3394,27 @@ function ledgerReport(code, from, to, prj) {
   if (String(a.link || '').startsWith('supplier:')) {
     const supName = a.link.slice(9), sd = spCard(supName).data || {}, vs = spVatSummary(supName);
     if (sd.vat_tracker || vs.docs.length) {
-      const vRows = vs.docs.slice().sort((x, y) => String(x.date || '').localeCompare(String(y.date || ''))).map((x, i) => [
-        i + 1,
-        x.kind === 'sale' ? 'مبيعات صادرة' : 'مشتريات مُسلّمة',
-        num(dmy(x.date)),
-        `<bdi>${esc(x.inv_no || '')}</bdi>`,
-        `${esc(x.party || '')}${x.notes ? `<span class="sm">${esc(x.notes)}</span>` : ''}`,
-        num(fmt(x.gross)),
-        num(fmt(x.vat))
-      ]);
-      const diffTxt = vs.diff > 0.005
-        ? `الفرق: +${num(fmt(vs.diff))} (ضريبة مبيعات مستحقة)`
-        : vs.diff < -0.005
-          ? `الفرق: ${num(fmt(Math.abs(vs.diff)))} (فائض ضريبة مشتريات)`
-          : 'الفرق: 0.00 (متعادل)';
-      vatSec = `<div style="margin-top:6mm;break-inside:avoid"><h3 style="margin:0 0 3mm;font-size:11.5pt;color:#1b365d">بيان الضريبة والفواتير (فواتير المشتريات المُسلّمة مقابل المبيعات الصادرة)</h3>${spVatBoxHtml(vs, true)}</div>` +
+      let vRun = 0;
+      const vRunTxt = v => Math.abs(v) < 0.005 ? num('0.00') : v > 0 ? `فائض ${num(fmt(v))}` : `مستحق ${num(fmt(-v))}`;
+      const vRows = spVatChrono(vs.docs).map((x, i) => {
+        const vt = Number(x.vat || 0), isSale = x.kind === 'sale';
+        vRun = r2(vRun + (isSale ? -vt : vt));
+        return [
+          i + 1,
+          num(dmy(x.date)),
+          `<bdi>${esc(x.inv_no || '')}</bdi>`,
+          `<b>${isSale ? 'مبيعات' : 'مشتريات'}</b> · ${esc(x.party || '')}${x.notes ? `<span class="sm">${esc(x.notes)}</span>` : ''}`,
+          num(fmt(x.gross)),
+          !isSale ? num(fmt(vt)) : '',
+          isSale ? num(fmt(vt)) : '',
+          `<b>${vRunTxt(vRun)}</b>`
+        ];
+      });
+      vatSec = `<div style="margin-top:6mm;break-inside:avoid"><h3 style="margin:0 0 3mm;font-size:11.5pt;color:#1b365d">كشف ضريبة القيمة المضافة (مدين: مشتريات مُسلّمة له / دائن: مبيعات صادرة للعملاء)</h3>${spVatBoxHtml(vs, true)}</div>` +
         (vRows.length ? rTable(
-          [{ h: 'م', c: 'c', w: '5%' }, { h: 'النوع', w: '14%' }, { h: 'التاريخ', w: '11%' }, { h: 'رقم الفاتورة', w: '12%' }, { h: 'المورد / العميل' }, { h: 'الإجمالي', c: 'n', w: '14%' }, { h: 'الضريبة 15%', c: 'n', w: '13%' }],
+          [{ h: 'م', c: 'c', w: '5%' }, { h: 'التاريخ', w: '10%' }, { h: 'رقم الفاتورة', w: '11%' }, { h: 'البيان (المورد / العميل)' }, { h: 'قيمة الفاتورة', c: 'n', w: '12%' }, { h: 'مدين (مشتريات)', c: 'n', w: '12%' }, { h: 'دائن (مبيعات)', c: 'n', w: '12%' }, { h: 'رصيد الضريبة', c: 'n', w: '14%' }],
           vRows,
-          ['', '', '', '', `مشتريات: ${num(fmt(vs.purchVat))} · مبيعات: ${num(fmt(vs.salesVat))}`, diffTxt, num(fmt(Math.abs(vs.diff)))],
+          ['', '', '', 'الإجمالي', '', num(fmt(vs.purchVat)), num(fmt(vs.salesVat)), vRunTxt(vRun)],
           'ledger'
         ) : '<p style="font-size:9.5pt;color:#68707e">لا توجد فواتير مضافة في سجل الضريبة بعد.</p>');
     }
@@ -3614,10 +3616,15 @@ function spVatSummary(n) {
   const salesGross = sum(sales, 'gross'), salesVat = sum(sales, 'vat');
   return { docs, purch, sales, purchGross, purchVat, salesGross, salesVat, diff: r2(salesVat - purchVat) };
 }
+const spVatChrono = docs => docs.slice().sort((a, b) =>
+  String(a.date || '').localeCompare(String(b.date || ''))
+  || ((a.kind === 'purchase' ? 0 : 1) - (b.kind === 'purchase' ? 0 : 1))
+  || String(a.inv_no || '').localeCompare(String(b.inv_no || ''))
+);
 function spVatBoxHtml(vs, forPrint) {
   const pad = forPrint ? '8px 10px' : '12px 14px', fz = forPrint ? '12.5pt' : '17px';
   const diffColor = vs.diff > 0.005 ? '#b91c1c' : vs.diff < -0.005 ? '#15803d' : '#1e293b';
-  const diffLabel = vs.diff > 0.005 ? 'ضريبة مبيعات زيادة (مستحقة السداد)' : vs.diff < -0.005 ? 'فائض ضريبة مشتريات متاح' : 'الضريبة متعادلة';
+  const diffLabel = vs.diff > 0.005 ? 'ضريبة مستحقة (دائن زيادة)' : vs.diff < -0.005 ? 'فائض مشتريات متاح (مدين)' : 'الضريبة متعادلة';
   const diffVal = (vs.diff > 0.005 ? '+' : '') + num(fmt(vs.diff < -0.005 ? Math.abs(vs.diff) : vs.diff));
   const box = (bg, brd, title, val, sub, col) => `<div style="background:${bg};border:1px solid ${brd};border-radius:10px;padding:${pad}">
     <div style="font-size:11px;color:#475569;font-weight:700;margin-bottom:4px">${title}</div>
@@ -3625,9 +3632,9 @@ function spVatBoxHtml(vs, forPrint) {
     <div style="font-size:11px;color:#64748b;margin-top:3px">${sub}</div>
   </div>`;
   return `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 10px;break-inside:avoid">
-    ${box('#f0f9ff', '#bae6fd', 'ضريبة المشتريات (فواتير أعطيتها له)', num(fmt(vs.purchVat)), `فواتير: ${num(fmt(vs.purchGross))} ر.س (${num(vs.purch.length)})`, '#0369a1')}
-    ${box('#fefce8', '#fde68a', 'ضريبة المبيعات (فواتير طلّعها للعملاء)', num(fmt(vs.salesVat)), `فواتير: ${num(fmt(vs.salesGross))} ر.س (${num(vs.sales.length)})`, '#b45309')}
-    ${box('#f8fafc', '#cbd5e1', 'الفرق الضريبي (مبيعات − مشتريات)', diffVal, diffLabel, diffColor)}
+    ${box('#f0f9ff', '#bae6fd', 'مدين – ضريبة المشتريات (أعطيتها له)', num(fmt(vs.purchVat)), `فواتير: ${num(fmt(vs.purchGross))} ر.س (${num(vs.purch.length)})`, '#0369a1')}
+    ${box('#fefce8', '#fde68a', 'دائن – ضريبة المبيعات (طلّعها للعملاء)', num(fmt(vs.salesVat)), `فواتير: ${num(fmt(vs.salesGross))} ر.س (${num(vs.sales.length)})`, '#b45309')}
+    ${box('#f8fafc', '#cbd5e1', 'رصيد الضريبة (مدين − دائن)', diffVal, diffLabel, diffColor)}
   </div>`;
 }
 function openSpVatForm(name, kind) {
@@ -3720,9 +3727,10 @@ async function spFiles(n) {
 function openSupplierCard(n) {
   const d = spCard(n).data || {}, code = spAcct(n), gl = code ? glLines().filter(l => l.a === code) : [];
   const b = -sum(gl, 'v'), vs = spVatSummary(n), showVat = !!(d.vat_tracker || vs.docs.length || isBroker());
-  let run = 0;
+  let run = 0, vRun = 0;
   const kv = (l, v, ltr) => v ? `<div class="cl-kv"><span>${l}</span><b${ltr ? ' class="ltr"' : ''}>${esc(v)}</b></div>` : '';
-  const vDocsSorted = vs.docs.slice().sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
+  const vDocsChrono = spVatChrono(vs.docs);
+  const vBalHtml = v => Math.abs(v) < 0.005 ? num('0.00') : v > 0 ? `<b style="color:#15803d">فائض ${num(fmt(v))}</b>` : `<b style="color:#b91c1c">مستحق ${num(fmt(-v))}</b>`;
   openSheet(`<div class="cl-head"><span class="cl-av lg">${esc((d.name_en || n).trim().slice(0, 1))}</span><div style="min-width:0"><h3 style="margin:0">${esc(n)}</h3>${d.name_en ? `<div class="sub ltr" style="text-align:right">${esc(d.name_en)}</div>` : ''}</div>
       <div class="cl-bal big"><span>${!gl.length ? 'مفيش حركات لسه' : Math.abs(b) < 0.005 ? 'مسدد بالكامل' : b > 0 ? 'المستحق له' : 'رصيد مدين لنا'}</span><b class="${b > 0.005 ? 'due' : ''}">${num(fmt(Math.abs(b)))} <small>ر.س</small></b></div></div>
     <div class="cl-sec"><h4>البيانات</h4><div class="cl-kvs">
@@ -3730,12 +3738,12 @@ function openSupplierCard(n) {
       ${kv('الدولة / المدينة', [d.city, d.country].filter(Boolean).join(' – '))}${kv('البنك', d.bank_name, 1)}${kv('الآيبان', d.iban, 1)}${kv('السويفت', d.swift, 1)}
       ${kv('المسؤول', d.contact_name)}${d.email ? `<div class="cl-kv"><span>الإيميل</span><a class="ltr" href="mailto:${escA(d.email)}">${esc(d.email)}</a></div>` : ''}${kv('الجوال', d.phone, 1)}</div>
       ${d.notes ? `<div class="fbox" style="margin-top:8px;font-size:12.5px">${esc(d.notes)}</div>` : ''}</div>
-    ${showVat ? `<div class="cl-sec"><h4>فواتير وضريبة القيمة المضافة (مشتريات مُسلّمة له مقابل مبيعات للعملاء)</h4>
+    ${showVat ? `<div class="cl-sec"><h4>كشف ضريبة القيمة المضافة (مدين: مشتريات أعطيتها له / دائن: مبيعات للعملاء)</h4>
       ${spVatBoxHtml(vs, false)}
       ${isAdmin() ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px"><button class="btn ghost" id="sp-vat-p">${ic('plus')} فاتورة مشتريات أعطيتها له</button><button class="btn ghost" id="sp-vat-s">${ic('plus')} فاتورة مبيعات طلّعها لعميل</button></div>` : ''}
-      ${vDocsSorted.length ? `<div class="tbl-wrap" style="max-height:240px;overflow:auto"><table class="tbl"><thead><tr><th>النوع</th><th>التاريخ</th><th>رقم الفاتورة</th><th>المورد / العميل</th><th>الإجمالي</th><th>الضريبة 15%</th><th>ملاحظات</th>${isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>
-        ${vDocsSorted.map(x => `<tr><td><span class="tag ${x.kind === 'sale' ? 'ok' : 'td'}">${x.kind === 'sale' ? 'مبيعات' : 'مشتريات'}</span></td><td>${num(dmy(x.date))}</td><td><bdi>${esc(x.inv_no || '')}</bdi></td><td>${esc(x.party || '')}</td><td>${num(fmt(x.gross))}</td><td><b>${num(fmt(x.vat))}</b></td><td><span class="small" style="display:inline">${esc(x.notes || '')}</span></td>${isAdmin() ? `<td><button class="btn ghost" style="min-height:26px;padding:2px 8px;color:#b91c1c" data-vdel="${escA(x.id)}">حذف</button></td>` : ''}</tr>`).join('')}
-      </tbody></table></div>` : '<div class="muted" style="font-size:12px">مفيش فواتير مضافة في سجل الضريبة لسه.</div>'}
+      ${vDocsChrono.length ? `<div class="tbl-wrap" style="max-height:280px;overflow:auto"><table class="tbl"><thead><tr><th>التاريخ</th><th>رقم الفاتورة</th><th>البيان (المورد / العميل)</th><th>قيمة الفاتورة</th><th>مدين (ض. مشتريات)</th><th>دائن (ض. مبيعات)</th><th>رصيد الضريبة</th>${isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>
+        ${vDocsChrono.map(x => { const vt = Number(x.vat || 0), isSale = x.kind === 'sale'; vRun = r2(vRun + (isSale ? -vt : vt)); return `<tr><td>${num(dmy(x.date))}</td><td><bdi>${esc(x.inv_no || '')}</bdi></td><td><span class="tag ${isSale ? 'ok' : 'td'}" style="margin-left:4px">${isSale ? 'مبيعات' : 'مشتريات'}</span>${esc(x.party || '')}${x.notes ? `<span class="small">${esc(x.notes)}</span>` : ''}</td><td>${num(fmt(x.gross))}</td><td style="color:#0369a1;font-weight:700">${!isSale ? num(fmt(vt)) : ''}</td><td style="color:#b45309;font-weight:700">${isSale ? num(fmt(vt)) : ''}</td><td style="white-space:nowrap">${vBalHtml(vRun)}</td>${isAdmin() ? `<td><button class="btn ghost" style="min-height:26px;padding:2px 8px;color:#b91c1c" data-vdel="${escA(x.id)}">حذف</button></td>` : ''}</tr>`; }).join('')}
+      </tbody><tfoot><tr style="background:#f8fafc;font-weight:800"><td colspan="4">الإجمالي</td><td style="color:#0369a1">${num(fmt(vs.purchVat))}</td><td style="color:#b45309">${num(fmt(vs.salesVat))}</td><td style="white-space:nowrap">${vBalHtml(vRun)}</td>${isAdmin() ? '<td></td>' : ''}</tr></tfoot></table></div>` : '<div class="muted" style="font-size:12px">مفيش فواتير مضافة في سجل الضريبة لسه.</div>'}
     </div>` : ''}
     <div class="cl-sec"><h4>حركة الحساب</h4>${gl.length ? `<div class="tbl-wrap" style="max-height:300px;overflow:auto"><table class="tbl"><thead><tr><th>التاريخ</th><th>القيد</th><th>البيان</th><th>عليه (مدفوع)</th><th>له (فواتير)</th><th>الرصيد</th></tr></thead><tbody>
       ${gl.map(l => { run = r2(run - l.v); return `<tr><td>${num(dmy(l.date))}</td><td><bdi>${esc(l.label)}</bdi></td><td>${esc(l.desc)}</td><td>${l.v > 0 ? num(fmt(l.v)) : ''}</td><td>${l.v < 0 ? num(fmt(-l.v)) : ''}</td><td style="white-space:nowrap"><b>${Math.abs(run) < 0.005 ? '0.00' : (run > 0 ? 'له ' : 'لنا ') + num(fmt(Math.abs(run)))}</b></td></tr>`; }).join('')}
