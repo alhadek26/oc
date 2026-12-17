@@ -5246,7 +5246,7 @@ function brokerCalc() {
   const soldQty = B.sales.reduce((s, x) => s + fN(x.permits_qty), 0);
   const remQty = boughtQty - soldQty;
   const avgCost = remQty > 0 && invBal > 0 ? r2(invBal / remQty) : 4830;
-  const clientAccts = AX.list.filter(a => String(a.link || '').startsWith('client:') && a.code !== '1134').map(a => ({ code: a.code, name: a.name, bal: bal(a.code) })).filter(c => Math.abs(c.bal) > 0.005 || !/عامة/.test(c.name));
+  const clientAccts = AX.list.filter(a => String(a.link || '').startsWith('client:') && a.code !== '1134').map(a => ({ code: a.code, name: a.name, bal: bal(a.code) })).filter(c => Math.abs(c.bal) > 0.005 || !/مبيعات عامة/.test(c.name));
   const clientsTotal = r2(clientAccts.reduce((s, c) => s + c.bal, 0));
   const assetsTotal = r2(invBal + salehBal + clientsTotal + cashBal + bankBal);
   const netOnGround = r2(assetsTotal - supBal);
@@ -5284,7 +5284,7 @@ function brokerNetworkData() {
   });
   (B.collections || []).forEach(col => {
     const nm = col.client_name;
-    if (!nm || /عامة|صالح الحربي/.test(nm)) return;
+    if (!nm || /مبيعات عامة|صالح الحربي/.test(nm)) return;
     if (!map[nm] && !/صالح/.test(col.destination || '')) return;
     const c = ensure(nm);
     c.pays.push({ id: col.id, src: 'acct', date: col.date, amount: Number(col.amount || 0), destination: col.destination || '', notes: col.notes || '' });
@@ -5314,15 +5314,17 @@ function renderBNetHtml(d, f) {
     <div class="bnet-stem"></div>
     <div class="bnet-node hub" id="bnet-saleh-toggle" role="button" tabindex="0"><div class="bnet-row">
       <div><span class="tag ok">وسيط الفوترة والتحصيل</span> <b style="font-size:15.5px;margin-inline-start:6px">${esc(net.supName)} (1134)</b>
-        <div class="small" style="margin-top:4px">لنا عند صالح: <b style="color:#0369a1">${num(fmt(d.salehBal))} ر.س</b> · فواتير العملاء: <b>${num(fmt(net.totInvoiced))}</b> (${num(vs.sales.length)} فاتورة) · ضريبة مبيعات: <b>${num(fmt(vs.salesVat))}</b> · ${vTxt}</div></div>
+        <div class="small" style="margin-top:4px">لنا عند صالح: <b style="color:#0369a1">${num(fmt(d.salehBal))} ر.س</b> · المتبقي على العملاء: <b style="color:${net.totRem > 0.005 ? '#b45309' : '#15803d'}">${num(fmt(net.totRem))} ر.س</b> · فواتير العملاء: <b>${num(fmt(net.totInvoiced))}</b> (${num(vs.sales.length)} فاتورة) · ${vTxt}</div></div>
       <span class="btn primary" style="min-height:32px;padding:4px 12px;font-size:12.5px">${open ? '▲ إخفاء العملاء' : '▼ اضغط لعرض العملاء'} (${num(net.clients.length)})</span>
     </div></div>
     ${open ? `<div class="bnet-branches">
       ${net.clients.map(c => `<button type="button" class="bnet-branch" data-netcl="${escA(c.name)}">
         <div style="min-width:0"><b style="font-size:14px">${esc(c.name)}</b>
-          <div class="small">${num(c.invoices.length)} فاتورة · إجمالي ${num(fmt(c.invoiced))} ر.س · ضريبة ${num(fmt(c.vat))} · مسدد ${num(fmt(c.paid))}</div></div>
+          <div class="small">${num(c.invoices.length)} فاتورة · إجمالي ${num(fmt(c.invoiced))} ر.س · مسدد ${num(fmt(c.paid))}</div></div>
         <div style="display:flex;align-items:center;gap:10px">
-          <div style="text-align:left"><div class="small">المتبقي</div><b style="font-size:14.5px;color:${c.rem > 0.005 ? '#b45309' : '#15803d'}">${num(fmt(c.rem))} ر.س</b></div>
+          ${c.rem > 0.005
+            ? `<div style="text-align:left"><div class="small">المتبقي</div><b style="font-size:14.5px;color:#b45309">${num(fmt(c.rem))} ر.س</b></div>`
+            : `<span class="tag ok">✔ مقفول</span>`}
           <span class="tag td">كشف حساب ←</span>
         </div>
       </button>`).join('') || '<div class="empty">لا توجد فواتير مبيعات للعملاء بعد.</div>'}
@@ -5426,8 +5428,9 @@ function renderBDash() {
   if (f.tab === 'net') {
     tabBody = renderBNetHtml(d, f);
   } else if (f.tab === 'recv') {
+    const sGl = glLines('').filter(l => l.a === '1134'), sIn = sum(sGl.filter(l => l.v > 0), 'v'), sOut = -sum(sGl.filter(l => l.v < 0), 'v');
     const rows = [
-      { kind: 'وسيط تحصيل', name: 'مؤسسة صالح الحربي (1134)', bal: d.salehBal, note: 'وصل 103,379 − مدفوع للمورد 66,000' },
+      { kind: 'وسيط تحصيل', name: 'مؤسسة صالح الحربي (1134)', bal: d.salehBal, note: `وصل ${num(fmt(sIn))} − مدفوع للمورد ${num(fmt(sOut))}` },
       ...d.clientAccts.map(c => ({ kind: 'عميل آجل', name: `${c.name} (${c.code})`, bal: c.bal, note: ((S.db.clientCards || []).find(x => x.name === c.name)?.data?.notes) || '' })),
       { kind: 'نقدية', name: 'الصندوق (1111)', bal: d.cashBal, note: 'المتبقي من الكاش المباشر' },
       { kind: 'بنك', name: 'البنك (1112)', bal: d.bankBal, note: '' },
@@ -5555,7 +5558,7 @@ function openBBatch() {
   };
 }
 function openBSale() {
-  const d = brokerCalc(), cls = (S.db.settings.clients || []).filter(c => !/عامة/.test(c));
+  const d = brokerCalc(), cls = (S.db.settings.clients || []).filter(c => !/مبيعات عامة/.test(c));
   openSheet(`<h3>بيع فسوح</h3>
     <div class="sub" style="margin:-6px 0 12px">المتاح في الرصيد الآن: <b>${num(d.remQty)}</b> فسح (متوسط تكلفة ${num(fmt(d.avgCost))} ر.س)</div>
     <form class="form" id="bs-f">
