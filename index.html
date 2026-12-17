@@ -3417,7 +3417,7 @@ function salehMergedEvents(vs, gl) {
     sub: l.memo && !String(l.desc || '').includes(l.memo) ? l.memo : '', dr: 0, cr: l.v
   }));
   ev.sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || a.o - b.o || String(a.ref || '').localeCompare(String(b.ref || '')));
-  const totSales = vs.salesGross, totIn = sum(inflows, 'cr'), uncolSales = r2(totSales - totIn);
+  const totSales = vs.salesGross, totIn = sum(inflows, 'v'), uncolSales = r2(totSales - totIn);
   const totOut = sum(outs, l => -l.v), netWithSaleh = r2(totIn - totOut);
   return { ev, inflows, outs, totSales, totIn, uncolSales, totOut, netWithSaleh };
 }
@@ -3446,7 +3446,7 @@ function salehLedgerReport(a, code, supName, sd, vs, cur, op, dr, cr, cl, from, 
   const strip = `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2mm 0 5mm;break-inside:avoid">
     ${sBox('#f0f9ff', '#bae6fd', 'فواتير المبيعات الصادرة', num(fmt(m.totSales)), `${num(vs.sales.length)} فاتورة للعملاء`, '#0369a1')}
     ${sBox('#f0fdf4', '#bbf7d0', 'التحصيلات الواصلة لصالح', num(fmt(m.totIn)), `باقي من الفواتير: ${num(fmt(m.uncolSales))}`, '#15803d')}
-    ${sBox('#fefce8', '#fde68a', 'المتبقي لنا عند صالح الآن', num(fmt(Math.abs(m.netWithSaleh))), `بعد سداد ${num(fmt(m.totOut))} للمورد`, m.netWithSaleh >= 0 ? '#b45309' : '#b91c1c')}
+    ${sBox('#f0fdf4', '#86efac', 'لنا عند مؤسسة صالح الآن', num(fmt(Math.abs(m.netWithSaleh))), m.netWithSaleh >= 0 ? `لنا عنده · بعد سداد ${num(fmt(m.totOut))} للمورد` : 'مستحق له', m.netWithSaleh >= 0 ? '#15803d' : '#b91c1c')}
     ${sBox('#f8fafc', '#cbd5e1', 'موقف الضريبة', vatLbl, vatSub, vatCol)}
   </div>`;
   const purchNet = r2(vs.purchGross - vs.purchVat);
@@ -3455,7 +3455,6 @@ function salehLedgerReport(a, code, supName, sd, vs, cur, op, dr, cr, cl, from, 
     `${esc(x.party || '')}${x.notes ? `<span class="sm">${esc(x.notes)}</span>` : ''}`,
     num(fmt(r2(Number(x.gross || 0) - Number(x.vat || 0)))), num(fmt(x.vat)), `<b>${num(fmt(x.gross))}</b>`
   ]);
-  const outRefs = m.outs.map(l => `#${l.ref || l.label} (${num(fmt(-l.v))})`).join(' + ');
   const hSec = t => `<h3 style="margin:6mm 0 2.5mm;font-size:11.5pt;color:#1b365d;border-bottom:1.5px solid #cbd5e1;padding-bottom:1.5mm">${t}</h3>`;
   const taxNote = vatDiff < -0.005
     ? `ضريبة المشتريات المُعطاة لصالح (${num(fmt(vs.purchVat))} ر.س) أعلى من ضريبة المبيعات التي أصدرها (${num(fmt(vs.salesVat))} ر.س) بفائض متاح قدره <b>${num(fmt(Math.abs(vatDiff)))} ر.س</b>.`
@@ -3470,7 +3469,6 @@ function salehLedgerReport(a, code, supName, sd, vs, cur, op, dr, cr, cl, from, 
       [{ h: 'م', c: 'c', w: '5%' }, { h: 'التاريخ', w: '10%' }, { h: 'المرجع / الفاتورة', w: '11%' }, { h: 'البيان (العميل / مصدر التحويل)' }, { h: 'فواتير مبيعات', c: 'n', w: '13%' }, { h: 'تحصيلات وصلت له', c: 'n', w: '13%' }, { h: 'الرصيد', c: 'n', w: '13%' }],
       rows, ['', '', '', 'الإجمالي', num(fmt(m.totSales)), num(fmt(m.totIn)), num(fmt(run))], 'ledger'
     ) : '<p>لا توجد فواتير أو تحصيلات بعد.</p>') +
-    `<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 12px;margin:3mm 0 2mm;font-size:9.5pt;break-inside:avoid"><b>التسوية المالية لحساب صالح:</b> وصل له <b>${num(fmt(m.totIn))}</b> ر.س − حوّل للمورد (${outRefs || '0.00'}) بإجمالي <b>${num(fmt(m.totOut))}</b> ر.س</div>` +
     rNet(m.netWithSaleh >= 0 ? `الصافي المتبقي لنا عند ${supName} الآن` : `المستحق لـ ${supName}`, Math.abs(m.netWithSaleh)) +
     hSec(`فواتير المشتريات المُسلّمة لصالح (${num(vs.purch.length)} فاتورة)`) +
     (pRows.length ? rTable(
@@ -3832,7 +3830,7 @@ function openSupplierCard(n, tab = 'stmt') {
     const strip = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:0 0 12px">
       ${hubBox('#f0f9ff', '#bae6fd', 'فواتير المبيعات الصادرة', num(fmt(m.totSales)), `${num(vs.sales.length)} فاتورة للعملاء`, '#0369a1')}
       ${hubBox('#f0fdf4', '#bbf7d0', 'التحصيلات الواصلة لصالح', num(fmt(m.totIn)), `باقي من الفواتير: ${num(fmt(m.uncolSales))}`, '#15803d')}
-      ${hubBox('#fefce8', '#fde68a', 'المتبقي لنا عند صالح الآن', num(fmt(Math.abs(m.netWithSaleh))), `بعد سداد ${num(fmt(m.totOut))} للمورد`, m.netWithSaleh >= 0 ? '#b45309' : '#b91c1c')}
+      ${hubBox('#f0fdf4', '#86efac', 'لنا عند مؤسسة صالح الآن', num(fmt(Math.abs(m.netWithSaleh))), m.netWithSaleh >= 0 ? `لنا عنده · بعد سداد ${num(fmt(m.totOut))} للمورد` : 'مستحق له', m.netWithSaleh >= 0 ? '#15803d' : '#b91c1c')}
       ${hubBox('#f8fafc', '#cbd5e1', 'موقف الضريبة', vLbl, vSub, vCol)}
     </div>`;
     let sRun = 0;
@@ -3842,7 +3840,6 @@ function openSupplierCard(n, tab = 'stmt') {
         ${m.ev.map(x => { sRun = r2(sRun + x.dr - x.cr); return `<tr><td>${num(dmy(x.date))}</td><td><bdi>${esc(x.ref || '—')}</bdi></td><td><span class="tag ${x.kind === 'sale' ? 'td' : 'ok'}" style="margin-left:4px">${x.kind === 'sale' ? 'فاتورة' : 'تحصيل'}</span><b>${esc(x.desc)}</b>${x.sub ? `<span class="small">${esc(x.sub)}</span>` : ''}</td><td style="color:#0369a1;font-weight:700">${x.dr ? num(fmt(x.dr)) : ''}</td><td style="color:#15803d;font-weight:700">${x.cr ? num(fmt(x.cr)) : ''}</td><td style="white-space:nowrap"><b>${num(fmt(sRun))}</b></td>${isAdmin() ? `<td>${x.kind === 'sale' ? `<button class="btn ghost" style="min-height:26px;padding:2px 8px;color:#b91c1c" data-vdel="${escA(x.id)}">حذف</button>` : ''}</td>` : ''}</tr>`; }).join('')}
       </tbody><tfoot><tr style="background:#f8fafc;font-weight:800"><td colspan="3">الإجمالي</td><td style="color:#0369a1">${num(fmt(m.totSales))}</td><td style="color:#15803d">${num(fmt(m.totIn))}</td><td>${num(fmt(sRun))}</td>${isAdmin() ? '<td></td>' : ''}</tr></tfoot></table></div>`
       : '<div class="muted" style="font-size:12px">لا توجد فواتير مبيعات أو تحصيلات بعد.</div>'}
-      <div class="fbox" style="margin-top:8px;font-size:12.5px"><b>التسوية المالية:</b> وصل لحساب صالح <b>${num(fmt(m.totIn))}</b> ر.س − حوّل للمورد (الطوب المميز) <b>${num(fmt(m.totOut))}</b> ر.س (${m.outs.map(l => `#${esc(l.ref || l.label)}`).join('، ') || '—'}) = <b>المتبقي لنا عند صالح الآن: ${num(fmt(m.netWithSaleh))} ر.س</b></div>
     </div>`;
     const purchList = spVatChrono(vs.purch), pGrossT = sum(purchList, 'gross'), pVatT = sum(purchList, 'vat'), pNetT = r2(pGrossT - pVatT);
     const purchHtml = `<div class="cl-sec">
