@@ -733,6 +733,17 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 .freceipt{margin-top:12px;background:rgba(241,244,248,.9);border-radius:14px;padding:12px;text-align:center;color:var(--muted);font-size:13px}
 .freceipt img{max-width:100%;max-height:60vh;border-radius:10px;display:block;margin:auto}
 .fs-tbl input{width:100%;min-width:80px;border:1px solid #d9dde5;background:#fff;border-radius:9px;padding:6px 8px;font-size:13px}
+.bnet-wrap{display:flex;flex-direction:column;gap:8px}
+.bnet-node{border:1px solid #d9dde5;border-radius:14px;padding:12px 16px;background:#fff;transition:all .18s}
+.bnet-node.sup{background:linear-gradient(135deg,#f8fafc,#fff);border-color:#cbd5e1}
+.bnet-node.hub{cursor:pointer;border:2px solid #0284c7;background:linear-gradient(135deg,#f0f9ff,#fff)}
+.bnet-node.hub:hover{box-shadow:0 6px 18px rgba(2,132,199,.14);transform:translateY(-1px)}
+.bnet-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.bnet-stem{width:2px;height:18px;background:#94a3b8;margin-inline-start:26px}
+.bnet-branches{margin-inline-start:26px;padding-inline-start:22px;border-inline-start:2px solid #94a3b8;display:flex;flex-direction:column;gap:8px}
+.bnet-branch{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:right;cursor:pointer;border:1px solid #d9dde5;border-radius:12px;padding:10px 14px;background:#fff;transition:all .15s}
+.bnet-branch:hover{border-color:#0284c7;background:#f8fafc;box-shadow:0 3px 10px rgba(15,23,42,.06)}
+.bnet-branch::before{content:"";position:absolute;inset-inline-start:-22px;top:50%;width:20px;height:2px;background:#94a3b8}
 .fs-tbl input[type=checkbox]{width:18px;min-width:0;height:18px}
 .fs-tbl input.warn{border-color:var(--orange);background:#fff7ed}
 .fcount{width:120px;border:1px solid #d9dde5;background:#fff;border-radius:9px;padding:6px 8px}
@@ -1509,18 +1520,32 @@ function clientOpenItems(prj = S.project, to = '') {
   man.forEach(e => e.lines.forEach(l => { if (String((AX.byCode[l.a] || {}).link || '').startsWith('client:')) accts.add(l.a); }));
   accts.forEach(cl => {
     const o = byCl[cl] || { inv: [], name: (AX.byCode[cl] || {}).name || cl };
-    let open = 0, pool = 0;
+    let debits = [], pool = 0;
     byDate(man).forEach(e => e.lines.filter(l => l.a === cl).forEach(l => {
-      if (l.v > 0) { open = r2(open + l.v); return; }
+      if (l.v > 0) {
+        const isSale = e.lines.some(x => x.v < 0 && /^4/.test(x.a)) || /بيع|مبيعات|فسح/.test(String(e.desc || ''));
+        debits.push({ date: e.date, ref: e.ref || '', desc: e.desc || l.memo || '', am: l.v, rem: l.v, isSale });
+        return;
+      }
       let amt = -l.v;
       const hit = o.inv.find(x => x.gross > 0 && x.paid < x.gross && (String(e.desc) + ' ' + String(e.ref || '')).includes(x.i.number));
       if (hit) { const p = Math.min(amt, r2(hit.gross - hit.paid)); hit.paid = r2(hit.paid + p); amt = r2(amt - p); }
-      const fo = Math.min(amt, open); open = r2(open - fo); amt = r2(amt - fo);
+      for (const d of debits) {
+        if (amt <= 0.005) break;
+        if (d.rem > 0.005) { const fo = Math.min(amt, d.rem); d.rem = r2(d.rem - fo); amt = r2(amt - fo); }
+      }
       pool = r2(pool + amt);
     }));
     o.inv.forEach(x => { if (pool > 0 && x.gross > 0) { const p = Math.min(pool, r2(x.gross - x.paid)); x.paid = r2(x.paid + p); pool = r2(pool - p); } });
     o.inv.forEach(x => { const rem = r2(x.gross - x.paid); if (Math.abs(rem) > 0.005) rows.push({ i: x.i, paid: x.paid, rem }); });
-    if (open > 0.005) extra.push({ name: o.name, am: open });
+    let openRem = 0;
+    debits.forEach(d => {
+      if (d.rem > 0.005) {
+        if (d.isSale) extra.push({ name: o.name, am: d.rem, orig: d.am, date: d.date, ref: d.ref, desc: d.desc, isSale: true });
+        else openRem = r2(openRem + d.rem);
+      }
+    });
+    if (openRem > 0.005) extra.push({ name: o.name, am: openRem, isSale: false });
   });
   return { rows: byDate(rows.map(r => Object.assign(r, { date: r.i.date }))), extra };
 }
@@ -1999,7 +2024,7 @@ function renderHome() {
   people().forEach(p => { const b = balance(p); if (b.bal < -0.005) dueItems.push({ c: 'amber', i: 'user', tt: p, ss: 'صرف من جيبه زيادة عن عهدته', am: -b.bal }); });
   const recvItems = [], { rows: openInv, extra: openExtra } = clientOpenItems();
   openInv.forEach(x => recvItems.push({ c: 'blue', i: 'file', tt: x.i.client || 'عميل', ss: `${x.i.kind} ${x.i.number} – ${dmy(x.i.date)}${x.paid > 0.005 ? ` (محصّل ${fmt(x.paid)})` : ''}`, am: x.rem }));
-  openExtra.forEach(x => recvItems.push({ c: 'blue', i: 'file', tt: x.name, ss: 'رصيد سابق (أرصدة افتتاحية)', am: x.am }));
+  openExtra.forEach(x => recvItems.push({ c: 'blue', i: 'file', tt: x.name, ss: x.isSale ? (x.desc || 'مبيعات فسوح آجلة') : 'رصيد سابق (أرصدة افتتاحية)', am: x.am }));
   people().forEach(p => { const b = balance(p); if (b.bal > 0.005) recvItems.push({ c: 'green', i: 'wallet', tt: p, ss: 'المتبقي في عهدته', am: b.bal }); });
   const item = x => `<div class="item"><span class="ic ${x.c}">${ic(x.i)}</span><div style="min-width:0"><div class="tt">${esc(x.tt)}</div><div class="ss">${esc(x.ss)}</div></div><div class="am">${num(fmt(x.am))}</div></div>`;
 
@@ -2709,6 +2734,7 @@ function reportHtml(R) {
   if (R.k === 'explist') return expListReport(R);
   if (R.k === 'cat') return catStatement(R.cat, R.from, R.to, R.prj);
   if (R.k === 'cstmt') return clientStatement(R.name, R.lang, R.to);
+  if (R.k === 'netclient') return netClientReport(R.name);
   if (R.k === 'custody') return custodyReport(R.p, R.prj);
   if (R.k === 'expenses') return expensesReport(R.prj);
   if (R.k === 'vat') return vatReport(R.from, R.to, R.prj);
@@ -3562,13 +3588,15 @@ function clientStatement(name, lang, to) {
     const m = gr[0], acct = companyAcct(m.collectedMethod || 'تحويل'), amt = sum(gr, x => sign(x) * x.total);
     ev.push({ date: m.collectedDate || m.date, o: 1, ref: m.collectedRef || '', d: `<b>${T('تحويل بنكي مستلم – ' + acctName(acct), 'Bank transfer received - ' + bankEn(acct))}</b><span class="sm">${T('سداد الفواتير', 'Settles invoice' + (gr.length > 1 ? 's' : ''))} ${gr.map(x => num(esc(invShort(x.number)))).join(' + ')}</span>`, dr: 0, cr: amt });
   });
-  // manual entries on the customer account (opening balances, receipts)
+  // manual entries on the customer account (opening balances, permit sales, receipts)
   manualEntries('').filter(e => e.date <= to).forEach(e => e.lines.filter(l => l.a === cl).forEach(l => {
-    const money = e.lines.find(x => x !== l && x.v > 0 && /^111/.test(x.a));
+    const money = e.lines.find(x => x !== l && x.v > 0 && (/^111/.test(x.a) || x.a === '1134'));
+    const isRevSale = l.v > 0 && (e.lines.some(x => x.v < 0 && /^4/.test(x.a)) || /بيع|مبيعات|فسح/.test(String(e.desc || '')));
     const refs = (String(e.desc).match(/(SEAB-INV-[\w-]+|INV\.SV \d+-\d+)/g) || []).map(x => /SEAB/.test(x) ? invShort(x) : x);
     let d;
-    if (l.v > 0 && !money) d = `<b>${T('رصيد افتتاحي', 'Opening balance')}</b><span class="sm">${esc(en ? String(l.memo || e.desc).replace(/\s*و(?=[A-Za-z])/g, ' and ') : (l.memo || e.desc))}</span>`;
-    else if (money) d = `<b>${T('تحويل بنكي مستلم – ' + acctName(money.a), 'Bank transfer received - ' + bankEn(money.a))}</b>${refs.length ? `<span class="sm">${T('سداد', 'Settles')} ${refs.map(x => num(esc(x))).join(' + ')}${/جزئي/.test(e.desc) ? T(' (جزئي)', ' (part)') : ''}</span>` : `<span class="sm">${esc(e.desc)}</span>`}`;
+    if (isRevSale) d = `<b>${esc(e.desc || T('مبيعات فسوح', 'Permit sales'))}</b>${l.memo && !String(e.desc || '').includes(l.memo) ? `<span class="sm">${esc(l.memo)}</span>` : ''}`;
+    else if (l.v > 0 && !money) d = `<b>${T('رصيد افتتاحي', 'Opening balance')}</b><span class="sm">${esc(en ? String(l.memo || e.desc).replace(/\s*و(?=[A-Za-z])/g, ' and ') : (l.memo || e.desc))}</span>`;
+    else if (money) d = `<b>${money.a === '1134' ? T('تحصيل مستلم – ' + acctName(money.a), 'Collection received - ' + acctName(money.a)) : T('تحويل بنكي مستلم – ' + acctName(money.a), 'Bank transfer received - ' + bankEn(money.a))}</b>${refs.length ? `<span class="sm">${T('سداد', 'Settles')} ${refs.map(x => num(esc(x))).join(' + ')}${/جزئي/.test(e.desc) ? T(' (جزئي)', ' (part)') : ''}</span>` : `<span class="sm">${esc(e.desc)}</span>`}`;
     else d = `<b>${esc(e.desc)}</b>`;
     ev.push({ date: e.date, o: l.v > 0 ? 0 : 1, ref: e.ref || '', d, dr: l.v > 0 ? l.v : 0, cr: l.v < 0 ? -l.v : 0 });
   }));
@@ -3581,7 +3609,10 @@ function clientStatement(name, lang, to) {
   // ageing by invoice date as at the statement date
   const bk = [0, 0, 0, 0, 0], age = d => Math.round((new Date(to) - new Date(d)) / 864e5);
   open.forEach(x => { const a = age(x.i.date); bk[a <= 30 ? 0 : a <= 60 ? 1 : a <= 90 ? 2 : a <= 180 ? 3 : 4] += x.rem; });
-  extra.filter(x => x.name === name).forEach(x => (bk[4] += x.am));
+  extra.filter(x => x.name === name).forEach(x => {
+    if (x.isSale && x.date) { const a = age(x.date); bk[a <= 30 ? 0 : a <= 60 ? 1 : a <= 90 ? 2 : a <= 180 ? 3 : 4] += x.am; }
+    else bk[4] += x.am;
+  });
   const fmtD = d => en ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : dmy(d);
   const title = en ? `${esc(card.name_en || name)} Account Statement` : `كشف حساب – ${esc(name)}`;
   const head = (B && B.en ? `<div class="b-names"><b>${esc(B.en)}</b>${B.short ? `<span>${esc(B.short)}</span>` : ''}</div>` : `<div class="b-names"><b>${esc(en ? (co.nameEn || CO()) : (co.name || CO()))}</b></div>`) +
@@ -3590,7 +3621,9 @@ function clientStatement(name, lang, to) {
   const ageT = rTable([{ h: '' }, { h: T('0–30 يوم', '0-30 days'), c: 'n' }, { h: T('31–60 يوم', '31-60 days'), c: 'n' }, { h: T('61–90 يوم', '61-90 days'), c: 'n' }, { h: T('91–180 يوم', '91-180 days'), c: 'n' }, { h: T('أكثر من 180', 'Over 180 days'), c: 'n' }, { h: T('الإجمالي', 'Total'), c: 'n' }],
     [[`<b>${T('المستحق', 'Outstanding')}</b>`].concat(bk.map(v => num(fmt(v))), [`<b>${num(fmt(sum(bk, v => v)))}</b>`])]);
   const notes = open.map(x => { const i = x.i, due = dueOf(i), part = Math.abs(x.rem - sign(i) * i.total) > 0.005;
-    return `<li><b>${num(esc(i.number))}</b> | ${T('قيمة الفاتورة', 'Invoice value')}: ${num(fmt(i.total))}${part ? ` | ${T('المتبقي', 'Outstanding')}: ${num(fmt(x.rem))}` : ''} | ${T('بتاريخ', 'Dated')} ${num(dmy(i.date))}${due ? ` | ${T('تستحق', 'Due')} ${num(dmy(due))}${due < to ? ` <b>(${T('متأخرة', 'overdue')})</b>` : ''}` : ''}${i.po ? ` | ${T('أمر الشراء', 'PO#')} ${num(esc(i.po))}` : ''}${i.items ? ` | ${esc(i.items)}` : ''}.</li>`; }).join('');
+    return `<li><b>${num(esc(i.number))}</b> | ${T('قيمة الفاتورة', 'Invoice value')}: ${num(fmt(i.total))}${part ? ` | ${T('المتبقي', 'Outstanding')}: ${num(fmt(x.rem))}` : ''} | ${T('بتاريخ', 'Dated')} ${num(dmy(i.date))}${due ? ` | ${T('تستحق', 'Due')} ${num(dmy(due))}${due < to ? ` <b>(${T('متأخرة', 'overdue')})</b>` : ''}` : ''}${i.po ? ` | ${T('أمر الشراء', 'PO#')} ${num(esc(i.po))}` : ''}${i.items ? ` | ${esc(i.items)}` : ''}.</li>`; }).concat(
+    extra.filter(x => x.name === name && x.isSale).map(x => `<li><b>${num(esc(x.ref || '—'))}</b> | ${esc(x.desc)} | ${T('المتبقي', 'Outstanding')}: ${num(fmt(x.am))} | ${T('بتاريخ', 'Dated')} ${num(dmy(x.date))}.</li>`)
+  ).join('');
   return `<div class="cst ${en ? 'en' : ''}" ${en ? 'dir="ltr"' : ''}>${head}
     ${rTable(cols, rows, ['', '', '', `<b>${T('الإجمالي', 'TOTAL')}</b>`, num(fmt(sum(ev, 'dr'))), num(fmt(sum(ev, 'cr'))), num(fmt(run))], 'ledger')}
     <h2>${T(`أعمار الرصيد المستحق حتى ${dmy(to)}`, `AGEING OF OUTSTANDING BALANCE AS AT ${dmy(to)}`)}</h2>${ageT}
@@ -3750,7 +3783,7 @@ function openSupplierCard(n) {
       </tbody></table></div>` : `<div class="muted" style="font-size:12px">مفيش حركات على حساب المورد ده لسه.${isAdmin() ? ' سجّل فاتورته بقيد يومية أو دفعته بسند صرف من الأزرار تحت.' : ''}</div>`}</div>
     <div class="cl-sec"><h4>الملفات والكشوف</h4><div id="sp-files" class="muted" style="font-size:12px">جاري التحميل…</div>
       ${isAdmin() ? `<label class="btn ghost" style="margin-top:8px;cursor:pointer">${ic('plus')} إرفاق ملف (كشف حساب، فاتورة، عقد…)<input type="file" id="sp-up" hidden accept=".pdf,image/*,.xlsx,.xls,.doc,.docx"></label>` : ''}</div>
-    <div class="foot">${isAdmin() ? `<button class="btn primary" id="sp-pay">سند صرف له</button><button class="btn ghost" id="sp-bill">قيد فاتورة مورد</button><button class="btn ghost" id="sp-edit">تعديل البيانات</button>` : ''}${canLedger() && gl.length ? '<button class="btn ghost" id="sp-ledger">طباعة كشف الحساب</button>' : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+    <div class="foot">${isAdmin() ? `<button class="btn primary" id="sp-pay">سند صرف له</button><button class="btn ghost" id="sp-bill">قيد فاتورة مورد</button><button class="btn ghost" id="sp-edit">تعديل البيانات</button>` : ''}${showVat ? '<button class="btn ghost" id="sp-net">شبكة العملاء والفواتير</button>' : ''}${canLedger() && gl.length ? '<button class="btn ghost" id="sp-ledger">طباعة كشف الحساب</button>' : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
   const drawFiles = async () => {
     const box = $('#sp-files'); if (!box) return;
     try {
@@ -3775,6 +3808,7 @@ function openSupplierCard(n) {
   if ($('#sp-edit')) $('#sp-edit').onclick = () => openSupplierEdit(n);
   if ($('#sp-pay')) $('#sp-pay').onclick = () => { if (!code) return toast('المورد ملوش حساب في الشجرة'); openVForm('صرف', null, { party: code, name: n, desc: 'سداد إلى ' + n }); };
   if ($('#sp-bill')) $('#sp-bill').onclick = () => { if (!code) return toast('المورد ملوش حساب في الشجرة'); openEntry(null, { desc: 'فاتورة مورد – ' + n, lines: [{ a: '', v: 0, memo: '' }, { a: linkCode('sys:vat_in'), v: 0, memo: 'ضريبة المدخلات' }, { a: code, v: 0, memo: n }] }); };
+  if ($('#sp-net')) $('#sp-net').onclick = () => { closeSheet(); S.view = 'bdash'; S.filters.bdash = Object.assign({}, S.filters.bdash, { tab: 'net', netOpen: true }); render(true); window.scrollTo({ top: 0 }); };
   if ($('#sp-ledger')) $('#sp-ledger').onclick = () => { closeSheet(); S.view = 'reports'; S.report = { k: 'ledger', code, from: '', to: '', prj: '' }; render(true); window.scrollTo({ top: 0 }); };
 }
 function openSupplierEdit(n) {
@@ -3794,6 +3828,7 @@ function openSupplierEdit(n) {
     SP_FIELDS.forEach(([k]) => { const v = f[k].value.trim(); if (v) data[k] = v; });
     if (prev.vat_tracker) data.vat_tracker = true;
     if (Array.isArray(prev.vat_docs) && prev.vat_docs.length) data.vat_docs = prev.vat_docs;
+    if (Array.isArray(prev.net_pays) && prev.net_pays.length) data.net_pays = prev.net_pays;
     const btn = $('#sp-save'); btn.disabled = true; btn.textContent = 'جاري الحفظ…';
     try {
       const saved = await apiCall({ action: 'saveSupplierCard', name, data });
@@ -3883,7 +3918,10 @@ function openClientCard(n) {
     ${(d.contacts || []).length ? `<div class="cl-sec"><h4>جهات الاتصال</h4><div class="tbl-wrap"><table class="tbl"><thead><tr><th>الاسم</th><th>الدور</th><th>الإيميل</th><th>الجوال</th><th>نسخة في الفواتير</th></tr></thead><tbody>
       ${d.contacts.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.role || '')}</td><td>${x.email ? `<a class="ltr" href="mailto:${escA(x.email)}">${esc(x.email)}</a>` : ''}</td><td class="ltr">${esc(x.phone || '')}</td><td>${x.cc ? '✓' : ''}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
     <div class="cl-sec"><h4>الفواتير المفتوحة</h4>${open.length || extra.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الفاتورة</th><th>التاريخ</th><th>الاستحقاق</th><th>القيمة</th><th>المتبقي</th><th>الحالة</th></tr></thead><tbody>
-      ${extra.map(x => `<tr><td colspan="4">رصيد سابق (أرصدة افتتاحية)</td><td><b>${num(fmt(x.am))}</b></td><td></td></tr>`).join('')}
+      ${extra.map(x => x.isSale
+        ? `<tr><td><bdi>${esc(x.ref || '—')}</bdi></td><td>${num(dmy(x.date))}</td><td>—</td><td>${num(fmt(x.orig || x.am))}</td><td><b>${num(fmt(x.am))}</b></td><td><span class="tag">مبيعات فسوح</span></td></tr>`
+        : `<tr><td colspan="4">رصيد سابق (أرصدة افتتاحية)</td><td><b>${num(fmt(x.am))}</b></td><td></td></tr>`
+      ).join('')}
       ${open.map(x => { const dd = days ? isoD(new Date(new Date(x.i.date).getTime() + days * 864e5)) : '', late = dd && dd < today ? Math.round((new Date(today) - new Date(dd)) / 864e5) : 0;
         return `<tr><td><bdi>${esc(x.i.number)}</bdi></td><td>${num(dmy(x.i.date))}</td><td>${dd ? num(dmy(dd)) : '—'}</td><td>${num(fmt(sign(x.i) * x.i.total))}</td><td><b>${num(fmt(x.rem))}</b></td><td>${late ? `<span class="tag no">متأخرة ${num(late)} يوم</span>` : dd ? '<span class="tag">لم تستحق</span>' : ''}</td></tr>`; }).join('')}
       </tbody></table></div>` : '<div class="muted" style="font-size:12px">مفيش فواتير مفتوحة</div>'}</div>
@@ -5142,9 +5180,155 @@ async function bMutate(fn, args, okMsg) {
   await boot(true);
   if (okMsg) toast(okMsg);
 }
+function brokerSalehName() {
+  const hit = (S.db.supplierCards || []).find(c => c.data && c.data.vat_tracker);
+  return hit ? hit.name : 'مؤسسة صالح الحربي';
+}
+function brokerNetworkData() {
+  const supName = brokerSalehName(), sd = spCard(supName).data || {}, vs = spVatSummary(supName), B = BD();
+  const map = {}, ensure = nm => (map[nm] = map[nm] || { name: nm, invoices: [], invoiced: 0, vat: 0, pays: [], paid: 0, rem: 0 });
+  vs.sales.forEach(x => {
+    const c = ensure(x.party || 'عميل غير محدد');
+    c.invoices.push(x); c.invoiced = r2(c.invoiced + Number(x.gross || 0)); c.vat = r2(c.vat + Number(x.vat || 0));
+  });
+  (sd.net_pays || []).forEach(p => {
+    if (!p.party) return;
+    const c = ensure(p.party);
+    c.pays.push({ id: p.id, src: 'hist', date: p.date, amount: Number(p.amount || 0), destination: p.destination || supName, notes: p.notes || '' });
+    c.paid = r2(c.paid + Number(p.amount || 0));
+  });
+  (B.collections || []).forEach(col => {
+    const nm = col.client_name;
+    if (!nm || /عامة|صالح الحربي/.test(nm)) return;
+    if (!map[nm] && !/صالح/.test(col.destination || '')) return;
+    const c = ensure(nm);
+    c.pays.push({ id: col.id, src: 'acct', date: col.date, amount: Number(col.amount || 0), destination: col.destination || '', notes: col.notes || '' });
+    c.paid = r2(c.paid + Number(col.amount || 0));
+  });
+  const clients = Object.values(map).map(c => { c.rem = r2(c.invoiced - c.paid); return c; })
+    .sort((a, b) => b.rem - a.rem || b.invoiced - a.invoiced || a.name.localeCompare(b.name, 'ar'));
+  return { supName, vs, clients, totInvoiced: sum(clients, 'invoiced'), totPaid: sum(clients, 'paid'), totRem: sum(clients, 'rem') };
+}
+function netClientEvents(name) {
+  const net = brokerNetworkData(), cl = net.clients.find(x => x.name === name) || { name, invoices: [], pays: [], invoiced: 0, vat: 0, paid: 0, rem: 0 };
+  const ev = [];
+  cl.invoices.forEach(x => ev.push({ o: 0, kind: 'inv', date: x.date || '', ref: x.inv_no || '', desc: `فاتورة مبيعات ضريبية${x.notes ? ' – ' + x.notes : ''}`, dr: Number(x.gross || 0), cr: 0, vat: Number(x.vat || 0) }));
+  cl.pays.forEach(p => ev.push({ o: 1, kind: 'pay', src: p.src, id: p.id, date: p.date || '', ref: p.src === 'acct' ? 'تحصيل' : 'سابق', desc: `سداد / تحويل إلى ${p.destination || net.supName}${p.notes ? ' – ' + p.notes : ''}`, dr: 0, cr: Number(p.amount || 0) }));
+  ev.sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.o - b.o || String(a.ref).localeCompare(String(b.ref)));
+  return { net, cl, ev };
+}
+function renderBNetHtml(d, f) {
+  const net = brokerNetworkData(), open = f.netOpen !== false, vs = net.vs;
+  const vTxt = vs.diff > 0.005 ? `مستحق ${num(fmt(vs.diff))}` : vs.diff < -0.005 ? `فائض ${num(fmt(Math.abs(vs.diff)))}` : 'متعادل';
+  return `<div class="bnet-wrap">
+    <div class="bnet-node sup"><div class="bnet-row">
+      <div><span class="tag td">المورد الأساسي</span> <b style="font-size:14.5px;margin-inline-start:6px">${esc(d.supName)}</b>
+        <div class="small">فواتير مشتريات: ${num(fmt(vs.purchGross))} ر.س (ضريبة ${num(fmt(vs.purchVat))}) · المتبقي للمورد: <b style="color:${d.supBal > 0.005 ? '#b91c1c' : '#15803d'}">${num(fmt(d.supBal))} ر.س</b></div></div>
+      <span class="tag ${d.supBal <= 0.005 ? 'ok' : 'no'}">${d.supBal <= 0.005 ? 'مقفول' : 'له ' + num(fmt(d.supBal))}</span>
+    </div></div>
+    <div class="bnet-stem"></div>
+    <div class="bnet-node hub" id="bnet-saleh-toggle" role="button" tabindex="0"><div class="bnet-row">
+      <div><span class="tag ok">وسيط الفوترة والتحصيل</span> <b style="font-size:15.5px;margin-inline-start:6px">${esc(net.supName)} (1134)</b>
+        <div class="small" style="margin-top:4px">لنا عند صالح: <b style="color:#0369a1">${num(fmt(d.salehBal))} ر.س</b> · فواتير العملاء: <b>${num(fmt(net.totInvoiced))}</b> (${num(vs.sales.length)} فاتورة) · ضريبة مبيعات: <b>${num(fmt(vs.salesVat))}</b> · ${vTxt}</div></div>
+      <span class="btn primary" style="min-height:32px;padding:4px 12px;font-size:12.5px">${open ? '▲ إخفاء العملاء' : '▼ اضغط لعرض العملاء'} (${num(net.clients.length)})</span>
+    </div></div>
+    ${open ? `<div class="bnet-branches">
+      ${net.clients.map(c => `<button type="button" class="bnet-branch" data-netcl="${escA(c.name)}">
+        <div style="min-width:0"><b style="font-size:14px">${esc(c.name)}</b>
+          <div class="small">${num(c.invoices.length)} فاتورة · إجمالي ${num(fmt(c.invoiced))} ر.س · ضريبة ${num(fmt(c.vat))} · مسدد ${num(fmt(c.paid))}</div></div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="text-align:left"><div class="small">المتبقي</div><b style="font-size:14.5px;color:${c.rem > 0.005 ? '#b45309' : '#15803d'}">${num(fmt(c.rem))} ر.س</b></div>
+          <span class="tag td">كشف حساب ←</span>
+        </div>
+      </button>`).join('') || '<div class="empty">لا توجد فواتير مبيعات للعملاء بعد.</div>'}
+    </div>` : ''}
+  </div>`;
+}
+function openNetClientStmt(name) {
+  const { cl, ev } = netClientEvents(name);
+  let run = 0;
+  const rowsHtml = ev.map(x => {
+    run = r2(run + x.dr - x.cr);
+    const del = x.kind === 'pay' && isAdmin() ? `<button class="btn ghost" style="min-height:24px;padding:2px 8px;color:#b91c1c" data-ncdel="${x.src}" data-ncid="${escA(x.id)}">حذف</button>` : '';
+    return `<tr><td>${num(dmy(x.date))}</td><td><bdi>${esc(x.ref || '—')}</bdi></td><td>${esc(x.desc)}</td><td style="color:#0369a1;font-weight:700">${x.dr ? num(fmt(x.dr)) : ''}</td><td style="color:#15803d;font-weight:700">${x.cr ? num(fmt(x.cr)) : ''}</td><td style="white-space:nowrap"><b>${num(fmt(run))}</b></td>${isAdmin() ? `<td>${del}</td>` : ''}</tr>`;
+  }).join('');
+  openSheet(`<div class="cl-head"><span class="cl-av lg">${esc(name.trim().slice(0, 1))}</span><div style="min-width:0"><h3 style="margin:0">${esc(name)}</h3><div class="sub">كشف حساب فواتير مؤسسة صالح الحربي والسدادات</div></div>
+      <div class="cl-bal big"><span>المتبقي</span><b class="${cl.rem > 0.005 ? 'due' : ''}">${num(fmt(cl.rem))} <small>ر.س</small></b></div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 12px">
+      <div class="fbox"><span class="small">إجمالي الفواتير (${num(cl.invoices.length)})</span><b style="font-size:17px">${num(fmt(cl.invoiced))} ر.س</b></div>
+      <div class="fbox"><span class="small">المسدد / المحوّل (${num(cl.pays.length)})</span><b style="font-size:17px;color:#15803d">${num(fmt(cl.paid))} ر.س</b></div>
+      <div class="fbox"><span class="small">المتبقي على العميل</span><b style="font-size:17px;color:${cl.rem > 0.005 ? '#b91c1c' : '#15803d'}">${num(fmt(cl.rem))} ر.س</b></div>
+    </div>
+    ${ev.length ? `<div class="tbl-wrap" style="max-height:300px;overflow:auto"><table class="tbl"><thead><tr><th>التاريخ</th><th>المرجع</th><th>البيان</th><th>مدين (فواتير)</th><th>دائن (سدادات)</th><th>الرصيد</th>${isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>${rowsHtml}</tbody>
+      <tfoot><tr style="background:#f8fafc;font-weight:800"><td colspan="3">الإجمالي</td><td style="color:#0369a1">${num(fmt(cl.invoiced))}</td><td style="color:#15803d">${num(fmt(cl.paid))}</td><td>${num(fmt(run))}</td>${isAdmin() ? '<td></td>' : ''}</tr></tfoot></table></div>` : '<div class="muted">لا توجد حركات لسه.</div>'}
+    <div class="foot">${canBrokerOp() ? `<button class="btn primary" id="nc-pay">${ic('plus')} تسجيل تحويل / سداد من العميل</button>` : ''}<button class="btn ghost" id="nc-print">${ic('print')} طباعة كشف الحساب</button><div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+  if ($('#nc-pay')) $('#nc-pay').onclick = () => openNetClientPay(name, cl.rem > 0.005 ? cl.rem : 0);
+  if ($('#nc-print')) $('#nc-print').onclick = () => { closeSheet(); S.view = 'reports'; S.report = { k: 'netclient', name }; render(true); window.scrollTo({ top: 0 }); };
+  $('#sheet').querySelectorAll('[data-ncdel]').forEach(bt => (bt.onclick = async () => {
+    if (!confirm('حذف السداد ده؟')) return;
+    try {
+      if (bt.dataset.ncdel === 'acct') {
+        await bMutate('delete_broker_record', { p_company_id: S.companyId, p_table: 'broker_collections', p_id: bt.dataset.ncid }, 'تم حذف السداد وتحديث حساب صالح والعميل');
+      } else {
+        const sup = brokerSalehName(), data = JSON.parse(JSON.stringify(spCard(sup).data || {}));
+        data.net_pays = (data.net_pays || []).filter(p => p.id !== bt.dataset.ncid);
+        const saved = await apiCall({ action: 'saveSupplierCard', name: sup, data });
+        const arr = S.db.supplierCards = S.db.supplierCards || [], i = arr.findIndex(c => c.name === sup);
+        if (i >= 0) arr[i] = saved; else arr.push(saved);
+        render(true); toast('تم حذف السداد');
+      }
+      openNetClientStmt(name);
+    } catch (e) { toast(e.message); }
+  }));
+}
+function openNetClientPay(name, defAmt) {
+  const supName = brokerSalehName();
+  openSheet(`<h3>تسجيل تحويل / سداد من ${esc(name)}</h3>
+    <form class="form" id="ncp-f">
+      <label>التاريخ *<input name="date" type="date" value="${todayIso()}" required></label>
+      <label>المبلغ *<input name="amount" type="number" min="0.01" step="0.01" value="${defAmt > 0 ? defAmt.toFixed(2) : ''}" required></label>
+      <label class="wide">نزل في حساب *<select name="destination"><option value="مؤسسة صالح الحربي" selected>حساب ${esc(supName)} (1134) — ينزل في حساب العميل وحساب صالح</option><option value="البنك">البنك (1112)</option><option value="الصندوق">الصندوق (كاش)</option></select></label>
+      <label class="wide">ملاحظات / مرجع التحويل<input name="notes" placeholder="مثلاً: حوالة بنكية"></label>
+      ${isAdmin() ? `<label class="check wide"><input type="checkbox" id="nc-post" checked> ترحيل التحويل محاسبياً على حساب صالح / البنك والعميل تلقائياً (أزِل العلامة فقط لو دفعة قديمة محسوبة مسبقاً ضمن الـ 103,379)</label>` : ''}
+    </form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="ncp-save">حفظ التحويل</button><button class="btn ghost" id="ncp-back">رجوع</button></div>`);
+  $('#ncp-back').onclick = () => openNetClientStmt(name);
+  $('#ncp-save').onclick = async () => {
+    const fm = $('#ncp-f'); if (!fm.reportValidity()) return;
+    const postAcct = !isAdmin() || ($('#nc-post') && $('#nc-post').checked);
+    const rec = { date: fm.elements.date.value, amount: r2(fm.elements.amount.value), destination: fm.elements.destination.value, notes: fm.elements.notes.value.trim() };
+    const done = fBusy($('#ncp-save'), 'جاري الحفظ…');
+    try {
+      if (postAcct) {
+        await bMutate('save_broker_collection', { p_company_id: S.companyId, p_record: Object.assign({ client_name: name }, rec) }, 'تم تسجيل التحويل وتحديث حساب العميل وحساب صالح');
+      } else {
+        const data = JSON.parse(JSON.stringify(spCard(supName).data || {}));
+        data.net_pays = Array.isArray(data.net_pays) ? data.net_pays : [];
+        data.net_pays.push(Object.assign({ id: 'np_' + Date.now().toString(36), party: name }, rec));
+        const saved = await apiCall({ action: 'saveSupplierCard', name: supName, data });
+        const arr = S.db.supplierCards = S.db.supplierCards || [], i = arr.findIndex(c => c.name === supName);
+        if (i >= 0) arr[i] = saved; else arr.push(saved);
+        render(true); toast('تم تسجيل التحويل في كشف العميل بالشبكة');
+      }
+      openNetClientStmt(name);
+    } catch (e) { done(); fErr(e.message); }
+  };
+}
+function netClientReport(name) {
+  const { net, cl, ev } = netClientEvents(name);
+  let run = 0;
+  const rows = ev.map((x, i) => { run = r2(run + x.dr - x.cr); return [i + 1, num(dmy(x.date)), `<bdi>${esc(x.ref || '—')}</bdi>`, esc(x.desc), x.dr ? num(fmt(x.dr)) : '', x.cr ? num(fmt(x.cr)) : '', num(fmt(run))]; });
+  return rHead(`كشف حساب عميل: ${name}`, periodTxt('', '', ev)) +
+    `<div class="r-meta" style="margin-top:-2mm"><div><span class="l">مُصدر الفواتير:</span><b>${esc(net.supName)}</b></div><div><span class="l">عدد الفواتير:</span><b>${num(cl.invoices.length)}</b></div><div><span class="l">عدد السدادات:</span><b>${num(cl.pays.length)}</b></div></div>` +
+    (rows.length ? rTable([{ h: 'م', c: 'c', w: '5%' }, { h: 'التاريخ', w: '11%' }, { h: 'المرجع', w: '13%' }, { h: 'البيان' }, { h: 'مدين (فواتير)', c: 'n', w: '13%' }, { h: 'دائن (سدادات)', c: 'n', w: '13%' }, { h: 'الرصيد', c: 'n', w: '14%' }],
+      rows, ['', '', '', 'الإجمالي', num(fmt(cl.invoiced)), num(fmt(cl.paid)), num(fmt(run))], 'ledger') : '<p>لا توجد حركات.</p>') +
+    rNet(cl.rem > 0.005 ? `المتبقي على ${name}` : 'الرصيد الختامي', Math.abs(run)) + rSigns(['المحاسب', 'المراجع', 'المدير العام']);
+}
 function renderBDash() {
-  const d = brokerCalc(), B = d.B, adm = isAdmin(), canOp = canBrokerOp();
-  const f = S.filters.bdash = S.filters.bdash || { tab: 'recv' };
+  const d = brokerCalc(), B = d.B, adm = isAdmin(), canOp = canBrokerOp(), net = brokerNetworkData();
+  const f = S.filters.bdash = S.filters.bdash || { tab: 'recv', netOpen: true };
+  if (f.netOpen === undefined) f.netOpen = true;
   const actions = canOp ? `<div class="toolbar" style="margin-bottom:14px">
     <button class="btn primary" id="b-add-batch">${ic('plus')} شراء فسوح</button>
     <button class="btn primary" style="background:#141414" id="b-add-sale">${ic('plus')} بيع فسوح</button>
@@ -5154,7 +5338,9 @@ function renderBDash() {
 
   const delBtn = (tbl, id) => adm ? `<button class="btn ghost" style="min-height:28px;padding:3px 9px;color:#b91c1c" data-bdel="${tbl}" data-bid="${escA(id)}">حذف</button>` : '';
   let tabBody = '';
-  if (f.tab === 'recv') {
+  if (f.tab === 'net') {
+    tabBody = renderBNetHtml(d, f);
+  } else if (f.tab === 'recv') {
     const rows = [
       { kind: 'وسيط تحصيل', name: 'مؤسسة صالح الحربي (1134)', bal: d.salehBal, note: 'وصل 103,379 − مدفوع للمورد 66,000' },
       ...d.clientAccts.map(c => ({ kind: 'عميل آجل', name: `${c.name} (${c.code})`, bal: c.bal, note: ((S.db.clientCards || []).find(x => x.name === c.name)?.data?.notes) || '' })),
@@ -5232,6 +5418,7 @@ function renderBDash() {
     <section class="card s12">
       ${fTabs(f.tab, [
         ['recv', 'الذمم والأرصدة'],
+        ['net', 'شبكة العملاء (صالح)', net.clients.length],
         ['batches', 'مشتريات الفسوح', B.batches.length],
         ['sales', 'مبيعات الفسوح', B.sales.length],
         ['cols', 'التحصيلات', B.collections.length],
@@ -5242,6 +5429,8 @@ function renderBDash() {
   </div>`;
 
   $('#view').querySelectorAll('[data-btab]').forEach(b => (b.onclick = () => { f.tab = b.dataset.btab; renderBDash(); }));
+  if ($('#bnet-saleh-toggle')) $('#bnet-saleh-toggle').onclick = () => { f.netOpen = !f.netOpen; renderBDash(); };
+  $('#view').querySelectorAll('[data-netcl]').forEach(b => (b.onclick = () => openNetClientStmt(b.dataset.netcl)));
   if ($('#b-add-batch')) $('#b-add-batch').onclick = openBBatch;
   if ($('#b-add-sale')) $('#b-add-sale').onclick = openBSale;
   if ($('#b-add-col')) $('#b-add-col').onclick = openBCollection;
