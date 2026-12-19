@@ -6166,7 +6166,14 @@ function openBBatch() {
   };
 }
 function openBSale() {
-  const d = brokerCalc(), cls = (S.db.settings.clients || []).filter(c => !/مبيعات عامة/.test(c));
+  const d = brokerCalc();
+  const hasHub = (S.db.supplierCards || []).some(c => c.data && c.data.vat_tracker);
+  const hubName = hasHub ? brokerSalehName() : '';
+  const rawCls = [...new Set((hasHub ? brokerNetworkData().clients.map(c => c.name) : [])
+    .concat(d.clientAccts.map(c => c.name), S.db.settings.clients || [])
+    .filter(c => c && !/مبيعات عامة/.test(c)))];
+  const hasFullYahya = rawCls.includes('شركة يحيى رده الحربي');
+  const cls = rawCls.filter(c => !(hasFullYahya && c === 'يحي الحربي'));
   openSheet(`<h3>بيع فسوح</h3>
     <div class="sub" style="margin:-6px 0 12px">المتاح في الرصيد الآن: <b>${num(d.remQty)}</b> فسح (متوسط تكلفة ${num(fmt(d.avgCost))} ر.س)</div>
     <form class="form" id="bs-f">
@@ -6176,6 +6183,8 @@ function openBSale() {
       <label>عدد الفسوح المباعة *<input name="permits_qty" type="number" min="1" max="${Math.max(1, d.remQty)}" step="1" value="1" required></label>
       <label>إجمالي مبلغ البيع *<input name="total_amount" type="number" min="0.01" step="0.01" placeholder="مثلاً: 5100" required></label>
       <label>الصنف<input name="item_name" value="فسح عمودي"></label>
+      ${hasHub ? `<label>رقم الفاتورة من ${esc(hubName)} (اختياري)<input name="inv_no" placeholder="مثلاً: INV30220"></label>
+      <label class="check wide"><input type="checkbox" name="link_saleh" checked> ربط تلقائي بفاتورة مبيعات في كشف حساب ${esc(hubName)} وشبكة العملاء (ضريبة 15% شاملة)</label>` : ''}
       <label class="wide">ملاحظات<input name="notes"></label>
     </form>
     <div class="err" id="form-err"></div>
@@ -6188,8 +6197,10 @@ function openBSale() {
         date: fm.elements.date.value, collection_mode: fm.elements.collection_mode.value,
         client_name: fm.elements.client_name.value.trim(), permits_qty: Number(fm.elements.permits_qty.value),
         total_amount: Number(fm.elements.total_amount.value), item_name: fm.elements.item_name.value.trim(),
+        inv_no: fm.elements.inv_no ? fm.elements.inv_no.value.trim() : '',
+        link_saleh: fm.elements.link_saleh ? fm.elements.link_saleh.checked : false,
         notes: fm.elements.notes.value.trim()
-      } }, 'تم تسجيل بيع الفسوح وحساب الربح');
+      } }, hasHub && fm.elements.link_saleh && fm.elements.link_saleh.checked ? `تم تسجيل بيع الفسوح وربطه بكشف ${hubName}` : 'تم تسجيل بيع الفسوح وحساب الربح');
       closeSheet();
     } catch (e) { done(); fErr(e.message); }
   };
