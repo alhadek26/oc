@@ -503,7 +503,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 .rcard label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 .rcard select,.rcard input{border:1px solid rgba(20,22,26,.12);background:#fff;border-radius:12px;padding:6px 10px;font-size:13px}
 .paper-wrap{padding:18px;overflow:auto;background:rgba(255,255,255,.65)}
-.paper{width:794px;min-height:1123px;margin:0 auto;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.13);position:relative;padding:42mm 0 22mm}
+.paper{width:794px;min-height:1123px;margin:0 auto;background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.13);position:relative;padding:12mm 0 20mm}
 .paper .p-head{position:absolute;top:0;left:0;right:0;height:36mm;border-bottom:2px solid var(--obsidian);display:flex;justify-content:space-between;align-items:center;padding:0 20mm}
 .paper .p-foot{position:absolute;bottom:0;left:0;right:0;height:44px;background:var(--obsidian);color:#fff;font-size:11px;display:flex;justify-content:space-between;align-items:center;padding:0 20mm}
 
@@ -3317,15 +3317,9 @@ function reportHtml(R) {
 /* per-company printed letterhead (company_info: brandLogo, brandFooter, nameEn, shortName) */
 const brandOf = () => { const c = company(); return c.brandLogo ? { logo: c.brandLogo, footer: c.brandFooter || '', en: c.nameEn || '', short: c.shortName || '' } : null; };
 function letterheadHtml(isPrint) {
-  const co = company(), B = brandOf();
+  const B = brandOf();
   if (B) return `<div class="${isPrint ? 'pr-head' : 'p-head'} bh"><img src="${escA(B.logo)}" alt=""></div>`;
-  const vat = co.vatNo || co['الرقم الضريبي'] || '';
-  const cr = co.crNo || co['السجل التجاري'] || '';
-  return `<div class="${isPrint ? 'pr-head' : 'p-head'}">
-    <div><div style="font-weight:800;font-size:15pt;color:#14161a">${esc(CO())}</div>
-      <div style="font-size:8.5pt;color:#68707e">${vat ? 'الرقم الضريبي: ' + num(esc(vat)) : ''}${vat && cr ? ' · ' : ''}${cr ? 'س.ت: ' + num(esc(cr)) : ''}</div></div>
-    <div style="text-align:left;font-size:8.5pt;color:#68707e">${num(dmy(todayIso()))}</div>
-  </div>`;
+  return '';
 }
 function renderPaper() {
   const body = reportHtml(S.report), co = company();
@@ -3367,7 +3361,7 @@ let pdfLibs = null;
 const loadScript = src => new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
 const loadPdfLibs = () => pdfLibs || (pdfLibs = Promise.all(PDF_LIBS.map(loadScript)).catch(e => { pdfLibs = null; throw e; }));
 async function savePdf(body, btn) {
-  const B = brandOf(), topMM = B ? 32 : 24, botMM = B && B.footer ? 34 : 13, br = B ? ' brand' : '';
+  const B = brandOf(), topMM = B ? 32 : 8, botMM = B && B.footer ? 34 : 13, br = B ? ' brand' : '';
   const PX = 96 / 25.4, W = Math.round(210 * PX), pageH = Math.floor((297 - topMM - botMM) * PX), limitH = pageH - 14;
   const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'جاري تجهيز الملف…';
   const box = document.createElement('div');
@@ -3485,7 +3479,7 @@ async function savePdf(body, btn) {
     let fontEmbedCSS; try { fontEmbedCSS = await H.getFontEmbedCSS(box); } catch (e) { fontEmbedCSS = ''; }
     const o = { pixelRatio: 2, backgroundColor: '#ffffff', fontEmbedCSS, skipFonts: !fontEmbedCSS, cacheBust: false, imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' };
     const snap = async el => { let u = await H.toJpeg(el, { ...o, quality: 0.95 }); if (u.length < 3000) u = await H.toJpeg(el, { ...o, quality: 0.95 }); return u; };
-    const head = await snap(headEl);
+    const head = B ? await snap(headEl) : null;
     const pgNoEl = footEl.querySelector('.pdf-pgno');
     const staticFoot = pgNoEl ? null : await snap(footEl);
     const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
@@ -3494,7 +3488,7 @@ async function savePdf(body, btn) {
       if (pgNoEl) pgNoEl.textContent = `صفحة ${k + 1} من ${pages.length}`;
       const foot = staticFoot || await snap(footEl);
       const img = await snap(pages[k]);
-      pdf.addImage(head, 'JPEG', 0, 0, 210, topMM);
+      if (head) pdf.addImage(head, 'JPEG', 0, 0, 210, topMM);
       pdf.addImage(img, 'JPEG', 0, topMM, 210, pageH / PX);
       pdf.addImage(foot, 'JPEG', 0, 297 - botMM, 210, botMM);
     }
@@ -4401,16 +4395,9 @@ function clientStatement(name, lang, to) {
     (card.vat_no ? `<div class="b-sub">${T('الرقم الضريبي للعميل', 'Customer VAT No.')}: ${num(esc(card.vat_no))}${days ? ` · ${T('مدة السداد', 'Payment terms')}: ${num(days)} ${T('يوم', 'days')}` : ''}</div>` : '');
   const ageT = rTable([{ h: '' }, { h: T('0–30 يوم', '0-30 days'), c: 'n' }, { h: T('31–60 يوم', '31-60 days'), c: 'n' }, { h: T('61–90 يوم', '61-90 days'), c: 'n' }, { h: T('91–180 يوم', '91-180 days'), c: 'n' }, { h: T('أكثر من 180', 'Over 180 days'), c: 'n' }, { h: T('الإجمالي', 'Total'), c: 'n' }],
     [[`<b>${T('المستحق', 'Outstanding')}</b>`].concat(bk.map(v => num(fmt(v))), [`<b>${num(fmt(sum(bk, v => v)))}</b>`])]);
-  const notes = open.map(x => { const i = x.i, due = dueOf(i), part = Math.abs(x.rem - sign(i) * i.total) > 0.005;
-    return `<li><b>${num(esc(i.number))}</b> | ${T('قيمة الفاتورة', 'Invoice value')}: ${num(fmt(i.total))}${part ? ` | ${T('المتبقي', 'Outstanding')}: ${num(fmt(x.rem))}` : ''} | ${T('بتاريخ', 'Dated')} ${num(dmy(i.date))}${due ? ` | ${T('تستحق', 'Due')} ${num(dmy(due))}${due < to ? ` <b>(${T('متأخرة', 'overdue')})</b>` : ''}` : ''}${i.po ? ` | ${T('أمر الشراء', 'PO#')} ${num(esc(i.po))}` : ''}${i.items ? ` | ${esc(i.items)}` : ''}.</li>`; }).concat(
-    extra.filter(x => x.name === name && x.isSale).map(x => `<li><b>${num(esc(x.ref || '—'))}</b> | ${esc(x.desc)} | ${T('المتبقي', 'Outstanding')}: ${num(fmt(x.am))} | ${T('بتاريخ', 'Dated')} ${num(dmy(x.date))}.</li>`)
-  ).join('');
   return `<div class="cst ${en ? 'en' : ''}" ${en ? 'dir="ltr"' : ''}>${head}
     ${rTable(cols, rows, ['', '', '', `<b>${T('الإجمالي', 'TOTAL')}</b>`, num(fmt(sum(ev, 'dr'))), num(fmt(sum(ev, 'cr'))), num(fmt(run))], 'ledger')}
     <h2>${T(`أعمار الرصيد المستحق حتى ${dmy(to)}`, `AGEING OF OUTSTANDING BALANCE AS AT ${dmy(to)}`)}</h2>${ageT}
-    <h2>${T('ملاحظات على الرصيد المستحق', 'OUTSTANDING BALANCE NOTES')}</h2>
-    <p>${T('إجمالي الرصيد المستحق', 'Total outstanding balance')}: <b>${T('', 'SAR ')}${num(fmt(run))}${T(' ر.س', '')}</b> ${T('حتى', 'as at')} ${num(dmy(to))}.</p>
-    ${notes ? `<ul class="cst-notes">${notes}</ul>` : `<p>${T('كل الفواتير مسددة بالكامل.', 'All invoices are fully settled.')}</p>`}
     ${co.bankDetails ? `<p class="cst-bank"><b>${T('بيانات الحسابات البنكية', 'Bank details')}:</b> <span dir="ltr">${esc(co.bankDetails)}</span></p>` : ''}</div>`;
 }
 
