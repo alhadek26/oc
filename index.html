@@ -3961,6 +3961,72 @@ function salehMergedEvents(vs, gl) {
   const totOut = sum(outs, l => -l.v), netWithSaleh = r2(totIn - totOut);
   return { ev, inflows, outs, totSales, totIn, uncolSales, totOut, netWithSaleh };
 }
+function salehSettleBreakdownHtml(m, supName, isPrint) {
+  const arDay = iso => {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return '';
+    const d = new Date(iso.slice(0, 10) + 'T12:00:00Z');
+    return ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][d.getUTCDay()] || '';
+  };
+  const outs = [...m.outs].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.ref || a.label || '').localeCompare(String(b.ref || b.label || '')));
+  let run = r2(m.totIn);
+  const subCls = isPrint ? 'sm' : 'small';
+  const rows = [{
+    date: '—',
+    ref: `${num(m.inflows.length)} حوالة`,
+    desc: `<b>إجمالي التحصيلات الواصلة لحساب ${esc(supName)}</b><span class="${subCls}">مجموع تحويلات العملاء الواردة في الجدول أعلاه</span>`,
+    inAmt: m.totIn,
+    outAmt: 0,
+    run
+  }];
+  outs.forEach(o => {
+    const amt = r2(-o.v);
+    run = r2(run - amt);
+    const dayStr = arDay(o.date);
+    rows.push({
+      date: `${dayStr ? dayStr + ' ' : ''}${num(dmy(o.date))}`,
+      ref: o.ref || o.label || '—',
+      desc: `<b>${esc(o.desc || 'سداد / تحويل من حساب صالح')}</b>${o.memo && !String(o.desc || '').includes(o.memo) ? `<span class="${subCls}">${esc(o.memo)}</span>` : ''}`,
+      inAmt: 0,
+      outAmt: amt,
+      run
+    });
+  });
+  const early = outs.filter(o => String(o.date || '') <= '2026-12-14');
+  const later = outs.filter(o => String(o.date || '') > '2026-12-14');
+  const parts = [];
+  if (early.length && later.length) {
+    const earlyTot = sum(early, o => -o.v);
+    const refs = early.map(o => o.ref ? '#' + o.ref : '').filter(Boolean).join(' + ');
+    parts.push(`${num(fmt(earlyTot))} ر.س للمورد (${num(early.length)} سندات${refs ? ': ' + refs : ''})`);
+    later.forEach(o => {
+      const ds = arDay(o.date);
+      parts.push(`حوالة يوم ${ds ? ds + ' ' : ''}${num(dmy(o.date))} بمبلغ ${num(fmt(r2(-o.v)))} ر.س`);
+    });
+  } else {
+    outs.forEach(o => {
+      const ds = arDay(o.date);
+      parts.push(`${o.ref ? '#' + o.ref + ' ' : ''}${ds ? ds + ' ' : ''}${num(dmy(o.date))}: ${num(fmt(r2(-o.v)))} ر.س`);
+    });
+  }
+  const partsTxt = parts.length ? parts.join(' + ') : 'لا توجد مسحوبات أو تحويلات مسجّلة';
+  const noteBox = isPrint
+    ? `<p style="font-size:9.2pt;line-height:1.65;color:#1e293b;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:7px 10px;margin:2.5mm 0 0;break-inside:avoid"><b>الشرح:</b> وصل لحساب ${esc(supName)} إجمالي <b>${num(fmt(m.totIn))} ر.س</b> (${num(m.inflows.length)} حوالة)، سُدّد / حُوّل منها إجمالي <b>${num(fmt(m.totOut))} ر.س</b> (${partsTxt})، فيكون الصافي المتبقي لنا عند ${esc(supName)} الآن = <b>${num(fmt(m.netWithSaleh))} ر.س</b>.</p>`
+    : `<div style="font-size:12px;line-height:1.7;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.28);border-radius:9px;padding:9px 12px;margin-top:8px"><b>الشرح:</b> وصل لحساب ${esc(supName)} إجمالي <b>${num(fmt(m.totIn))} ر.س</b> (${num(m.inflows.length)} حوالة)، سُدّد / حُوّل منها إجمالي <b>${num(fmt(m.totOut))} ر.س</b> (${partsTxt})، فيكون الصافي المتبقي لنا عند ${esc(supName)} الآن = <b>${num(fmt(m.netWithSaleh))} ر.س</b>.</div>`;
+  if (isPrint) {
+    const tRows = rows.map((r, i) => [
+      i + 1, r.date, `<bdi>${esc(r.ref)}</bdi>`, r.desc,
+      r.inAmt ? `<b style="color:#15803d">${num(fmt(r.inAmt))}</b>` : '',
+      r.outAmt ? `<b style="color:#b91c1c">${num(fmt(r.outAmt))}</b>` : '',
+      `<b>${num(fmt(r.run))}</b>`
+    ]);
+    return rTable(
+      [{ h: 'م', c: 'c', w: '5%' }, { h: 'اليوم / التاريخ', w: '15%' }, { h: 'المرجع', w: '11%' }, { h: 'البيان' }, { h: 'وارد لصالح', c: 'n', w: '13%' }, { h: 'مسدّد / محوّل', c: 'n', w: '13%' }, { h: 'المتبقي لنا', c: 'n', w: '13%' }],
+      tRows, ['', '', '', 'الصافي المتبقي لنا عند ' + esc(supName), num(fmt(m.totIn)), num(fmt(m.totOut)), num(fmt(m.netWithSaleh))], 'ledger'
+    ) + noteBox;
+  }
+  const bodyHtml = rows.map(r => `<tr><td>${r.date}</td><td><bdi>${esc(r.ref)}</bdi></td><td>${r.desc}</td><td style="color:#15803d;font-weight:700">${r.inAmt ? num(fmt(r.inAmt)) : ''}</td><td style="color:#b91c1c;font-weight:700">${r.outAmt ? num(fmt(r.outAmt)) : ''}</td><td style="white-space:nowrap"><b>${num(fmt(r.run))}</b></td></tr>`).join('');
+  return `<div class="tbl-wrap" style="margin-top:6px"><table class="tbl"><thead><tr><th>اليوم / التاريخ</th><th>المرجع</th><th>البيان</th><th>وارد لصالح</th><th>مسدّد / محوّل</th><th>المتبقي لنا</th></tr></thead><tbody>${bodyHtml}</tbody><tfoot><tr style="font-weight:800"><td colspan="3">الصافي المتبقي لنا عند ${esc(supName)}</td><td style="color:#15803d">${num(fmt(m.totIn))}</td><td style="color:#b91c1c">${num(fmt(m.totOut))}</td><td>${num(fmt(m.netWithSaleh))}</td></tr></tfoot></table></div>${noteBox}`;
+}
 function salehLedgerReport(a, code, supName, sd, vs, cur, op, dr, cr, cl, from, to, prj) {
   const m = salehMergedEvents(vs, cur);
   let run = 0;
@@ -4007,8 +4073,9 @@ function salehLedgerReport(a, code, supName, sd, vs, cur, op, dr, cr, cl, from, 
     hSec(`كشف حساب فواتير المبيعات والتحصيلات الواصلة لـ ${supName}`) +
     (rows.length ? rTable(
       [{ h: 'م', c: 'c', w: '5%' }, { h: 'التاريخ', w: '10%' }, { h: 'المرجع / الفاتورة', w: '11%' }, { h: 'البيان (العميل / مصدر التحويل)' }, { h: 'فواتير مبيعات', c: 'n', w: '13%' }, { h: 'تحصيلات وصلت له', c: 'n', w: '13%' }, { h: 'الرصيد', c: 'n', w: '13%' }],
-      rows, ['', '', '', 'الإجمالي', num(fmt(m.totSales)), num(fmt(m.totIn)), num(fmt(run))], 'ledger'
+      rows, ['', '', '', 'الإجمالي (المتبقي غير محصّل من العملاء)', num(fmt(m.totSales)), num(fmt(m.totIn)), num(fmt(run))], 'ledger'
     ) : '<p>لا توجد فواتير أو تحصيلات بعد.</p>') +
+    `<div style="break-inside:avoid">${hSec(`تفصيل الصافي المتبقي لنا عند ${supName} الآن`)}${salehSettleBreakdownHtml(m, supName, true)}</div>` +
     rNet(m.netWithSaleh >= 0 ? `الصافي المتبقي لنا عند ${supName} الآن` : `المستحق لـ ${supName}`, Math.abs(m.netWithSaleh)) +
     hSec(`فواتير المشتريات المُسلّمة لصالح (${num(vs.purch.length)} فاتورة)`) +
     (pRows.length ? rTable(
@@ -4378,8 +4445,9 @@ function openSupplierCard(n, tab = 'stmt') {
       ${isAdmin() ? `<div style="display:flex;justify-content:flex-end;margin:4px 0 8px"><button class="btn ghost" id="sp-vat-s">${ic('plus')} فاتورة مبيعات طلّعها لعميل</button></div>` : ''}
       ${m.ev.length ? `<div class="tbl-wrap" style="max-height:310px;overflow:auto"><table class="tbl"><thead><tr><th>التاريخ</th><th>المرجع / الفاتورة</th><th>البيان (العميل / التحصيل)</th><th>فواتير مبيعات</th><th>تحصيلات وصلت له</th><th>الرصيد</th>${isAdmin() ? '<th></th>' : ''}</tr></thead><tbody>
         ${m.ev.map(x => { sRun = r2(sRun + x.dr - x.cr); return `<tr><td>${num(dmy(x.date))}</td><td><bdi>${esc(x.ref || '—')}</bdi></td><td><span class="tag ${x.kind === 'sale' ? 'td' : 'ok'}" style="margin-left:4px">${x.kind === 'sale' ? 'فاتورة' : 'تحصيل'}</span><b>${esc(x.desc)}</b>${x.sub ? `<span class="small">${esc(x.sub)}</span>` : ''}</td><td style="color:#0369a1;font-weight:700">${x.dr ? num(fmt(x.dr)) : ''}</td><td style="color:#15803d;font-weight:700">${x.cr ? num(fmt(x.cr)) : ''}</td><td style="white-space:nowrap"><b>${num(fmt(sRun))}</b></td>${isAdmin() ? `<td>${x.kind === 'sale' ? `<button class="btn ghost" style="min-height:26px;padding:2px 8px;color:#b91c1c" data-vdel="${escA(x.id)}">حذف</button>` : ''}</td>` : ''}</tr>`; }).join('')}
-      </tbody><tfoot><tr style="background:#f8fafc;font-weight:800"><td colspan="3">الإجمالي</td><td style="color:#0369a1">${num(fmt(m.totSales))}</td><td style="color:#15803d">${num(fmt(m.totIn))}</td><td>${num(fmt(sRun))}</td>${isAdmin() ? '<td></td>' : ''}</tr></tfoot></table></div>`
+      </tbody><tfoot><tr style="background:#f8fafc;font-weight:800"><td colspan="3">الإجمالي (غير محصّل من العملاء)</td><td style="color:#0369a1">${num(fmt(m.totSales))}</td><td style="color:#15803d">${num(fmt(m.totIn))}</td><td>${num(fmt(sRun))}</td>${isAdmin() ? '<td></td>' : ''}</tr></tfoot></table></div>`
       : '<div class="muted" style="font-size:12px">لا توجد فواتير مبيعات أو تحصيلات بعد.</div>'}
+      <div style="margin-top:14px"><h4 style="margin:0 0 6px;font-size:13.5px">تفصيل الصافي المتبقي لنا عند ${esc(n)} الآن</h4>${salehSettleBreakdownHtml(m, n, false)}</div>
     </div>`;
     const purchList = spVatChrono(vs.purch), pGrossT = sum(purchList, 'gross'), pVatT = sum(purchList, 'vat'), pNetT = r2(pGrossT - pVatT);
     const purchHtml = `<div class="cl-sec">
