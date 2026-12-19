@@ -1257,6 +1257,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .tag.no{background:var(--g-err-soft);color:var(--g-err);border-color:var(--g-err-border)}
 .tag.td{background:var(--g-info-soft);color:var(--g-info);border-color:var(--g-accent-border)}
 .tag.tc{background:var(--g-warn-soft);color:var(--g-warn);border-color:var(--g-warn-border)}
+.aud-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
+.aud-f select,.aud-f input{border:1px solid var(--g-border);border-radius:12px;padding:7px 11px;background:var(--g-surface);color:var(--g-ink);font:inherit;font-size:13px}
+.aud-f label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--g-ink-2)}
+.aud-f #aud-q{flex:1;min-width:180px}
+.aud-list{display:flex;flex-direction:column;gap:6px}
+.aud-i{border:1px solid var(--g-border);border-radius:14px;background:var(--g-surface)}
+.aud-h{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}
+.aud-h .tag{flex:none;min-width:46px;justify-content:center}
+.aud-m{flex:1;min-width:0}
+.aud-s{font-size:13px;font-weight:600;color:var(--g-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aud-w{font-size:11.5px;margin-top:2px}
+.aud-x{font-size:11.5px;color:var(--g-accent);flex:none}
+.aud-h.open .aud-x{opacity:.6}
+.aud-d{padding:2px 12px 12px}
+.aud-sub{font-size:12px;font-weight:700;margin:8px 0 4px}
+.aud-t{width:100%;border-collapse:collapse;font-size:12px}
+.aud-t th,.aud-t td{border:1px solid var(--g-border);padding:5px 8px;text-align:right;vertical-align:top;word-break:break-word}
+.aud-t th{background:var(--g-surface-soft);font-weight:700}
+.aud-t td.old{background:var(--g-err-soft)}
+.aud-t td.new{background:var(--g-ok-soft)}
 .lime-pill{
   display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
   background:var(--g-accent-soft);color:var(--g-accent);
@@ -4795,7 +4815,7 @@ function openClientEdit(n) {
 const LIST_LABELS = [['projects', 'المشاريع'], ['people', 'الأشخاص (أصحاب العهد)'], ['categories', 'بنود المصروفات'], ['workers', 'العمال'], ['methods', 'طرق الدفع'], ['clients', 'العملاء']];
 function renderSettings() {
   const st = S.db.settings, co = company(), members = S.db.members || [], tab = S.settingsTab || 'info';
-  const tabs = [['info', 'بيانات الشركة'], ['lists', 'القوائم والبنود'], ['members', 'الأعضاء والصلاحيات'], ['companies', 'إدارة الشركات']];
+  const tabs = [['info', 'بيانات الشركة'], ['lists', 'القوائم والبنود'], ['members', 'الأعضاء والصلاحيات'], ['companies', 'إدارة الشركات']].concat(S.isSuperAdmin ? [['audit', 'سجل العمليات']] : []);
   let body = '';
 
   if (tab === 'info') {
@@ -4819,6 +4839,8 @@ function renderSettings() {
         <div class="chips" data-chips="${k}">${(st[k] || []).map(v => `<span class="chip-pill">${esc(v)}<button type="button" data-delchip="${escA(k)}" data-val="${escA(v)}">×</button></span>`).join('') || '<span class="muted" style="font-size:12px">مفيش عناصر لسه</span>'}</div>
         <div class="chip-add"><input placeholder="إضافة ${l}…" data-addinp="${k}"><button type="button" class="btn ghost" style="min-height:32px;padding:4px 12px" data-addbtn="${k}">إضافة</button></div>
       </section>`).join('');
+  } else if (tab === 'audit' && S.isSuperAdmin) {
+    body = auditShell();
   } else if (tab === 'members') {
     body = `<section class="card s12">
       <div class="card-head"><div><h3>أعضاء وصلاحيات ${esc(CO())}</h3><div class="sub">إضافة أو تعديل صلاحية مستخدم (يتم تجهيز دخوله بالرمز تلقائياً)</div></div></div>
@@ -5004,6 +5026,155 @@ function renderSettings() {
 
   if ($('#st-new-co')) $('#st-new-co').onclick = openNewCompanyModal;
   $('#view').querySelectorAll('[data-sw]').forEach(b => (b.onclick = () => switchCompany(b.dataset.sw)));
+  if (tab === 'audit' && S.isSuperAdmin) wireAudit();
+}
+
+/* ---------- سجل العمليات: who added / changed / deleted what (filled by DB triggers; only the platform owner can read it) ---------- */
+const AUD_T = { expenses: 'المصروفات', custody: 'العهد', workers: 'العمالة', invoices: 'الفواتير', journal_lines: 'القيود والسندات', accounts: 'شجرة الحسابات',
+  app_settings: 'القوائم والإعدادات', company_info: 'بيانات الشركة', company_members: 'الأعضاء والصلاحيات', client_profiles: 'كروت العملاء', supplier_profiles: 'كروت الموردين',
+  bank_statements: 'كشف البنك', factory_materials: 'المصنع – الخامات', factory_products: 'المصنع – المنتجات', factory_recipes: 'المصنع – الخلطات', factory_settings: 'المصنع – الإعدادات',
+  factory_customers: 'المصنع – العملاء', factory_purchases: 'المصنع – المشتريات', factory_production: 'المصنع – الإنتاج', factory_bookings: 'المصنع – الحجوزات',
+  factory_loadings: 'المصنع – التحميل', factory_payments: 'المصنع – المدفوعات', factory_tax_invoices: 'المصنع – الفواتير الضريبية',
+  broker_batches: 'الوساطة – الدفعات', broker_sales: 'الوساطة – المبيعات', broker_collections: 'الوساطة – التحصيل', broker_payments: 'الوساطة – السداد' };
+const AUD_A = { insert: ['إضافة', 'ok'], update: ['تعديل', 'tc'], delete: ['حذف', 'no'] };
+const AUD_F = { no: 'الرقم', date: 'التاريخ', project: 'المشروع', desc: 'البيان', category: 'البند', amount: 'المبلغ', vat: 'الضريبة', doc: 'المستند', payer: 'الدافع', method: 'الطريقة',
+  from: 'من', to: 'إلى', worker: 'العامل', type: 'النوع', kind: 'النوع', number: 'رقم الفاتورة', client: 'العميل', net: 'الصافي', total: 'الإجمالي', status: 'الحالة',
+  collected_date: 'تاريخ التحصيل', collected_method: 'جهة التحصيل', po_no: 'أمر الشراء', due_date: 'الاستحقاق', collected_ref: 'مرجع التحصيل', items: 'القيم / الأصناف',
+  account: 'الحساب', debit: 'مدين', credit: 'دائن', memo: 'بيان السطر', ref: 'المرجع', vno: 'رقم السند', code: 'الكود', name: 'الاسم', parent: 'الحساب الأب', link: 'الربط',
+  key: 'البند', value: 'القيمة', full_name: 'الاسم', email: 'الإيميل', role: 'الدور', tabs: 'التبويبات', phone: 'الجوال', data: 'البيانات', details: 'التفاصيل', party: 'الطرف', balance: 'الرصيد' };
+const AUD_SKIP = new Set(['id', 'company_id', 'created_at', 'updated_at', 'entry', 'user_id']);
+const audVal = v => v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+const audTime = iso => { const d = new Date(iso), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+const audAcct = c => { const a = (S.db.accounts || []).find(x => x.code === c); return a ? `${c} ${a.name}` : c; };
+const audLineKey = l => [l.account, +l.debit || 0, +l.credit || 0, l.memo || '', l.desc || '', l.date || '', l.ref || '', l.kind || '', l.vno || ''].join('|');
+
+function audGroups(rows) {
+  const m = new Map();
+  rows.forEach(r => {
+    const k = `${r.txid}|${r.table_name}|${r.record_id}`;
+    let g = m.get(k);
+    if (!g) m.set(k, g = { k, id: r.id, at: r.at, table: r.table_name, rec: r.record_id, actor: r.actor_name || r.actor_email || 'غير معروف', rows: [] });
+    g.rows.push(r);
+  });
+  return [...m.values()].map(g => {
+    const acts = new Set(g.rows.map(r => r.action));
+    g.action = acts.size === 1 ? [...acts][0] : 'update';
+    g.before = g.rows.filter(r => r.old_data).map(r => r.old_data);
+    g.after = g.rows.filter(r => r.new_data).map(r => r.new_data);
+    if (g.table === 'journal_lines' && g.action === 'update') {   // entry saved again with the same lines = nothing really changed
+      const a = g.before.map(audLineKey).sort().join('~'), b = g.after.map(audLineKey).sort().join('~');
+      if (a === b) return null;
+    }
+    return g;
+  }).filter(Boolean);
+}
+function audSummary(g) {
+  const d = g.after[0] || g.before[0] || {}, A = v => (v == null || v === '' ? '' : num(fmt(v))), e = esc;
+  switch (g.table) {
+    case 'expenses': return `مصروف #${e(d.no)} – ${e(d.desc || d.category || '')} – ${A(d.amount)}`;
+    case 'custody': return `عهدة #${e(d.no)} – ${e(d.from || '')} ← ${e(d.to || '')} – ${A(d.amount)}`;
+    case 'workers': return `عمالة #${e(d.no)} – ${e(d.worker || '')} – ${A(d.amount)}`;
+    case 'invoices': return `فاتورة ${e(d.number || '#' + d.no)} – ${e(d.client || '')} – ${A(d.total)}`;
+    case 'journal_lines': {
+      const L = g.after.length ? g.after : g.before, tot = L.reduce((s, l) => s + (+l.debit || 0), 0);
+      return `${d.kind ? e(d.kind) + (d.vno ? ' #' + e(d.vno) : '') : 'قيد #' + e(d.no)} – ${e(d.desc || '')} – ${A(tot)}`;
+    }
+    case 'accounts': return `حساب ${e(d.code)} – ${e(d.name || '')}`;
+    case 'app_settings': return `القائمة: ${e(d.key || '')}`;
+    case 'company_info': return `بيانات الشركة: ${e(d.key || '')}`;
+    case 'company_members': return `العضو: ${e(d.full_name || d.email || '')} (${e(FROLE_LABEL[d.role] || d.role || '')})`;
+    case 'client_profiles': return `كارت العميل: ${e(d.name || '')}`;
+    case 'supplier_profiles': return `كارت المورد: ${e(d.name || '')}`;
+    case 'bank_statements': return `حركة بنك ${e(dmy(d.date || ''))} – ${e(d.details || d.party || '')}`;
+    default: return `${e(d.name || d.company_name || d.client_name || d.supplier_name || d.invoice_no || '')} ${d.no ? '#' + e(d.no) : ''} ${d.amount || d.total_amount ? '– ' + A(d.amount || d.total_amount) : ''}`;
+  }
+}
+function audDetails(g) {
+  if (g.table === 'journal_lines') {
+    const tbl = (L, t) => L.length ? `<div class="aud-sub">${t}</div><table class="aud-t"><tr><th>الحساب</th><th>مدين</th><th>دائن</th><th>البيان</th></tr>${L.map(l =>
+      `<tr><td>${esc(audAcct(l.account))}</td><td>${+l.debit ? num(fmt(l.debit)) : ''}</td><td>${+l.credit ? num(fmt(l.credit)) : ''}</td><td>${esc(l.memo || '')}</td></tr>`).join('')}</table>` : '';
+    const h = g.after[0] || g.before[0] || {};
+    return `<div class="muted" style="font-size:12px">التاريخ ${esc(dmy(h.date || ''))}${h.ref ? ' · المرجع ' + esc(h.ref) : ''}${h.project ? ' · ' + esc(h.project) : ''}</div>${tbl(g.before, g.action === 'update' ? 'قبل التعديل' : 'السطور')}${g.action === 'update' ? tbl(g.after, 'بعد التعديل') : g.action === 'insert' ? tbl(g.after, 'السطور') : ''}`;
+  }
+  const o = g.before[0] || {}, n = g.after[0] || {};
+  const keys = [...new Set(Object.keys(o).concat(Object.keys(n)))].filter(k => !AUD_SKIP.has(k));
+  const rows = g.action === 'update'
+    ? keys.filter(k => audVal(o[k]) !== audVal(n[k])).map(k => `<tr><td>${esc(AUD_F[k] || k)}</td><td class="old">${esc(audVal(o[k]))}</td><td class="new">${esc(audVal(n[k]))}</td></tr>`)
+    : keys.filter(k => audVal((g.action === 'delete' ? o : n)[k]) !== '').map(k => `<tr><td>${esc(AUD_F[k] || k)}</td><td colspan="2">${esc(audVal((g.action === 'delete' ? o : n)[k]))}</td></tr>`);
+  return `<table class="aud-t">${g.action === 'update' ? '<tr><th>الخانة</th><th>قبل</th><th>بعد</th></tr>' : ''}${rows.join('') || '<tr><td>مفيش تفاصيل</td></tr>'}</table>`;
+}
+function auditShell() {
+  const f = (S.aud && S.aud.co === S.companyId && S.aud.f) || {};
+  return `<section class="card s12" id="aud">
+    <div class="card-head"><div><h3>سجل العمليات</h3><div class="sub">كل إضافة أو تعديل أو حذف في ${esc(CO())}: مين عملها وإمتى وإيه اللي اتغير. السجل ده بتشوفه انت بس.</div></div>
+      <button class="btn ghost" id="aud-reload">${ic('refresh')} تحديث</button></div>
+    <div class="aud-f">
+      <select id="aud-u"><option value="">كل المستخدمين</option></select>
+      <select id="aud-a"><option value="">كل العمليات</option>${Object.entries(AUD_A).map(([k, [l]]) => `<option value="${k}" ${f.a === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <select id="aud-t"><option value="">كل الأقسام</option>${Object.entries(AUD_T).map(([k, l]) => `<option value="${k}" ${f.t === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <label>من<input type="date" id="aud-from" value="${escA(f.from || '')}"></label>
+      <label>إلى<input type="date" id="aud-to" value="${escA(f.to || '')}"></label>
+      <input id="aud-q" placeholder="بحث في البيان أو الرقم…" value="${escA(f.q || '')}">
+    </div>
+    <div id="aud-list"><div class="empty">جاري التحميل…</div></div>
+  </section>`;
+}
+async function audFetch(more) {
+  const A = S.aud, f = A.f, PAGE = 400;
+  let rows;
+  if (window.__MOCK_AUDIT__) rows = window.__MOCK_AUDIT__.filter(r => r.company_id === S.companyId);
+  else {
+    let q = sb.from('audit_log').select('*').eq('company_id', S.companyId).order('id', { ascending: false }).limit(PAGE);
+    if (f.a) q = q.eq('action', f.a);
+    if (f.t) q = q.eq('table_name', f.t);
+    if (f.from) q = q.gte('at', new Date(f.from + 'T00:00:00').toISOString());
+    if (f.to) q = q.lt('at', new Date(new Date(f.to + 'T00:00:00').getTime() + 864e5).toISOString());
+    if (more && A.rows.length) q = q.lt('id', A.rows[A.rows.length - 1].id);
+    const { data, error } = await q;
+    if (error) throw new Error(error.message);
+    rows = data || [];
+  }
+  A.rows = more ? A.rows.concat(rows) : rows;
+  A.done = window.__MOCK_AUDIT__ || rows.length < PAGE;
+}
+function audDraw() {
+  const A = S.aud, f = A.f, box = $('#aud-list'); if (!box) return;
+  let gs = audGroups(A.rows);
+  if (window.__MOCK_AUDIT__) gs = gs.filter(g => (!f.a || g.action === f.a) && (!f.t || g.table === f.t));
+  const users = [...new Set(gs.map(g => g.actor))].sort();
+  const us = $('#aud-u'); us.innerHTML = `<option value="">كل المستخدمين</option>${users.map(u => `<option ${u === f.u ? 'selected' : ''}>${esc(u)}</option>`).join('')}`;
+  if (f.u) gs = gs.filter(g => g.actor === f.u);
+  if (f.q) { const q = f.q.toLowerCase(); gs = gs.filter(g => JSON.stringify(g.before.concat(g.after)).toLowerCase().includes(q)); }
+  box.innerHTML = gs.length ? `<div class="aud-list">${gs.map((g, i) => `<div class="aud-i">
+      <div class="aud-h" data-ai="${i}">
+        <span class="tag ${AUD_A[g.action][1]}">${AUD_A[g.action][0]}</span>
+        <div class="aud-m"><div class="aud-s">${audSummary(g)}</div>
+          <div class="muted aud-w"><b>${esc(g.actor)}</b> · ${esc(AUD_T[g.table] || g.table)} · ${num(audTime(g.at))}</div></div>
+        <span class="aud-x">التفاصيل</span></div>
+      <div class="aud-d" hidden></div></div>`).join('')}</div>
+    ${A.done ? '' : '<div style="text-align:center;margin-top:10px"><button class="btn ghost" id="aud-more">تحميل أقدم</button></div>'}`
+    : '<div class="empty">مفيش عمليات مسجلة بالفلاتر دي</div>';
+  box.querySelectorAll('[data-ai]').forEach(h => (h.onclick = () => {
+    const d = h.nextElementSibling, g = gs[+h.dataset.ai];
+    if (d.hidden) d.innerHTML = audDetails(g);
+    d.hidden = !d.hidden; h.classList.toggle('open', !d.hidden);
+  }));
+  if ($('#aud-more')) $('#aud-more').onclick = async e => { e.target.disabled = true; try { await audFetch(true); audDraw(); } catch (err) { toast(err.message); e.target.disabled = false; } };
+}
+async function audLoad() {
+  const box = $('#aud-list'); if (box) box.innerHTML = '<div class="empty">جاري التحميل…</div>';
+  try { await audFetch(false); audDraw(); }
+  catch (e) { if (box) box.innerHTML = `<div class="empty">تعذر تحميل السجل: ${esc(e.message)}</div>`; }
+}
+function wireAudit() {
+  if (!S.aud || S.aud.co !== S.companyId) S.aud = { co: S.companyId, rows: [], done: false, f: {} };
+  const f = S.aud.f, rd = id => $(id).value;
+  const server = () => { f.a = rd('#aud-a'); f.t = rd('#aud-t'); f.from = rd('#aud-from'); f.to = rd('#aud-to'); audLoad(); };
+  ['#aud-a', '#aud-t', '#aud-from', '#aud-to'].forEach(id => ($(id).onchange = server));
+  $('#aud-u').onchange = () => { f.u = rd('#aud-u'); audDraw(); };
+  let t; $('#aud-q').oninput = () => { clearTimeout(t); t = setTimeout(() => { f.q = rd('#aud-q').trim(); audDraw(); }, 250); };
+  $('#aud-reload').onclick = audLoad;
+  audLoad();
 }
 
 /* =====================================================================
