@@ -4825,7 +4825,7 @@ function renderSettings() {
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
         <input id="mem-email" type="email" dir="ltr" placeholder="email@example.com" style="flex:1;min-width:180px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
         <input id="mem-name" placeholder="الاسم" style="width:160px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
-        <select id="mem-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${isFactory() ? FACTORY_ROLES.map(r => `<option value="${r}" ${r === 'viewer' ? 'selected' : ''}>${FROLE_LABEL[r]}</option>`).join('') : '<option value="viewer">اطلاع فقط</option><option value="admin">محاسب / مدير</option>'}</select>
+        <select id="mem-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${roleOptsHtml()}</select>
         <button class="btn primary" id="mem-add">حفظ العضو</button>
       </div>
       <div class="fbox" style="margin-bottom:14px">
@@ -4835,7 +4835,7 @@ function renderSettings() {
           <input id="us-name" placeholder="الاسم الكامل" style="width:160px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
           <input id="us-user" dir="ltr" autocapitalize="none" spellcheck="false" placeholder="username" style="width:150px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
           <input id="us-pw" dir="ltr" placeholder="كلمة السر" value="${Math.random().toString(36).slice(2, 10)}" style="width:130px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
-          <select id="us-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${isFactory() ? FACTORY_ROLES.map(r => `<option value="${r}" ${r === 'viewer' ? 'selected' : ''}>${FROLE_LABEL[r]}</option>`).join('') : '<option value="viewer">اطلاع فقط</option><option value="admin">محاسب / مدير</option>'}</select>
+          <select id="us-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${roleOptsHtml()}</select>
           <button class="btn primary" id="us-add">إنشاء الحساب</button>
         </div></div>
       ${isFactory() ? `<div class="fbox" style="margin-bottom:14px">
@@ -4852,11 +4852,12 @@ function renderSettings() {
       <div class="due">
         ${members.map(m => `<div class="item"><span class="ic ${m.role === 'admin' ? 'green' : 'blue'}">${ic('user')}</span>
           <div style="min-width:0"><div class="tt">${esc(m.full_name || m.email)}</div><div class="ss ltr">${usernameOf(m) ? '<span style="direction:rtl;unicode-bidi:isolate">اسم المستخدم: </span>' + esc(usernameOf(m)) : esc(m.phone ? m.phone : m.email)}</div></div>
-          <button class="btn ghost" data-mtabs="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">التبويبات${Array.isArray(m.tabs) && m.tabs.length ? ` (${m.tabs.length})` : ''}</button>
+          ${canManageMember(m) ? `<button class="btn ghost" data-mtabs="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">التبويبات${Array.isArray(m.tabs) && m.tabs.length ? ` (${m.tabs.length})` : ''}</button>
           ${usernameOf(m) ? `<button class="btn ghost" data-upw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}
-          ${m.phone ? `<button class="btn ghost" data-wpw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}
+          ${m.phone ? `<button class="btn ghost" data-wpw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}` : ''}
           <span class="tag ${m.role === 'admin' ? 'ok' : ''}">${FROLE_LABEL[m.role] || m.role}</span>
-          ${String(m.email || '').toLowerCase() !== S.userEmail ? `<button class="btn ghost" data-rm="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">حذف</button>` : ''}
+          ${!isMe(m) && canManageMember(m) ? `<button class="btn ghost" data-rm="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">حذف</button>` : ''}
+          ${!S.isSuperAdmin && !canManageMember(m) ? `<span class="muted" style="font-size:11px">${isMe(m) ? 'صلاحياتك يحددها مدير النظام' : 'يعدّله مدير النظام'}</span>` : ''}
         </div>`).join('') || '<div class="empty">مفيش أعضاء إضافيين</div>'}
       </div>
     </section>`;
@@ -5023,6 +5024,18 @@ Object.assign(PFX, { fpu: 'مش', fpr: 'إن', fld: 'DN', ftx: 'FTAX', fpa: 'ت�
 
 const FROLE_LABEL = { admin: 'مدير', accountant: 'محاسب', sales: 'مبيعات', loader: 'عامل الرافعة', production: 'الإنتاج', purchasing: 'المشتريات', viewer: 'اطلاع فقط' };
 const FACTORY_ROLES = ['admin', 'accountant', 'sales', 'loader', 'production', 'purchasing', 'viewer'];
+// members: only the platform owner manages admins/accountants and himself; others manage lower roles within their own tabs
+const PRIV_ROLES = ['admin', 'accountant'];
+const isMe = m => (!!m.user_id && m.user_id === (S.db && S.db.meId)) || String(m.email || '').toLowerCase() === S.userEmail;
+const canManageMember = m => {
+  if (S.isSuperAdmin) return true;
+  if (isMe(m) || PRIV_ROLES.includes(m.role)) return false;
+  const mine = S.db && S.db.myTabs;
+  return !Array.isArray(mine) || (Array.isArray(m.tabs) && m.tabs.every(t => mine.includes(t)));
+};
+const roleOptsHtml = () => (isFactory() ? FACTORY_ROLES.map(r => [r, FROLE_LABEL[r]]) : [['viewer', 'اطلاع فقط'], ['admin', 'محاسب / مدير']])
+  .filter(([r]) => S.isSuperAdmin || !PRIV_ROLES.includes(r))
+  .map(([r, l]) => `<option value="${r}" ${r === 'viewer' ? 'selected' : ''}>${l}</option>`).join('');
 const baseRole = r => (r === 'viewer' ? 'viewer' : r === 'admin' || r === 'accountant' ? 'admin' : 'staff');
 const isFactory = () => !!(S.db && S.db.factory);
 const isBroker = () => !!(S.db && S.db.broker);
@@ -5073,14 +5086,15 @@ function navViews() {
   return roleTabs(fRole(), S.isSuperAdmin);
 }
 function openMemberTabs(m) {
-  const all = allTabs(), byRole = roleTabs(m.role).map(x => x[0]);
-  const sel = new Set(Array.isArray(m.tabs) && m.tabs.length ? m.tabs : byRole);
+  const mine = !S.isSuperAdmin && Array.isArray(S.db.myTabs) ? S.db.myTabs : null;
+  const all = allTabs().filter(([k]) => !mine || mine.includes(k)), byRole = roleTabs(m.role).map(x => x[0]);
+  const sel = new Set((Array.isArray(m.tabs) && m.tabs.length ? m.tabs : byRole).filter(k => all.some(x => x[0] === k)));
   const draw = () => {
     openSheet(`<h3>التبويبات اللي تظهر لـ ${esc(m.full_name || m.email)}</h3>
       <div class="sub" style="margin:-6px 0 12px">علّم على التبويبات اللي عايزها تظهرله. الصلاحيات نفسها زي ما هي: لو التبويب مش من شغل دوره (${esc(FROLE_LABEL[m.role] || m.role)}) هيشوفه بس من غير ما يقدر يعدّل.</div>
       <div class="mtabs">${all.map(([k, l, i]) => `<label class="mtab ${sel.has(k) ? 'on' : ''}"><input type="checkbox" data-tk="${k}" ${sel.has(k) ? 'checked' : ''}>${ic(i)}<span>${l}</span>${byRole.includes(k) ? '' : '<small>مشاهدة فقط</small>'}</label>`).join('')}</div>
       <div class="err" id="form-err"></div>
-      <div class="foot"><button class="btn primary" id="mt-save">حفظ</button><button class="btn ghost" id="mt-all">${sel.size === all.length ? 'إلغاء الكل' : 'اختيار الكل'}</button><button class="btn ghost" id="mt-def">رجوع للافتراضي حسب الدور</button><div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
+      <div class="foot"><button class="btn primary" id="mt-save">حفظ</button><button class="btn ghost" id="mt-all">${sel.size === all.length ? 'إلغاء الكل' : 'اختيار الكل'}</button>${mine ? '' : '<button class="btn ghost" id="mt-def">رجوع للافتراضي حسب الدور</button>'}<div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
     $('#sheet').querySelectorAll('[data-tk]').forEach(c => (c.onchange = () => { c.checked ? sel.add(c.dataset.tk) : sel.delete(c.dataset.tk); draw(); }));
     $('#mt-all').onclick = () => { if (sel.size === all.length) sel.clear(); else all.forEach(([k]) => sel.add(k)); draw(); };
     const save = async tabs => {
@@ -5092,7 +5106,7 @@ function openMemberTabs(m) {
       } catch (e) { fErr(e.message); }
     };
     $('#mt-save').onclick = () => { if (!sel.size) return fErr('اختار تبويب واحد على الأقل'); save(all.map(x => x[0]).filter(k => sel.has(k))); };
-    $('#mt-def').onclick = () => save(null);
+    if ($('#mt-def')) $('#mt-def').onclick = () => save(null);
   };
   draw();
 }
