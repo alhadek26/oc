@@ -1257,26 +1257,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .tag.no{background:var(--g-err-soft);color:var(--g-err);border-color:var(--g-err-border)}
 .tag.td{background:var(--g-info-soft);color:var(--g-info);border-color:var(--g-accent-border)}
 .tag.tc{background:var(--g-warn-soft);color:var(--g-warn);border-color:var(--g-warn-border)}
-.aud-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
-.aud-f select,.aud-f input{border:1px solid var(--g-border);border-radius:12px;padding:7px 11px;background:var(--g-surface);color:var(--g-ink);font:inherit;font-size:13px}
-.aud-f label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--g-ink-2)}
-.aud-f #aud-q{flex:1;min-width:180px}
-.aud-list{display:flex;flex-direction:column;gap:6px}
-.aud-i{border:1px solid var(--g-border);border-radius:14px;background:var(--g-surface)}
-.aud-h{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer}
-.aud-h .tag{flex:none;min-width:46px;justify-content:center}
-.aud-m{flex:1;min-width:0}
-.aud-s{font-size:13px;font-weight:600;color:var(--g-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.aud-w{font-size:11.5px;margin-top:2px}
-.aud-x{font-size:11.5px;color:var(--g-accent);flex:none}
-.aud-h.open .aud-x{opacity:.6}
-.aud-d{padding:2px 12px 12px}
-.aud-sub{font-size:12px;font-weight:700;margin:8px 0 4px}
-.aud-t{width:100%;border-collapse:collapse;font-size:12px}
-.aud-t th,.aud-t td{border:1px solid var(--g-border);padding:5px 8px;text-align:right;vertical-align:top;word-break:break-word}
-.aud-t th{background:var(--g-surface-soft);font-weight:700}
-.aud-t td.old{background:var(--g-err-soft)}
-.aud-t td.new{background:var(--g-ok-soft)}
 .lime-pill{
   display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
   background:var(--g-accent-soft);color:var(--g-accent);
@@ -3020,7 +3000,7 @@ function expensesReport(prj) {
   return h + rSigns(['المحاسب', 'مدير المشروع', 'المدير العام']);
 }
 
-function vatReport(from, to, prj) {
+function vatPeriodData(from, to, prj) {
   const inP = r => inPrj(r, prj) && (!from || r.date >= from) && (!to || r.date <= to);
   const vInC = AX && AX.byLink['sys:vat_in'], vOutC = AX && AX.byLink['sys:vat_out'], vSetC = AX && AX.byLink['sys:vat_settle'];
   const manIn = [], manOut = [];
@@ -3043,26 +3023,148 @@ function vatReport(from, to, prj) {
   }
   const inv = byDate((S.db.invoices || []).filter(inP).concat(manOut));
   const pur = byDate((S.db.expenses || []).filter(e => inP(e) && e.vat > 0).concat(manIn));
-  const sN = sum(inv, i => sign(i) * i.net), sV = sum(inv, i => sign(i) * i.vat), pV = sum(pur, 'vat'), pN = r2(sum(pur, 'amount') - pV), due = r2(sV - pV), co = company();
+  const sN = sum(inv, i => sign(i) * i.net), sV = sum(inv, i => sign(i) * i.vat), pV = sum(pur, 'vat'), pN = r2(sum(pur, 'amount') - pV), due = r2(sV - pV);
+  return { inv, pur, sN, sV, pN, pV, due };
+}
+
+function vatQuartersList(prj) {
+  const vInC = AX && AX.byLink['sys:vat_in'], vOutC = AX && AX.byLink['sys:vat_out'], vSetC = AX && AX.byLink['sys:vat_settle'];
+  const QNAMES = ['الربع الأول', 'الربع الثاني', 'الربع الثالث', 'الربع الرابع'];
+  const man = AX && (vInC || vOutC || vSetC) ? manualEntries(prj) : [];
+  const qMap = {};
+  const addDate = ds => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ds || ''));
+    if (!m) return;
+    const y = Number(m[1]), mo = Number(m[2]), q = Math.floor((mo - 1) / 3) + 1;
+    const key = `${y}-Q${q}`;
+    if (!qMap[key]) {
+      const m1 = String((q - 1) * 3 + 1).padStart(2, '0');
+      const m2 = String(q * 3).padStart(2, '0');
+      const lastD = String(new Date(y, q * 3, 0).getDate()).padStart(2, '0');
+      qMap[key] = { y, q, key, label: `${QNAMES[q - 1]} ${y}`, from: `${y}-${m1}-01`, to: `${y}-${m2}-${lastD}` };
+    }
+  };
+  (S.db.invoices || []).filter(r => inPrj(r, prj)).forEach(r => addDate(r.date));
+  (S.db.expenses || []).filter(e => inPrj(e, prj) && e.vat > 0).forEach(e => addDate(e.date));
+  man.forEach(e => {
+    if (e.lines.some(l => (vInC && l.a === vInC) || (vOutC && l.a === vOutC) || (vSetC && l.a === vSetC))) addDate(e.date);
+  });
+  const refunds = vSetC ? man.filter(e =>
+    e.lines.some(l => l.a === vSetC && l.v < -0.005) &&
+    !e.lines.some(l => (vInC && l.a === vInC) || (vOutC && l.a === vOutC))
+  ).map(e => ({ date: e.date, amt: r2(sum(e.lines.filter(l => l.a === vSetC), l => Math.max(-l.v, 0))), used: false })) : [];
+  const list = Object.values(qMap).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  let carry = 0, prevTo = '';
+  return list.map(q => {
+    if (prevTo) {
+      refunds.forEach(r => {
+        if (!r.used && r.date > prevTo && r.date <= q.to) {
+          carry = Math.min(0, r2(carry + r.amt));
+          r.used = true;
+        }
+      });
+    }
+    const d = vatPeriodData(q.from, q.to, prj);
+    const closeE = vSetC ? man.find(e =>
+      e.date >= q.from && e.date <= q.to &&
+      e.lines.some(l => l.a === vSetC) &&
+      e.lines.some(l => (vInC && l.a === vInC) || (vOutC && l.a === vOutC))
+    ) : null;
+    const ref = closeE ? (closeE.ref || '') : '';
+    const box15 = carry;
+    const box16 = r2(d.due + box15);
+    carry = box16 < -0.005 ? box16 : 0;
+    prevTo = q.to;
+    return { key: q.key, label: q.label, from: q.from, to: q.to, ref, sN: d.sN, sV: d.sV, pN: d.pN, pV: d.pV, due: d.due, box15, box16 };
+  });
+}
+
+function vatReport(from, to, prj) {
+  const { inv, pur, sN, sV, pN, pV, due } = vatPeriodData(from, to, prj);
+  const co = company();
   const vatNum = co.vatNo || co['الرقم الضريبي'] || 'غير مسجل';
+  const qMatch = (from && to) ? vatQuartersList(prj).find(q => q.from === from && q.to === to) : null;
+  const hasCarry = !!(qMatch && Math.abs(qMatch.box15) >= 0.005);
+  const finalDue = hasCarry ? qMatch.box16 : due;
+  const summaryRows = [
+    [1, '<b>المبيعات الخاضعة للنسبة الأساسية (15%)</b>', num(fmtN(sN)), `<b>${num(fmtN(sV))}</b>`],
+    [6, '<b>إجمالي المبيعات</b>', num(fmtN(sN)), `<b>${num(fmtN(sV))}</b>`],
+    [7, '<b>المشتريات الخاضعة للنسبة الأساسية (15%)</b>', num(fmtN(pN)), `<b>${num(fmtN(pV))}</b>`],
+    [12, '<b>إجمالي المشتريات</b>', num(fmtN(pN)), `<b>${num(fmtN(pV))}</b>`],
+    [13, '<b>إجمالي ضريبة القيمة المضافة المستحقة للفترة الحالية</b>', '—', `<b>${num(fmtN(due))}</b>`]
+  ];
+  if (hasCarry) {
+    summaryRows.push([15, 'ضريبة القيمة المضافة المرحّلة من الفترات السابقة', '—', num(fmtN(qMatch.box15))]);
+    summaryRows.push([16, '<b>صافي الضريبة المستحقة (أو المستردة)</b>', '—', `<b>${num(fmtN(qMatch.box16))}</b>`]);
+  }
+  const refMeta = qMatch && qMatch.ref ? `<div><span class="l">الرقم المرجعي للإقرار:</span><b>${num(esc(qMatch.ref))}</b></div>` : `<div></div>`;
+  const prjMeta = qMatch ? `<div><span class="l">الفترة الضريبية:</span><b>${esc(qMatch.label)}</b></div>` : `<div></div>`;
   let h = rHead('تقرير الإقرار الضريبي – ضريبة القيمة المضافة', periodTxt(from, to, inv.concat(pur))) +
     `<div class="r-meta" style="margin-top:-2mm"><div><span class="l">المكلف:</span><b>${esc(CO())}</b></div><div><span class="l">الرقم الضريبي:</span><b>${num(esc(vatNum))}</b></div></div>` +
-    `<div class="r-meta" style="margin-top:-3mm"><div><span class="l">المشروع:</span><b>${esc(prjLabel(prj))}</b></div><div></div></div>` +
-    rTable([{ h: 'م', c: 'c', w: '7%' }, { h: 'البند' }, { h: 'المبلغ بدون ضريبة', c: 'n', w: '22%' }, { h: 'الضريبة', c: 'n', w: '20%' }],
-      [[1, '<b>المبيعات الخاضعة للنسبة الأساسية 15%</b>', num(fmtN(sN)), `<b>${num(fmtN(sV))}</b>`], [2, '<b>المشتريات الخاضعة للنسبة الأساسية 15%</b>', num(fmt(pN)), `<b>${num(fmt(pV))}</b>`]]) +
-    rNet(due >= 0 ? 'صافي الضريبة المستحقة للسداد' : 'صافي الضريبة القابلة للاسترداد', Math.abs(due));
+    `<div class="r-meta" style="margin-top:-3mm"><div><span class="l">المشروع:</span><b>${esc(prjLabel(prj))}</b></div>${refMeta}</div>` +
+    (qMatch ? `<div class="r-meta" style="margin-top:-3mm">${prjMeta}<div></div></div>` : '') +
+    rTable([{ h: 'بند', c: 'c', w: '7%' }, { h: 'البيان' }, { h: 'المبلغ بدون ضريبة', c: 'n', w: '22%' }, { h: 'الضريبة', c: 'n', w: '20%' }], summaryRows) +
+    rNet(qMatch
+      ? (finalDue >= 0 ? 'صافي الضريبة المستحقة للسداد (بند 16)' : 'صافي الضريبة القابلة للاسترداد / للترحيل (بند 16)')
+      : (finalDue >= 0 ? 'صافي الضريبة المستحقة للسداد' : 'صافي الضريبة القابلة للاسترداد'), Math.abs(finalDue));
   h += `<h2>ضريبة المخرجات – فواتير المبيعات</h2>` + (inv.length ? rTable([{ h: 'م', c: 'c', w: '6%' }, { h: 'التاريخ', w: '13%' }, { h: 'الفاتورة' }, { h: 'العميل' }, { h: 'قبل الضريبة', c: 'n' }, { h: 'الضريبة', c: 'n' }, { h: 'الإجمالي', c: 'n' }],
     inv.map((i, k) => [k + 1, num(dmy(i.date)), `${esc(i.kind)} ${esc(i.number)}`, esc(i.client), num(fmtN(sign(i) * i.net)), num(fmtN(sign(i) * i.vat)), `<b>${num(fmtN(sign(i) * i.total))}</b>`]),
     ['', '', 'الإجمالي', '', num(fmtN(sN)), num(fmtN(sV)), num(fmtN(sum(inv, i => sign(i) * i.total)))]) : '<p>مفيش فواتير مبيعات في الفترة دي.</p>');
   const months = [...new Set(pur.map(e => e.date.slice(0, 7)))];
   if (months.length > 1) h += `<h2>ضريبة المدخلات حسب الشهر</h2>` + rTable([{ h: 'م', c: 'c', w: '7%' }, { h: 'الشهر' }, { h: 'عدد الفواتير', c: 'c' }, { h: 'قبل الضريبة', c: 'n' }, { h: 'الضريبة', c: 'n' }, { h: 'الإجمالي', c: 'n' }],
-    months.map((m, k) => { const a = pur.filter(e => e.date.startsWith(m)), v = sum(a, 'vat'), g = sum(a, 'amount'); return [k + 1, `<b>${monthLabel(m)}</b>`, a.length, num(fmt(g - v)), `<b>${num(fmt(v))}</b>`, num(fmt(g))]; }),
-    ['', 'الإجمالي', pur.length, num(fmt(pN)), num(fmt(pV)), num(fmt(r2(pN + pV)))]);
+    months.map((m, k) => { const a = pur.filter(e => e.date.startsWith(m)), v = sum(a, 'vat'), g = sum(a, 'amount'); return [k + 1, `<b>${monthLabel(m)}</b>`, a.length, num(fmtN(g - v)), `<b>${num(fmtN(v))}</b>`, num(fmtN(g))]; }),
+    ['', 'الإجمالي', pur.length, num(fmtN(pN)), num(fmtN(pV)), num(fmtN(r2(pN + pV)))]);
   months.forEach(m => {
     const a = pur.filter(e => e.date.startsWith(m)), v = sum(a, 'vat'), g = sum(a, 'amount');
     h += `<h2>فواتير المشتريات – ${monthLabel(m)}</h2>` + rTable([{ h: 'م', c: 'c', w: '5%' }, { h: 'التاريخ', w: '8%' }, { h: 'البيان' }, { h: 'المستند', w: '19%' }, { h: 'قبل الضريبة', c: 'n', w: '12%' }, { h: 'الضريبة', c: 'n', w: '10%' }, { h: 'الإجمالي', c: 'n', w: '12%' }],
-      a.map((e, k) => [k + 1, num(dm(e.date)), esc(e.desc), esc(e.doc), num(fmt(e.amount - e.vat)), num(fmt(e.vat)), `<b>${num(fmt(e.amount))}</b>`]), ['', '', `إجمالي ${monthLabel(m)}`, '', num(fmt(g - v)), num(fmt(v)), num(fmt(g))], 'ledger');
+      a.map((e, k) => [k + 1, num(dm(e.date)), esc(e.desc), esc(e.doc), num(fmtN(e.amount - e.vat)), num(fmtN(e.vat)), `<b>${num(fmtN(e.amount))}</b>`]), ['', '', `إجمالي ${monthLabel(m)}`, '', num(fmtN(g - v)), num(fmtN(v)), num(fmtN(g))], 'ledger');
   });
+  return h + rSigns(['المحاسب', 'مدير المشروع', 'المدير العام']);
+}
+
+function vatAllReport(prj) {
+  const qs = vatQuartersList(prj);
+  const co = company();
+  const vatNum = co.vatNo || co['الرقم الضريبي'] || 'غير مسجل';
+  const period = qs.length ? `من ${dmy(qs[0].from)} حتى ${dmy(qs[qs.length - 1].to)}` : '';
+  let h = rHead('ملخص الإقرارات الضريبية الربع سنوية – ضريبة القيمة المضافة', period) +
+    `<div class="r-meta" style="margin-top:-2mm"><div><span class="l">المكلف:</span><b>${esc(CO())}</b></div><div><span class="l">الرقم الضريبي:</span><b>${num(esc(vatNum))}</b></div></div>` +
+    `<div class="r-meta" style="margin-top:-3mm"><div><span class="l">المشروع:</span><b>${esc(prjLabel(prj))}</b></div><div><span class="l">عدد الأرباع:</span><b>${num(qs.length)}</b></div></div>`;
+  if (!qs.length) return h + '<p>لا توجد حركات ضريبية مسجلة بعد.</p>' + rSigns(['المحاسب', 'مدير المشروع', 'المدير العام']);
+  const rows = qs.map(q => [
+    `<button type="button" class="link-btn" data-vq-from="${escA(q.from)}" data-vq-to="${escA(q.to)}" style="background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline">${esc(q.label)}</button>`,
+    q.ref ? num(esc(q.ref)) : '—',
+    num(fmtN(q.sN)),
+    num(fmtN(q.sV)),
+    num(fmtN(q.pN)),
+    num(fmtN(q.pV)),
+    `<b>${num(fmtN(q.due))}</b>`,
+    Math.abs(q.box15) >= 0.005 ? num(fmtN(q.box15)) : '0.00',
+    `<b>${num(fmtN(q.box16))}</b>`
+  ]);
+  const last = qs[qs.length - 1];
+  const foot = [
+    'الإجمالي',
+    '—',
+    num(fmtN(sum(qs, 'sN'))),
+    num(fmtN(sum(qs, 'sV'))),
+    num(fmtN(sum(qs, 'pN'))),
+    num(fmtN(sum(qs, 'pV'))),
+    num(fmtN(sum(qs, 'due'))),
+    '—',
+    num(fmtN(last.box16))
+  ];
+  h += rTable([
+    { h: 'الربع', w: '13%' },
+    { h: 'المرجع', c: 'c', w: '13%' },
+    { h: 'مبيعات 15% (بند 1)', c: 'n' },
+    { h: 'ض. المبيعات', c: 'n' },
+    { h: 'مشتريات 15% (بند 7)', c: 'n' },
+    { h: 'ض. المشتريات', c: 'n' },
+    { h: 'بند 13 (الفترة)', c: 'n' },
+    { h: 'بند 15 (مرحّل)', c: 'n' },
+    { h: 'بند 16 (الصافي)', c: 'n' }
+  ], rows, foot, 'ledger');
   return h + rSigns(['المحاسب', 'مدير المشروع', 'المدير العام']);
 }
 
@@ -3120,6 +3222,9 @@ function renderReports() {
   if (S.report) return renderPaper();
   const prj = S.db.settings.projects || [], pr = `<option value="">كل المشاريع</option>` + prj.map(p => `<option ${p === S.project ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('');
   const [qs, qe] = quarterOf(new Date());
+  const vqs = vatQuartersList(S.project);
+  const latestQ = vqs.length ? vqs[vqs.length - 1] : null;
+  const defFrom = latestQ ? latestQ.from : qs, defTo = latestQ ? latestQ.to : isoD(qe);
   const cats = expCats();
   $('#view').innerHTML = `<div class="rcards">
     <section class="card rcard"><h3>كشف حساب بند</h3><div class="sub">كل مصروفات بند معين (الحديد، الخرسانة، الرواتب…) بالتاريخ والرصيد التراكمي وملخص كل شهر</div>
@@ -3132,9 +3237,9 @@ function renderReports() {
     <section class="card rcard"><h3>تقرير مصروفات المشروع</h3><div class="sub">حسب البند، والكشف التفصيلي، ورواتب العمال، وحركة العهد</div>
       <div class="opts"><label>المشروع<select id="o-prj2">${pr}</select></label></div><div><button class="btn primary" data-r="expenses">عرض التقرير</button></div></section>
     <section class="card rcard"><h3>تقرير الإقرار الضريبي</h3><div class="sub">ضريبة المخرجات والمدخلات وصافي المطلوب سداده في الفترة</div>
-      <div class="opts"><label>من<input type="date" id="o-from" value="${qs}"></label><label>إلى<input type="date" id="o-to" value="${isoD(qe)}"></label>
+      <div class="opts">${vqs.length ? `<label>الربع الضريبي<select id="o-vq">${vqs.slice().reverse().map(q => `<option value="${escA(q.from + '|' + q.to)}" ${latestQ && q.key === latestQ.key ? 'selected' : ''}>${esc(q.label)}</option>`).join('')}<option value="">فترة مخصصة</option></select></label>` : ''}<label>من<input type="date" id="o-from" value="${defFrom}"></label><label>إلى<input type="date" id="o-to" value="${defTo}"></label>
         <label>المشروع<select id="o-prj3"><option value="">كل المشاريع</option>${prj.map(p => `<option value="${escA(p)}">${esc(p)}</option>`).join('')}</select></label></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-r="vat">عرض التقرير</button><button class="btn ghost" id="q-prev">الربع اللي فات</button><button class="btn ghost" id="q-all">من أول البيانات</button></div></section>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-r="vat">عرض التقرير</button><button class="btn dark" data-r="vat_all">كل الأرباع (ملخص المطابقة)</button><button class="btn ghost" id="q-prev">الربع اللي فات</button><button class="btn ghost" id="q-all">من أول البيانات</button></div></section>
     <section class="card rcard"><h3>الأرباح والخسائر</h3><div class="sub">الإيراد والتكلفة والضريبة وصافي الربح</div>
       <div class="opts"><label>المشروع<select id="o-prj4">${pr}</select></label></div><div><button class="btn primary" data-r="pnl">عرض التقرير</button></div></section>
     <section class="card rcard"><h3>كشف توزيع الأرباح</h3><div class="sub">صافي الربح مقسوم على الشركاء${partners().length ? ` (${partners().length})` : ''} بالتساوي، ومعاه الفلوس المتاحة للتوزيع</div>
@@ -3153,8 +3258,12 @@ function renderReports() {
     ${isAdmin() ? bankCard() : ''}
     ${isAdmin() ? receiptsCard() : ''}
   </div>`;
-  $('#q-prev').onclick = () => { const d = new Date(); d.setMonth(d.getMonth() - 3); const [a, b] = quarterOf(d); $('#o-from').value = a; $('#o-to').value = isoD(b); };
-  $('#q-all').onclick = () => { const all = ['expenses', 'invoices'].flatMap(k => S.db[k].map(r => r.date)).filter(Boolean).sort(); if (all.length) { $('#o-from').value = all[0]; $('#o-to').value = all[all.length - 1]; } };
+  const syncVq = () => { const sel = $('#o-vq'); if (!sel) return; const key = `${$('#o-from').value}|${$('#o-to').value}`; sel.value = [...sel.options].some(o => o.value === key) ? key : ''; };
+  if ($('#o-vq')) $('#o-vq').onchange = e => { if (e.target.value) { const [a, b] = e.target.value.split('|'); $('#o-from').value = a; $('#o-to').value = b; } };
+  $('#o-from').onchange = syncVq;
+  $('#o-to').onchange = syncVq;
+  $('#q-prev').onclick = () => { const d = new Date(); d.setMonth(d.getMonth() - 3); const [a, b] = quarterOf(d); $('#o-from').value = a; $('#o-to').value = isoD(b); syncVq(); };
+  $('#q-all').onclick = () => { const all = ['expenses', 'invoices', 'journal'].flatMap(k => (S.db[k] || []).map(r => r.date)).filter(Boolean).sort(); if (all.length) { $('#o-from').value = all[0]; $('#o-to').value = all[all.length - 1]; syncVq(); } };
   $('#view').querySelectorAll('[data-vr]').forEach(b => (b.onclick = () => openVoucher('invoices', 'rec', b.dataset.vr)));
   $('#view').querySelectorAll('[data-r]').forEach(b => (b.onclick = () => {
     const k = b.dataset.r;
@@ -3162,6 +3271,7 @@ function renderReports() {
     if (k === 'custody') S.report = { k, p: $('#o-person').value, prj: $('#o-prj1').value };
     if (k === 'expenses') S.report = { k, prj: $('#o-prj2').value };
     if (k === 'vat') S.report = { k, from: $('#o-from').value, to: $('#o-to').value, prj: $('#o-prj3').value };
+    if (k === 'vat_all') S.report = { k, prj: $('#o-prj3').value };
     if (k === 'pnl') S.report = { k, prj: $('#o-prj4').value };
     if (k === 'liq' || k === 'dist') S.report = { k };
     if (k === 'bank') S.report = { k, from: $('#o-bf').value, to: $('#o-bt').value };
@@ -3321,6 +3431,7 @@ function reportHtml(R) {
   if (R.k === 'custody') return custodyReport(R.p, R.prj);
   if (R.k === 'expenses') return expensesReport(R.prj);
   if (R.k === 'vat') return vatReport(R.from, R.to, R.prj);
+  if (R.k === 'vat_all') return vatAllReport(R.prj);
   if (R.k === 'pnl') return pnlReport(R.prj);
   if (R.k === 'liq') return liqReport();
   if (R.k === 'dist') return distReport();
@@ -3343,10 +3454,12 @@ function letterheadHtml(isPrint) {
 }
 function renderPaper() {
   const body = reportHtml(S.report), co = company();
-  const R = S.report, cst = R && R.k === 'cstmt';
+  const R = S.report, cst = R && R.k === 'cstmt', isVat = R && (R.k === 'vat' || R.k === 'vat_all');
   const cstBar = cst ? `<div class="seg" role="group" aria-label="لغة الكشف"><button class="${R.lang !== 'en' ? 'on' : ''}" data-lang="ar">عربي</button><button class="${R.lang === 'en' ? 'on' : ''}" data-lang="en">English</button></div>
     <label class="field-inline" style="gap:6px">حتى تاريخ<input type="date" id="p-to" value="${escA(R.to || todayIso())}"></label>` : '';
-  $('#view').innerHTML = `<div class="toolbar"><button class="btn ghost" id="p-back">${ic('back')} رجوع</button>${cstBar}<div class="spacer"></div>
+  const pVqs = isVat ? vatQuartersList(R.prj).slice().reverse() : [];
+  const vatBar = isVat ? `${pVqs.length ? `<label class="field-inline" style="gap:6px">الربع<select id="p-vq">${R.k === 'vat_all' ? '<option value="" selected>كل الأرباع</option>' : '<option value="">فترة مخصصة</option>'}${pVqs.map(q => `<option value="${escA(q.from + '|' + q.to)}" ${R.k === 'vat' && R.from === q.from && R.to === q.to ? 'selected' : ''}>${esc(q.label)}</option>`).join('')}</select></label>` : ''}${R.k === 'vat' ? `<button class="btn ghost" id="p-vat-all">ملخص كل الأرباع</button>` : ''}` : '';
+  $('#view').innerHTML = `<div class="toolbar"><button class="btn ghost" id="p-back">${ic('back')} رجوع</button>${cstBar}${vatBar}<div class="spacer"></div>
     <button class="btn ghost" id="p-pdf">${ic('download')} تحميل PDF</button>
     <button class="btn primary" id="p-print">${ic('print')} طباعة</button></div>
     <div class="card paper-wrap"><div class="paper${brandOf() ? ' brand' : ''}">${letterheadHtml(false)}<div class="rep">${body}</div>
@@ -3357,6 +3470,17 @@ function renderPaper() {
   if (cst) {
     $('#view').querySelectorAll('[data-lang]').forEach(x => (x.onclick = () => { R.lang = x.dataset.lang; renderPaper(); }));
     $('#p-to').onchange = e => { R.to = e.target.value || todayIso(); renderPaper(); };
+  }
+  if (isVat) {
+    if ($('#p-vq')) $('#p-vq').onchange = e => {
+      if (!e.target.value) { S.report = { k: 'vat_all', prj: R.prj }; renderPaper(); return; }
+      const [from, to] = e.target.value.split('|');
+      S.report = { k: 'vat', from, to, prj: R.prj }; renderPaper();
+    };
+    if ($('#p-vat-all')) $('#p-vat-all').onclick = () => { S.report = { k: 'vat_all', prj: R.prj }; renderPaper(); };
+    $('#view').querySelectorAll('[data-vq-from]').forEach(b => (b.onclick = () => {
+      S.report = { k: 'vat', from: b.dataset.vqFrom, to: b.dataset.vqTo, prj: R.prj }; renderPaper();
+    }));
   }
 }
 function footHtml(isPrint) {
@@ -4815,7 +4939,7 @@ function openClientEdit(n) {
 const LIST_LABELS = [['projects', 'المشاريع'], ['people', 'الأشخاص (أصحاب العهد)'], ['categories', 'بنود المصروفات'], ['workers', 'العمال'], ['methods', 'طرق الدفع'], ['clients', 'العملاء']];
 function renderSettings() {
   const st = S.db.settings, co = company(), members = S.db.members || [], tab = S.settingsTab || 'info';
-  const tabs = [['info', 'بيانات الشركة'], ['lists', 'القوائم والبنود'], ['members', 'الأعضاء والصلاحيات'], ['companies', 'إدارة الشركات']].concat(S.isSuperAdmin ? [['audit', 'سجل العمليات']] : []);
+  const tabs = [['info', 'بيانات الشركة'], ['lists', 'القوائم والبنود'], ['members', 'الأعضاء والصلاحيات'], ['companies', 'إدارة الشركات']];
   let body = '';
 
   if (tab === 'info') {
@@ -4839,15 +4963,13 @@ function renderSettings() {
         <div class="chips" data-chips="${k}">${(st[k] || []).map(v => `<span class="chip-pill">${esc(v)}<button type="button" data-delchip="${escA(k)}" data-val="${escA(v)}">×</button></span>`).join('') || '<span class="muted" style="font-size:12px">مفيش عناصر لسه</span>'}</div>
         <div class="chip-add"><input placeholder="إضافة ${l}…" data-addinp="${k}"><button type="button" class="btn ghost" style="min-height:32px;padding:4px 12px" data-addbtn="${k}">إضافة</button></div>
       </section>`).join('');
-  } else if (tab === 'audit' && S.isSuperAdmin) {
-    body = auditShell();
   } else if (tab === 'members') {
     body = `<section class="card s12">
       <div class="card-head"><div><h3>أعضاء وصلاحيات ${esc(CO())}</h3><div class="sub">إضافة أو تعديل صلاحية مستخدم (يتم تجهيز دخوله بالرمز تلقائياً)</div></div></div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
         <input id="mem-email" type="email" dir="ltr" placeholder="email@example.com" style="flex:1;min-width:180px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
         <input id="mem-name" placeholder="الاسم" style="width:160px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
-        <select id="mem-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${roleOptsHtml()}</select>
+        <select id="mem-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${isFactory() ? FACTORY_ROLES.map(r => `<option value="${r}" ${r === 'viewer' ? 'selected' : ''}>${FROLE_LABEL[r]}</option>`).join('') : '<option value="viewer">اطلاع فقط</option><option value="admin">محاسب / مدير</option>'}</select>
         <button class="btn primary" id="mem-add">حفظ العضو</button>
       </div>
       <div class="fbox" style="margin-bottom:14px">
@@ -4857,7 +4979,7 @@ function renderSettings() {
           <input id="us-name" placeholder="الاسم الكامل" style="width:160px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
           <input id="us-user" dir="ltr" autocapitalize="none" spellcheck="false" placeholder="username" style="width:150px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
           <input id="us-pw" dir="ltr" placeholder="كلمة السر" value="${Math.random().toString(36).slice(2, 10)}" style="width:130px;border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">
-          <select id="us-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${roleOptsHtml()}</select>
+          <select id="us-role" style="border:1px solid #d9dde5;border-radius:12px;padding:8px 12px;background:#fff">${isFactory() ? FACTORY_ROLES.map(r => `<option value="${r}" ${r === 'viewer' ? 'selected' : ''}>${FROLE_LABEL[r]}</option>`).join('') : '<option value="viewer">اطلاع فقط</option><option value="admin">محاسب / مدير</option>'}</select>
           <button class="btn primary" id="us-add">إنشاء الحساب</button>
         </div></div>
       ${isFactory() ? `<div class="fbox" style="margin-bottom:14px">
@@ -4874,12 +4996,11 @@ function renderSettings() {
       <div class="due">
         ${members.map(m => `<div class="item"><span class="ic ${m.role === 'admin' ? 'green' : 'blue'}">${ic('user')}</span>
           <div style="min-width:0"><div class="tt">${esc(m.full_name || m.email)}</div><div class="ss ltr">${usernameOf(m) ? '<span style="direction:rtl;unicode-bidi:isolate">اسم المستخدم: </span>' + esc(usernameOf(m)) : esc(m.phone ? m.phone : m.email)}</div></div>
-          ${canManageMember(m) ? `<button class="btn ghost" data-mtabs="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">التبويبات${Array.isArray(m.tabs) && m.tabs.length ? ` (${m.tabs.length})` : ''}</button>
+          <button class="btn ghost" data-mtabs="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">التبويبات${Array.isArray(m.tabs) && m.tabs.length ? ` (${m.tabs.length})` : ''}</button>
           ${usernameOf(m) ? `<button class="btn ghost" data-upw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}
-          ${m.phone ? `<button class="btn ghost" data-wpw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}` : ''}
+          ${m.phone ? `<button class="btn ghost" data-wpw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}
           <span class="tag ${m.role === 'admin' ? 'ok' : ''}">${FROLE_LABEL[m.role] || m.role}</span>
-          ${!isMe(m) && canManageMember(m) ? `<button class="btn ghost" data-rm="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">حذف</button>` : ''}
-          ${!S.isSuperAdmin && !canManageMember(m) ? `<span class="muted" style="font-size:11px">${isMe(m) ? 'صلاحياتك يحددها مدير النظام' : 'يعدّله مدير النظام'}</span>` : ''}
+          ${String(m.email || '').toLowerCase() !== S.userEmail ? `<button class="btn ghost" data-rm="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">حذف</button>` : ''}
         </div>`).join('') || '<div class="empty">مفيش أعضاء إضافيين</div>'}
       </div>
     </section>`;
@@ -5026,155 +5147,6 @@ function renderSettings() {
 
   if ($('#st-new-co')) $('#st-new-co').onclick = openNewCompanyModal;
   $('#view').querySelectorAll('[data-sw]').forEach(b => (b.onclick = () => switchCompany(b.dataset.sw)));
-  if (tab === 'audit' && S.isSuperAdmin) wireAudit();
-}
-
-/* ---------- سجل العمليات: who added / changed / deleted what (filled by DB triggers; only the platform owner can read it) ---------- */
-const AUD_T = { expenses: 'المصروفات', custody: 'العهد', workers: 'العمالة', invoices: 'الفواتير', journal_lines: 'القيود والسندات', accounts: 'شجرة الحسابات',
-  app_settings: 'القوائم والإعدادات', company_info: 'بيانات الشركة', company_members: 'الأعضاء والصلاحيات', client_profiles: 'كروت العملاء', supplier_profiles: 'كروت الموردين',
-  bank_statements: 'كشف البنك', factory_materials: 'المصنع – الخامات', factory_products: 'المصنع – المنتجات', factory_recipes: 'المصنع – الخلطات', factory_settings: 'المصنع – الإعدادات',
-  factory_customers: 'المصنع – العملاء', factory_purchases: 'المصنع – المشتريات', factory_production: 'المصنع – الإنتاج', factory_bookings: 'المصنع – الحجوزات',
-  factory_loadings: 'المصنع – التحميل', factory_payments: 'المصنع – المدفوعات', factory_tax_invoices: 'المصنع – الفواتير الضريبية',
-  broker_batches: 'الوساطة – الدفعات', broker_sales: 'الوساطة – المبيعات', broker_collections: 'الوساطة – التحصيل', broker_payments: 'الوساطة – السداد' };
-const AUD_A = { insert: ['إضافة', 'ok'], update: ['تعديل', 'tc'], delete: ['حذف', 'no'] };
-const AUD_F = { no: 'الرقم', date: 'التاريخ', project: 'المشروع', desc: 'البيان', category: 'البند', amount: 'المبلغ', vat: 'الضريبة', doc: 'المستند', payer: 'الدافع', method: 'الطريقة',
-  from: 'من', to: 'إلى', worker: 'العامل', type: 'النوع', kind: 'النوع', number: 'رقم الفاتورة', client: 'العميل', net: 'الصافي', total: 'الإجمالي', status: 'الحالة',
-  collected_date: 'تاريخ التحصيل', collected_method: 'جهة التحصيل', po_no: 'أمر الشراء', due_date: 'الاستحقاق', collected_ref: 'مرجع التحصيل', items: 'القيم / الأصناف',
-  account: 'الحساب', debit: 'مدين', credit: 'دائن', memo: 'بيان السطر', ref: 'المرجع', vno: 'رقم السند', code: 'الكود', name: 'الاسم', parent: 'الحساب الأب', link: 'الربط',
-  key: 'البند', value: 'القيمة', full_name: 'الاسم', email: 'الإيميل', role: 'الدور', tabs: 'التبويبات', phone: 'الجوال', data: 'البيانات', details: 'التفاصيل', party: 'الطرف', balance: 'الرصيد' };
-const AUD_SKIP = new Set(['id', 'company_id', 'created_at', 'updated_at', 'entry', 'user_id']);
-const audVal = v => v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
-const audTime = iso => { const d = new Date(iso), p = n => String(n).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
-const audAcct = c => { const a = (S.db.accounts || []).find(x => x.code === c); return a ? `${c} ${a.name}` : c; };
-const audLineKey = l => [l.account, +l.debit || 0, +l.credit || 0, l.memo || '', l.desc || '', l.date || '', l.ref || '', l.kind || '', l.vno || ''].join('|');
-
-function audGroups(rows) {
-  const m = new Map();
-  rows.forEach(r => {
-    const k = `${r.txid}|${r.table_name}|${r.record_id}`;
-    let g = m.get(k);
-    if (!g) m.set(k, g = { k, id: r.id, at: r.at, table: r.table_name, rec: r.record_id, actor: r.actor_name || r.actor_email || 'غير معروف', rows: [] });
-    g.rows.push(r);
-  });
-  return [...m.values()].map(g => {
-    const acts = new Set(g.rows.map(r => r.action));
-    g.action = acts.size === 1 ? [...acts][0] : 'update';
-    g.before = g.rows.filter(r => r.old_data).map(r => r.old_data);
-    g.after = g.rows.filter(r => r.new_data).map(r => r.new_data);
-    if (g.table === 'journal_lines' && g.action === 'update') {   // entry saved again with the same lines = nothing really changed
-      const a = g.before.map(audLineKey).sort().join('~'), b = g.after.map(audLineKey).sort().join('~');
-      if (a === b) return null;
-    }
-    return g;
-  }).filter(Boolean);
-}
-function audSummary(g) {
-  const d = g.after[0] || g.before[0] || {}, A = v => (v == null || v === '' ? '' : num(fmt(v))), e = esc;
-  switch (g.table) {
-    case 'expenses': return `مصروف #${e(d.no)} – ${e(d.desc || d.category || '')} – ${A(d.amount)}`;
-    case 'custody': return `عهدة #${e(d.no)} – ${e(d.from || '')} ← ${e(d.to || '')} – ${A(d.amount)}`;
-    case 'workers': return `عمالة #${e(d.no)} – ${e(d.worker || '')} – ${A(d.amount)}`;
-    case 'invoices': return `فاتورة ${e(d.number || '#' + d.no)} – ${e(d.client || '')} – ${A(d.total)}`;
-    case 'journal_lines': {
-      const L = g.after.length ? g.after : g.before, tot = L.reduce((s, l) => s + (+l.debit || 0), 0);
-      return `${d.kind ? e(d.kind) + (d.vno ? ' #' + e(d.vno) : '') : 'قيد #' + e(d.no)} – ${e(d.desc || '')} – ${A(tot)}`;
-    }
-    case 'accounts': return `حساب ${e(d.code)} – ${e(d.name || '')}`;
-    case 'app_settings': return `القائمة: ${e(d.key || '')}`;
-    case 'company_info': return `بيانات الشركة: ${e(d.key || '')}`;
-    case 'company_members': return `العضو: ${e(d.full_name || d.email || '')} (${e(FROLE_LABEL[d.role] || d.role || '')})`;
-    case 'client_profiles': return `كارت العميل: ${e(d.name || '')}`;
-    case 'supplier_profiles': return `كارت المورد: ${e(d.name || '')}`;
-    case 'bank_statements': return `حركة بنك ${e(dmy(d.date || ''))} – ${e(d.details || d.party || '')}`;
-    default: return `${e(d.name || d.company_name || d.client_name || d.supplier_name || d.invoice_no || '')} ${d.no ? '#' + e(d.no) : ''} ${d.amount || d.total_amount ? '– ' + A(d.amount || d.total_amount) : ''}`;
-  }
-}
-function audDetails(g) {
-  if (g.table === 'journal_lines') {
-    const tbl = (L, t) => L.length ? `<div class="aud-sub">${t}</div><table class="aud-t"><tr><th>الحساب</th><th>مدين</th><th>دائن</th><th>البيان</th></tr>${L.map(l =>
-      `<tr><td>${esc(audAcct(l.account))}</td><td>${+l.debit ? num(fmt(l.debit)) : ''}</td><td>${+l.credit ? num(fmt(l.credit)) : ''}</td><td>${esc(l.memo || '')}</td></tr>`).join('')}</table>` : '';
-    const h = g.after[0] || g.before[0] || {};
-    return `<div class="muted" style="font-size:12px">التاريخ ${esc(dmy(h.date || ''))}${h.ref ? ' · المرجع ' + esc(h.ref) : ''}${h.project ? ' · ' + esc(h.project) : ''}</div>${tbl(g.before, g.action === 'update' ? 'قبل التعديل' : 'السطور')}${g.action === 'update' ? tbl(g.after, 'بعد التعديل') : g.action === 'insert' ? tbl(g.after, 'السطور') : ''}`;
-  }
-  const o = g.before[0] || {}, n = g.after[0] || {};
-  const keys = [...new Set(Object.keys(o).concat(Object.keys(n)))].filter(k => !AUD_SKIP.has(k));
-  const rows = g.action === 'update'
-    ? keys.filter(k => audVal(o[k]) !== audVal(n[k])).map(k => `<tr><td>${esc(AUD_F[k] || k)}</td><td class="old">${esc(audVal(o[k]))}</td><td class="new">${esc(audVal(n[k]))}</td></tr>`)
-    : keys.filter(k => audVal((g.action === 'delete' ? o : n)[k]) !== '').map(k => `<tr><td>${esc(AUD_F[k] || k)}</td><td colspan="2">${esc(audVal((g.action === 'delete' ? o : n)[k]))}</td></tr>`);
-  return `<table class="aud-t">${g.action === 'update' ? '<tr><th>الخانة</th><th>قبل</th><th>بعد</th></tr>' : ''}${rows.join('') || '<tr><td>مفيش تفاصيل</td></tr>'}</table>`;
-}
-function auditShell() {
-  const f = (S.aud && S.aud.co === S.companyId && S.aud.f) || {};
-  return `<section class="card s12" id="aud">
-    <div class="card-head"><div><h3>سجل العمليات</h3><div class="sub">كل إضافة أو تعديل أو حذف في ${esc(CO())}: مين عملها وإمتى وإيه اللي اتغير. السجل ده بتشوفه انت بس.</div></div>
-      <button class="btn ghost" id="aud-reload">${ic('refresh')} تحديث</button></div>
-    <div class="aud-f">
-      <select id="aud-u"><option value="">كل المستخدمين</option></select>
-      <select id="aud-a"><option value="">كل العمليات</option>${Object.entries(AUD_A).map(([k, [l]]) => `<option value="${k}" ${f.a === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      <select id="aud-t"><option value="">كل الأقسام</option>${Object.entries(AUD_T).map(([k, l]) => `<option value="${k}" ${f.t === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      <label>من<input type="date" id="aud-from" value="${escA(f.from || '')}"></label>
-      <label>إلى<input type="date" id="aud-to" value="${escA(f.to || '')}"></label>
-      <input id="aud-q" placeholder="بحث في البيان أو الرقم…" value="${escA(f.q || '')}">
-    </div>
-    <div id="aud-list"><div class="empty">جاري التحميل…</div></div>
-  </section>`;
-}
-async function audFetch(more) {
-  const A = S.aud, f = A.f, PAGE = 400;
-  let rows;
-  if (window.__MOCK_AUDIT__) rows = window.__MOCK_AUDIT__.filter(r => r.company_id === S.companyId);
-  else {
-    let q = sb.from('audit_log').select('*').eq('company_id', S.companyId).order('id', { ascending: false }).limit(PAGE);
-    if (f.a) q = q.eq('action', f.a);
-    if (f.t) q = q.eq('table_name', f.t);
-    if (f.from) q = q.gte('at', new Date(f.from + 'T00:00:00').toISOString());
-    if (f.to) q = q.lt('at', new Date(new Date(f.to + 'T00:00:00').getTime() + 864e5).toISOString());
-    if (more && A.rows.length) q = q.lt('id', A.rows[A.rows.length - 1].id);
-    const { data, error } = await q;
-    if (error) throw new Error(error.message);
-    rows = data || [];
-  }
-  A.rows = more ? A.rows.concat(rows) : rows;
-  A.done = window.__MOCK_AUDIT__ || rows.length < PAGE;
-}
-function audDraw() {
-  const A = S.aud, f = A.f, box = $('#aud-list'); if (!box) return;
-  let gs = audGroups(A.rows);
-  if (window.__MOCK_AUDIT__) gs = gs.filter(g => (!f.a || g.action === f.a) && (!f.t || g.table === f.t));
-  const users = [...new Set(gs.map(g => g.actor))].sort();
-  const us = $('#aud-u'); us.innerHTML = `<option value="">كل المستخدمين</option>${users.map(u => `<option ${u === f.u ? 'selected' : ''}>${esc(u)}</option>`).join('')}`;
-  if (f.u) gs = gs.filter(g => g.actor === f.u);
-  if (f.q) { const q = f.q.toLowerCase(); gs = gs.filter(g => JSON.stringify(g.before.concat(g.after)).toLowerCase().includes(q)); }
-  box.innerHTML = gs.length ? `<div class="aud-list">${gs.map((g, i) => `<div class="aud-i">
-      <div class="aud-h" data-ai="${i}">
-        <span class="tag ${AUD_A[g.action][1]}">${AUD_A[g.action][0]}</span>
-        <div class="aud-m"><div class="aud-s">${audSummary(g)}</div>
-          <div class="muted aud-w"><b>${esc(g.actor)}</b> · ${esc(AUD_T[g.table] || g.table)} · ${num(audTime(g.at))}</div></div>
-        <span class="aud-x">التفاصيل</span></div>
-      <div class="aud-d" hidden></div></div>`).join('')}</div>
-    ${A.done ? '' : '<div style="text-align:center;margin-top:10px"><button class="btn ghost" id="aud-more">تحميل أقدم</button></div>'}`
-    : '<div class="empty">مفيش عمليات مسجلة بالفلاتر دي</div>';
-  box.querySelectorAll('[data-ai]').forEach(h => (h.onclick = () => {
-    const d = h.nextElementSibling, g = gs[+h.dataset.ai];
-    if (d.hidden) d.innerHTML = audDetails(g);
-    d.hidden = !d.hidden; h.classList.toggle('open', !d.hidden);
-  }));
-  if ($('#aud-more')) $('#aud-more').onclick = async e => { e.target.disabled = true; try { await audFetch(true); audDraw(); } catch (err) { toast(err.message); e.target.disabled = false; } };
-}
-async function audLoad() {
-  const box = $('#aud-list'); if (box) box.innerHTML = '<div class="empty">جاري التحميل…</div>';
-  try { await audFetch(false); audDraw(); }
-  catch (e) { if (box) box.innerHTML = `<div class="empty">تعذر تحميل السجل: ${esc(e.message)}</div>`; }
-}
-function wireAudit() {
-  if (!S.aud || S.aud.co !== S.companyId) S.aud = { co: S.companyId, rows: [], done: false, f: {} };
-  const f = S.aud.f, rd = id => $(id).value;
-  const server = () => { f.a = rd('#aud-a'); f.t = rd('#aud-t'); f.from = rd('#aud-from'); f.to = rd('#aud-to'); audLoad(); };
-  ['#aud-a', '#aud-t', '#aud-from', '#aud-to'].forEach(id => ($(id).onchange = server));
-  $('#aud-u').onchange = () => { f.u = rd('#aud-u'); audDraw(); };
-  let t; $('#aud-q').oninput = () => { clearTimeout(t); t = setTimeout(() => { f.q = rd('#aud-q').trim(); audDraw(); }, 250); };
-  $('#aud-reload').onclick = audLoad;
-  audLoad();
 }
 
 /* =====================================================================
@@ -5195,18 +5167,6 @@ Object.assign(PFX, { fpu: 'مش', fpr: 'إن', fld: 'DN', ftx: 'FTAX', fpa: 'ت�
 
 const FROLE_LABEL = { admin: 'مدير', accountant: 'محاسب', sales: 'مبيعات', loader: 'عامل الرافعة', production: 'الإنتاج', purchasing: 'المشتريات', viewer: 'اطلاع فقط' };
 const FACTORY_ROLES = ['admin', 'accountant', 'sales', 'loader', 'production', 'purchasing', 'viewer'];
-// members: only the platform owner manages admins/accountants and himself; others manage lower roles within their own tabs
-const PRIV_ROLES = ['admin', 'accountant'];
-const isMe = m => (!!m.user_id && m.user_id === (S.db && S.db.meId)) || String(m.email || '').toLowerCase() === S.userEmail;
-const canManageMember = m => {
-  if (S.isSuperAdmin) return true;
-  if (isMe(m) || PRIV_ROLES.includes(m.role)) return false;
-  const mine = S.db && S.db.myTabs;
-  return !Array.isArray(mine) || (Array.isArray(m.tabs) && m.tabs.every(t => mine.includes(t)));
-};
-const roleOptsHtml = () => (isFactory() ? FACTORY_ROLES.map(r => [r, FROLE_LABEL[r]]) : [['viewer', 'اطلاع فقط'], ['admin', 'محاسب / مدير']])
-  .filter(([r]) => S.isSuperAdmin || !PRIV_ROLES.includes(r))
-  .map(([r, l]) => `<option value="${r}" ${r === 'viewer' ? 'selected' : ''}>${l}</option>`).join('');
 const baseRole = r => (r === 'viewer' ? 'viewer' : r === 'admin' || r === 'accountant' ? 'admin' : 'staff');
 const isFactory = () => !!(S.db && S.db.factory);
 const isBroker = () => !!(S.db && S.db.broker);
@@ -5257,15 +5217,14 @@ function navViews() {
   return roleTabs(fRole(), S.isSuperAdmin);
 }
 function openMemberTabs(m) {
-  const mine = !S.isSuperAdmin && Array.isArray(S.db.myTabs) ? S.db.myTabs : null;
-  const all = allTabs().filter(([k]) => !mine || mine.includes(k)), byRole = roleTabs(m.role).map(x => x[0]);
-  const sel = new Set((Array.isArray(m.tabs) && m.tabs.length ? m.tabs : byRole).filter(k => all.some(x => x[0] === k)));
+  const all = allTabs(), byRole = roleTabs(m.role).map(x => x[0]);
+  const sel = new Set(Array.isArray(m.tabs) && m.tabs.length ? m.tabs : byRole);
   const draw = () => {
     openSheet(`<h3>التبويبات اللي تظهر لـ ${esc(m.full_name || m.email)}</h3>
       <div class="sub" style="margin:-6px 0 12px">علّم على التبويبات اللي عايزها تظهرله. الصلاحيات نفسها زي ما هي: لو التبويب مش من شغل دوره (${esc(FROLE_LABEL[m.role] || m.role)}) هيشوفه بس من غير ما يقدر يعدّل.</div>
       <div class="mtabs">${all.map(([k, l, i]) => `<label class="mtab ${sel.has(k) ? 'on' : ''}"><input type="checkbox" data-tk="${k}" ${sel.has(k) ? 'checked' : ''}>${ic(i)}<span>${l}</span>${byRole.includes(k) ? '' : '<small>مشاهدة فقط</small>'}</label>`).join('')}</div>
       <div class="err" id="form-err"></div>
-      <div class="foot"><button class="btn primary" id="mt-save">حفظ</button><button class="btn ghost" id="mt-all">${sel.size === all.length ? 'إلغاء الكل' : 'اختيار الكل'}</button>${mine ? '' : '<button class="btn ghost" id="mt-def">رجوع للافتراضي حسب الدور</button>'}<div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
+      <div class="foot"><button class="btn primary" id="mt-save">حفظ</button><button class="btn ghost" id="mt-all">${sel.size === all.length ? 'إلغاء الكل' : 'اختيار الكل'}</button><button class="btn ghost" id="mt-def">رجوع للافتراضي حسب الدور</button><div class="spacer"></div><button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
     $('#sheet').querySelectorAll('[data-tk]').forEach(c => (c.onchange = () => { c.checked ? sel.add(c.dataset.tk) : sel.delete(c.dataset.tk); draw(); }));
     $('#mt-all').onclick = () => { if (sel.size === all.length) sel.clear(); else all.forEach(([k]) => sel.add(k)); draw(); };
     const save = async tabs => {
@@ -5277,7 +5236,7 @@ function openMemberTabs(m) {
       } catch (e) { fErr(e.message); }
     };
     $('#mt-save').onclick = () => { if (!sel.size) return fErr('اختار تبويب واحد على الأقل'); save(all.map(x => x[0]).filter(k => sel.has(k))); };
-    if ($('#mt-def')) $('#mt-def').onclick = () => save(null);
+    $('#mt-def').onclick = () => save(null);
   };
   draw();
 }
