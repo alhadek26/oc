@@ -4381,23 +4381,21 @@ function clientStatement(name, lang, to) {
   const from = ev.length ? ev[0].date : to;
   const cols = [{ h: '#', c: 'c', w: '4%' }, { h: T('التاريخ', 'Date'), w: '10%' }, { h: T('المرجع', 'Reference'), w: '17%' }, { h: T('البيان', 'Description') },
     { h: T('مدين', 'Debit'), c: 'n', w: '11%' }, { h: T('دائن', 'Credit'), c: 'n', w: '11%' }, { h: T('الرصيد', 'Balance'), c: 'n', w: '11%' }];
-  // ageing by invoice date as at the statement date
-  const bk = [0, 0, 0, 0, 0], age = d => Math.round((new Date(to) - new Date(d)) / 864e5);
-  open.forEach(x => { const a = age(x.i.date); bk[a <= 30 ? 0 : a <= 60 ? 1 : a <= 90 ? 2 : a <= 180 ? 3 : 4] += x.rem; });
-  extra.filter(x => x.name === name).forEach(x => {
-    if (x.isSale && x.date) { const a = age(x.date); bk[a <= 30 ? 0 : a <= 60 ? 1 : a <= 90 ? 2 : a <= 180 ? 3 : 4] += x.am; }
-    else bk[4] += x.am;
-  });
   const fmtD = d => en ? new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : dmy(d);
   const title = en ? `${esc(card.name_en || name)} Account Statement` : `كشف حساب – ${esc(name)}`;
   const head = (B && B.en ? `<div class="b-names"><b>${esc(B.en)}</b>${B.short ? `<span>${esc(B.short)}</span>` : ''}</div>` : `<div class="b-names"><b>${esc(en ? (co.nameEn || CO()) : (co.name || CO()))}</b></div>`) +
     `<h1 class="r-title">${title}</h1><div class="b-sub">${en ? `From ${fmtD(from)}, to ${fmtD(to)}` : `من ${num(dmy(from))} حتى ${num(dmy(to))} · المبالغ بالريال السعودي`}</div>` +
     (card.vat_no ? `<div class="b-sub">${T('الرقم الضريبي للعميل', 'Customer VAT No.')}: ${num(esc(card.vat_no))}${days ? ` · ${T('مدة السداد', 'Payment terms')}: ${num(days)} ${T('يوم', 'days')}` : ''}</div>` : '');
-  const ageT = rTable([{ h: '' }, { h: T('0–30 يوم', '0-30 days'), c: 'n' }, { h: T('31–60 يوم', '31-60 days'), c: 'n' }, { h: T('61–90 يوم', '61-90 days'), c: 'n' }, { h: T('91–180 يوم', '91-180 days'), c: 'n' }, { h: T('أكثر من 180', 'Over 180 days'), c: 'n' }, { h: T('الإجمالي', 'Total'), c: 'n' }],
-    [[`<b>${T('المستحق', 'Outstanding')}</b>`].concat(bk.map(v => num(fmt(v))), [`<b>${num(fmt(sum(bk, v => v)))}</b>`])]);
+  const balLabel = run > 0.005
+    ? T('الرصيد النهائي – مستحق عليه', 'Final Balance – Due from Customer')
+    : run < -0.005
+      ? T('الرصيد النهائي – مستحق له', 'Final Balance – Due to Customer')
+      : T('الرصيد النهائي – مسدّد بالكامل', 'Final Balance – Fully Settled');
+  const balAmt = en ? `SAR ${num(fmt(Math.abs(run)))}` : `${num(fmt(Math.abs(run)))} ر.س`;
+  const balBar = `<div class="net" style="margin-top:5mm"><span>${balLabel}</span><span>${balAmt}</span></div>`;
   return `<div class="cst ${en ? 'en' : ''}" ${en ? 'dir="ltr"' : ''}>${head}
     ${rTable(cols, rows, ['', '', '', `<b>${T('الإجمالي', 'TOTAL')}</b>`, num(fmt(sum(ev, 'dr'))), num(fmt(sum(ev, 'cr'))), num(fmt(run))], 'ledger')}
-    <h2>${T(`أعمار الرصيد المستحق حتى ${dmy(to)}`, `AGEING OF OUTSTANDING BALANCE AS AT ${dmy(to)}`)}</h2>${ageT}
+    ${balBar}
     ${co.bankDetails ? `<p class="cst-bank"><b>${T('بيانات الحسابات البنكية', 'Bank details')}:</b> <span dir="ltr">${esc(co.bankDetails)}</span></p>` : ''}</div>`;
 }
 
