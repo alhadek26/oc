@@ -5968,14 +5968,14 @@ function brokerCalc() {
   const clientsTotal = r2(clientAccts.reduce((s, c) => s + c.bal, 0));
   const assetsTotal = r2(invBal + salehBal + clientsTotal + cashBal + bankBal);
   const netOnGround = r2(assetsTotal - supBal);
-  return { B, invBal, revBal, cogsBal, profit, salehBal, cashBal, bankBal, ownerBal, supBal, supName: supAcct ? supAcct.name.replace(/^المورد\s*[–-]\s*/, '') : 'شركة الطوب المميز (العمودي)', boughtQty, soldQty, remQty, avgCost, clientAccts, clientsTotal, assetsTotal, netOnGround };
+  return { B, invBal, revBal, cogsBal, profit, salehBal, cashBal, bankBal, ownerBal, supBal, supCode, supName: supAcct ? supAcct.name.replace(/^المورد\s*[–-]\s*/, '') : 'شركة الطوب المميز (العمودي)', boughtQty, soldQty, remQty, avgCost, clientAccts, clientsTotal, assetsTotal, netOnGround };
 }
 function brokerTopKpis() {
   const b = brokerCalc();
   return [
     { l: 'رصيد الفسوح', v: fmt0(b.remQty), b: b.remQty ? 'فسح متاح' : 'صفر', c: b.remQty ? 'up' : 'down' },
     { l: 'صافي الربح', v: fmt0(b.profit), b: b.soldQty ? fmt0(b.profit / b.soldQty) + '/فسح' : '', c: b.profit >= 0 ? 'up' : 'down' },
-    { l: 'لنا عند صالح', v: fmt0(b.salehBal), b: b.supBal <= 0.005 ? 'المورد مقفول' : 'المورد ' + fmt0(b.supBal), c: b.supBal <= 0.005 ? 'up' : 'warn' }
+    { l: 'لنا عند صالح', v: fmt0(b.salehBal), b: b.supBal < -0.005 ? 'لنا عند المورد ' + fmt0(Math.abs(b.supBal)) : b.supBal <= 0.005 ? 'المورد مقفول' : 'للمورد ' + fmt0(b.supBal), c: b.supBal <= 0.005 ? 'up' : 'warn' }
   ];
 }
 async function bMutate(fn, args, okMsg) {
@@ -6146,19 +6146,28 @@ function renderBDash() {
   if (f.tab === 'net') {
     tabBody = renderBNetHtml(d, f);
   } else if (f.tab === 'recv') {
-    const sGl = glLines('').filter(l => l.a === '1134'), sIn = sum(sGl.filter(l => l.v > 0), 'v'), sOut = -sum(sGl.filter(l => l.v < 0), 'v');
+    const allGl = glLines('');
+    const acctIO = code => {
+      const ls = allGl.filter(l => l.a === code);
+      const ins = ls.filter(l => l.v > 0), outs = ls.filter(l => l.v < 0);
+      return { dr: sum(ins, 'v'), cr: -sum(outs, 'v'), drN: ins.length, crN: outs.length };
+    };
+    const s = acctIO('1134'), ca = acctIO('1111'), bk = acctIO('1112'), sp = acctIO(d.supCode || '2112');
     const rows = [
-      { kind: 'وسيط تحصيل', name: 'مؤسسة صالح الحربي (1134)', bal: d.salehBal, note: `وصل ${num(fmt(sIn))} − مدفوع للمورد ${num(fmt(sOut))}` },
-      ...d.clientAccts.map(c => ({ kind: 'عميل آجل', name: `${c.name} (${c.code})`, bal: c.bal, note: ((S.db.clientCards || []).find(x => x.name === c.name)?.data?.notes) || '' })),
-      { kind: 'نقدية', name: 'الصندوق (1111)', bal: d.cashBal, note: 'المتبقي من الكاش المباشر' },
-      { kind: 'بنك', name: 'البنك (1112)', bal: d.bankBal, note: '' },
-      { kind: 'مورد', name: `${d.supName} (2112)`, bal: -d.supBal, note: d.supBal <= 0.005 ? '✔ مقفول صفر بالكامل حسب كشف الحساب' : 'مستحق للمورد' }
+      { kind: 'وسيط تحصيل', name: 'مؤسسة صالح الحربي (1134)', bal: d.salehBal, noteHtml: `وصل ${num(fmt(s.dr))} (${num(s.drN)} حوالة) − مدفوع ${num(fmt(s.cr))} (${num(s.crN)} دفعات) · <b>${d.salehBal > 0.005 ? 'مستحق لنا عنده' : d.salehBal < -0.005 ? 'مستحق له' : 'مقفول'}</b>` },
+      ...d.clientAccts.map(c => {
+        const io = acctIO(c.code);
+        return { kind: 'عميل آجل', name: `${c.name} (${c.code})`, bal: c.bal, noteHtml: `مبيعات ${num(fmt(io.dr))} (${num(io.drN)}) − مسدّد ${num(fmt(io.cr))} (${num(io.crN)}) · <b>${c.bal > 0.005 ? 'مستحق عليه' : c.bal < -0.005 ? 'مستحق له' : 'مسدّد بالكامل'}</b>` };
+      }),
+      { kind: 'نقدية', name: 'الصندوق (1111)', bal: d.cashBal, noteHtml: `وارد ${num(fmt(ca.dr))} − منصرف ${num(fmt(ca.cr))}` },
+      { kind: 'بنك', name: 'البنك (1112)', bal: d.bankBal, noteHtml: `وارد ${num(fmt(bk.dr))} − منصرف ${num(fmt(bk.cr))}` },
+      { kind: 'مورد', name: `${d.supName} (${d.supCode || '2112'})`, bal: -d.supBal, noteHtml: `مشتريات ${num(fmt(sp.cr))} − مدفوع ${num(fmt(sp.dr))} · <b>${d.supBal > 0.005 ? 'مستحق للمورد' : d.supBal < -0.005 ? 'رصيد مقدم لنا عند المورد' : '✔ مقفول بالكامل'}</b>` }
     ].filter(r => Math.abs(r.bal) > 0.005 || r.kind === 'مورد');
     tabBody = fTable([
       ['النوع', r => `<span class="tag ${r.kind === 'مورد' ? (d.supBal <= 0.005 ? 'ok' : 'no') : 'td'}">${esc(r.kind)}</span>`],
       ['الجهة / الحساب', r => `<b>${esc(r.name)}</b>`],
       ['الرصيد (ر.س)', r => `<b style="color:${r.bal >= 0 ? '#15803d' : '#b91c1c'}">${num(fmt(r.bal))}</b>`, 'n'],
-      ['ملاحظات', r => `<span class="small" style="display:inline">${esc(r.note || '—')}</span>`]
+      ['ملاحظات', r => `<span class="small" style="display:inline">${r.noteHtml || '—'}</span>`]
     ], rows, '', 'لا توجد أرصدة');
   } else if (f.tab === 'batches') {
     tabBody = fTable([
