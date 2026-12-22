@@ -4347,6 +4347,22 @@ function salehDueSummaryHtml(m, supName, isPrint) {
   const bodyHtml = rows.map(r => `<tr><td>${r.item}</td><td>${r.detail}</td><td style="text-align:left;white-space:nowrap;font-weight:700;color:${r.amt >= 0 ? '#15803d' : '#b91c1c'}">${num(fmt(r.amt))}</td></tr>`).join('');
   return `<div class="tbl-wrap" style="margin-top:6px"><table class="tbl"><thead><tr><th>البند</th><th>التفاصيل</th><th style="text-align:left">المبلغ (ر.س)</th></tr></thead><tbody>${bodyHtml}</tbody><tfoot><tr style="background:#f0fdf4;font-weight:800"><td colspan="2">${footerLbl}</td><td style="text-align:left;color:${totCol};font-size:14.5px;white-space:nowrap">${num(fmt(Math.abs(m.netWithSaleh)))}</td></tr></tfoot></table></div>`;
 }
+function salehDirectCashNoteHtml(m, supName, from, to, isPrint) {
+  const cols = ((S.db && S.db.broker && S.db.broker.collections) || [])
+    .filter(c => Number(c.amount || 0) > 0 && !String(c.destination || '').includes('صالح')
+      && (!from || String(c.date || '') >= from) && (!to || String(c.date || '') <= to))
+    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  if (!cols.length) return '';
+  const dirTot = sum(cols, c => Number(c.amount || 0));
+  const trueUncol = r2(Math.max(0, m.uncolSales - dirTot));
+  const itemsTxt = cols.map(c =>
+    `${num(dmy(c.date))}: <b>${num(fmt(c.amount))} ر.س</b> (${esc(c.destination || 'الصندوق')} – ${esc(c.client_name || 'عملاء')})`
+  ).join(' + ');
+  const body = `<b>ملاحظة (تحصيلات نقدية / مباشرة بعيداً عن حساب ${esc(supName)}):</b> يوجد إجمالي <b>${num(fmt(dirTot))} ر.س</b> (${itemsTxt}) تم تحصيلها مباشرة خارج حساب ${esc(supName)}، لذا لا تدخل ضمن رصيد ${esc(supName)} المالي (<b>${num(fmt(Math.abs(m.netWithSaleh)))} ر.س</b>)، وبخصمها يكون المتبقي الفعلي غير المحصّل من فواتير العملاء ≈ <b>${num(fmt(trueUncol))} ر.س</b> بدلاً من ${num(fmt(m.uncolSales))} ر.س.`;
+  return isPrint
+    ? `<p class="r-note" style="font-size:8.4pt;line-height:1.65;color:#1e3a5f;background:#f0f9ff;border:1px solid #bae6fd;border-right:3pt solid #0369a1;border-radius:6px;padding:6px 10px;margin:2.5mm 0 0;break-inside:avoid">${body}</p>`
+    : `<div class="r-note" style="font-size:12px;line-height:1.7;color:#1e3a5f;background:rgba(14,165,233,0.08);border:1px solid rgba(14,165,233,0.28);border-radius:9px;padding:8px 12px;margin-top:8px">${body}</div>`;
+}
 function salehLedgerReport(a, code, supName, sd, vs, cur, op, dr, cr, cl, from, to, prj) {
   const m = salehMergedEvents(vs, cur);
   let run = 0;
@@ -4395,6 +4411,7 @@ function salehLedgerReport(a, code, supName, sd, vs, cur, op, dr, cr, cl, from, 
       [{ h: 'م', c: 'c', w: '4.5%' }, { h: 'التاريخ', w: '10.5%' }, { h: 'المرجع', w: '10.5%' }, { h: 'البيان (العميل / مصدر التحويل)' }, { h: 'فواتير مبيعات', c: 'n', w: '12.5%' }, { h: 'تحصيلات وصلت له', c: 'n', w: '14%' }, { h: 'الرصيد', c: 'n', w: '12.5%' }],
       rows, ['', '', '', 'الإجمالي (غير محصّل من العملاء)', num(fmt(m.totSales)), num(fmt(m.totIn)), num(fmt(run))], 'ledger'
     ) : '<p>لا توجد فواتير أو تحصيلات بعد.</p>') +
+    salehDirectCashNoteHtml(m, supName, from, to, true) +
     `<div class="keep" style="break-inside:avoid">${hSec(`تفصيل الصافي المتبقي من تحصيلات العملاء عند ${supName}`)}${salehSettleBreakdownHtml(m, supName, true)}</div>` +
     `<div class="keep" style="break-inside:avoid">${hSec(`ملخص المستحقات`)}${salehDueSummaryHtml(m, supName, true)}</div>` +
     rNet(m.netWithSaleh >= 0 ? `إجمالي المستحق لنا عند ${supName} الآن` : `المستحق لـ ${supName}`, Math.abs(m.netWithSaleh)) +
@@ -4759,6 +4776,7 @@ function openSupplierCard(n, tab = 'stmt') {
         ${m.ev.map(x => { sRun = r2(sRun + x.dr - x.cr); return `<tr><td>${num(dmy(x.date))}</td><td><bdi>${esc(x.ref || '—')}</bdi></td><td><span class="tag ${x.kind === 'sale' ? 'td' : 'ok'}" style="margin-left:4px">${x.kind === 'sale' ? 'فاتورة' : 'تحصيل'}</span><b>${esc(x.desc)}</b>${x.sub ? `<span class="small">${esc(x.sub)}</span>` : ''}</td><td style="color:#0369a1;font-weight:700">${x.dr ? num(fmt(x.dr)) : ''}</td><td style="color:#15803d;font-weight:700">${x.cr ? num(fmt(x.cr)) : ''}</td><td style="white-space:nowrap"><b>${num(fmt(sRun))}</b></td>${isAdmin() ? `<td>${x.kind === 'sale' ? `<button class="btn ghost" style="min-height:26px;padding:2px 8px;color:#b91c1c" data-vdel="${escA(x.id)}">حذف</button>` : ''}</td>` : ''}</tr>`; }).join('')}
       </tbody><tfoot><tr style="background:#f8fafc;font-weight:800"><td colspan="3">الإجمالي (غير محصّل من العملاء)</td><td style="color:#0369a1">${num(fmt(m.totSales))}</td><td style="color:#15803d">${num(fmt(m.totIn))}</td><td>${num(fmt(sRun))}</td>${isAdmin() ? '<td></td>' : ''}</tr></tfoot></table></div>`
       : '<div class="muted" style="font-size:12px">لا توجد فواتير مبيعات أو تحصيلات بعد.</div>'}
+      ${salehDirectCashNoteHtml(m, n, '', '', false)}
       <div style="margin-top:14px"><h4 style="margin:0 0 6px;font-size:13.5px">تفصيل الصافي المتبقي من تحصيلات العملاء عند ${esc(n)}</h4>${salehSettleBreakdownHtml(m, n, false)}</div>
       <div style="margin-top:14px"><h4 style="margin:0 0 6px;font-size:13.5px">ملخص المستحقات</h4>${salehDueSummaryHtml(m, n, false)}</div>
     </div>`;
