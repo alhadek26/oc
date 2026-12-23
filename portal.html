@@ -252,7 +252,7 @@ async function fnCall(body) {
   if (data && data.error) throw new Error(data.error);
   return data;
 }
-async function rpc(fn, args) { const { data, error } = await sb.rpc(fn, args); if (error) throw new Error(error.message); return data; }
+async function rpc(fn, args) { const { data, error } = await sb.rpc(fn, args); if (error) { const e = new Error(error.message); e.code = error.code; e.details = error.details; throw e; } return data; }
 const cleanErr = m => String(m || 'حدث خطأ').replace(/^.*?ERROR:\s*/, '').replace('كلمة السر لازم تكون', 'يجب أن تكون كلمة المرور').replace('غير كافي', 'غير كافٍ');
 
 /* ================= iridescent dotted blob ================= */
@@ -594,21 +594,26 @@ function renderPay() {
   $('#p-go').onclick = async () => {
     const amt = N($('#p-amt').value);
     if (!P.file) return ($('#p-err').textContent = 'يرجى رفع صورة التحويل أولاً');
-    if (!(amt > 0)) return ($('#p-err').textContent = 'يرجى إدخال مبلغ التحويل');
+    if (!Number.isFinite(amt) || !(amt > 0) || Math.abs(amt - Math.round(amt * 100) / 100) > 1e-9) return ($('#p-err').textContent = 'يرجى إدخال مبلغ صالح بمنزلتين عشريتين');
+    const reference = $('#p-ref').value.trim();
+    if (!reference) return ($('#p-err').textContent = 'رقم مرجع التحويل مطلوب لمنع تسجيله مرتين');
     const done = busy($('#p-go'), 'جاري الرفع…');
-    let uploadedPath = '';
+    let uploadedPath = '', saved = false;
     try {
       const ext = (P.file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
       const path = `${d.factory.id}/${d.customer.id}/${Date.now()}.${ext}`;
       const { error } = await sb.storage.from('factory-receipts').upload(path, P.file, { contentType: P.file.type || undefined, upsert: false });
       if (error) throw new Error(error.message);
       uploadedPath = path;
-      await rpc('submit_customer_payment', { p_company_id: d.factory.id, p_amount: amt, p_payment_date: $('#p-date').value || todayIso(), p_reference_no: $('#p-ref').value, p_receipt_path: path, p_notes: $('#p-notes').value });
+      const payment = await rpc('submit_customer_payment', { p_company_id: d.factory.id, p_amount: amt, p_payment_date: $('#p-date').value || todayIso(), p_reference_no: reference, p_receipt_path: path, p_notes: $('#p-notes').value });
+      if (!payment || !payment.id) throw new Error('تعذر تأكيد الحفظ؛ حدّث التحويلات قبل إعادة المحاولة');
+      saved = true;
+      if (payment.receipt_path && payment.receipt_path !== path) { try { await sb.storage.from('factory-receipts').remove([path]); } catch (_) {} }
       if (P.previewUrl) { try { URL.revokeObjectURL(P.previewUrl); } catch (_) {} P.previewUrl = ''; }
       P.file = null; await load(true); toast('تم إرسال التحويل للمراجعة ✓');
     } catch (e) {
-      if (uploadedPath) { try { await sb.storage.from('factory-receipts').remove([uploadedPath]); } catch (_) {} }
-      done(); $('#p-err').textContent = cleanErr(e.message);
+      if (!saved && uploadedPath && /^(22|23|28|42)|^P0001$/.test(String(e.code || ''))) { try { await sb.storage.from('factory-receipts').remove([uploadedPath]); } catch (_) {} }
+      done(); const err = $('#p-err'); if (err) err.textContent = saved ? 'تم حفظ التحويل، لكن تحديث الشاشة تعذر؛ حدّث الصفحة ولا تسجله مرة أخرى' : cleanErr(e.message);
     }
   };
 }

@@ -322,13 +322,21 @@ function renderProd() {
   document.querySelectorAll('[data-p]').forEach(b => (b.onclick = () => { S.pid = b.dataset.p; S.n = $('#pn').value; renderProd(); }));
   $('#psave').onclick = async () => {
     const n = N(westDigits($('#pn').value));
-    if (!(n > 0)) return ($('#perr').textContent = t('blocksRequired'));
+    if (!Number.isFinite(n) || !(n > 0)) return ($('#perr').textContent = t('blocksRequired'));
+    const companyId = W.co.id, record = { product_id: S.pid, blocks_produced: n, date: $('#pd').value || today, notes: '' };
+    const payload = JSON.stringify({ companyId, record });
+    if (!W._productionRequest || W._productionRequest.payload !== payload) W._productionRequest = { payload, key: crypto.randomUUID() };
+    record.requestKey = W._productionRequest.key;
     const done = busy($('#psave'));
+    let saved = false;
     try {
-      const { error } = await sb.rpc('save_factory_production', { p_company_id: W.co.id, p_record: { product_id: S.pid, blocks_produced: n, date: $('#pd').value || today, notes: '' } });
+      const { data, error } = await sb.rpc('save_factory_production', { p_company_id: companyId, p_record: record });
       if (error) throw new Error(error.message);
+      if (!data || !data.id) throw new Error('تعذر تأكيد الحفظ؛ حدّث البيانات قبل إعادة المحاولة');
+      saved = true; W._productionRequest = null;
+      if (W.co.id !== companyId) throw new Error('تم الحفظ للمصنع الأصلي؛ حدّث بياناته');
       S.n = ''; await reload(); render(); toast(t('saved') + ' ✓');
-    } catch (e) { done(); $('#perr').textContent = trErr(e.message); }
+    } catch (e) { done(); const err = $('#perr'); if (err) err.textContent = saved ? 'تم حفظ الإنتاج؛ تحديث الشاشة تعذر، حدّث الصفحة ولا تعيد التسجيل' : trErr(e.message); }
   };
   document.querySelectorAll('[data-del]').forEach(b => (b.onclick = async () => {
     if (!confirm(t('confirmDel'))) return;

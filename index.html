@@ -1953,14 +1953,104 @@ function mapWorkspace(w) {
   };
 }
 
+let _mutatingRequests = 0;
+const _requestKeys = new Map();
+const _readActions = new Set(['loadAll', 'reloadCompany', 'getAuditLog']);
+function canonicalPayload(v) {
+  if (Array.isArray(v)) return v.map(canonicalPayload);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().filter(k => k !== 'requestKey').map(k => [k, canonicalPayload(v[k])]));
+  return v;
+}
+function operationKey(companyId, action, payload) {
+  const signature = JSON.stringify([companyId, action, canonicalPayload(payload)]);
+  if (_requestKeys.has(signature)) return _requestKeys.get(signature);
+  if (!window.crypto || !window.crypto.getRandomValues) throw new Error('تعذر إنشاء مفتاح حفظ آمن؛ حدّث المتصفح');
+  const key = window.crypto.randomUUID ? window.crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const n = window.crypto.getRandomValues(new Uint8Array(1))[0] & 15; return (c === 'x' ? n : (n & 3) | 8).toString(16); });
+  if (_requestKeys.size >= 128) _requestKeys.delete(_requestKeys.keys().next().value);
+  _requestKeys.set(signature, key);
+  return key;
+}
+function forgetOperationKey(companyId, action, payload) {
+  _requestKeys.delete(JSON.stringify([companyId, action, canonicalPayload(payload)]));
+}
+function dbError(error, fallback) {
+  const e = new Error(error.message || fallback || 'تعذر إتمام العملية');
+  e.code = error.code; e.details = error.details; e.hint = error.hint;
+  return e;
+}
+async function portalMutation(body) {
+  const companyId = S.companyId;
+  _mutatingRequests++;
+  try {
+    const result = await sb.functions.invoke('portal-auth', { body });
+    if (S.companyId !== companyId) throw new Error('تمت العملية للشركة الأصلية؛ حدّث بياناتها');
+    return result;
+  } finally { _mutatingRequests--; }
+}
+function journalCents(value) {
+  const n = value === '' || value == null ? 0 : Number(value), cents = Math.round(n * 100);
+  if (!Number.isFinite(n) || n < 0 || !Number.isSafeInteger(cents) || Math.abs(n - cents / 100) > 1e-9) throw new Error('مبالغ القيد يجب أن تكون غير سالبة وبحد أقصى منزلتين عشريتين');
+  return cents;
+}
+function validateJournalLines(lines) {
+  if (!Array.isArray(lines) || lines.length < 2) throw new Error('القيد يحتاج سطرين على الأقل');
+  let debit = 0, credit = 0;
+  lines.forEach((l, i) => {
+    const d = journalCents(l.debit), c = journalCents(l.credit);
+    if ((d > 0) === (c > 0)) throw new Error(`السطر ${i + 1}: أدخل مبلغاً في المدين أو الدائن فقط`);
+    if (!AX || !AX.byCode[l.account] || !isLeaf(l.account)) throw new Error(`السطر ${i + 1}: اختر حساباً فرعياً صحيحاً`);
+    debit += d; credit += c;
+    if (!Number.isSafeInteger(debit) || !Number.isSafeInteger(credit)) throw new Error('إجمالي القيد يتجاوز الحد المسموح');
+  });
+  if (debit !== credit) throw new Error('القيد غير متوازن بالسنتات: إجمالي المدين يجب أن يساوي الدائن');
+}
+function postingRows(data) {
+  if (!Array.isArray(data) || !data.length || data.some(r => !r.entry || r.no == null) || data.some(r => r.entry !== data[0].entry)) throw new Error('تعذر تأكيد نتيجة الحفظ؛ حدّث البيانات قبل إعادة المحاولة');
+  return data;
+}
 async function apiCall(req) {
-  if (window.__MOCK_API__) return window.__MOCK_API__(Object.assign({}, req, { key: S.key, companyId: S.companyId }));
+  const companyId = S.companyId, mutating = !_readActions.has(req.action);
+  req = Object.assign({}, req);
+  if (req.action === 'save') {
+    req.record = Object.assign({}, req.record);
+    if (req.record.id && req.record.version != null) req.record.expectedVersion = req.record.version;
+    req.record.requestKey = operationKey(companyId, 'save:' + req.table, req.record);
+    if (req.table === 'workers' && ['سلفة', 'استرداد سلفة'].includes(req.record.type)) requireAdvanceAccount();
+  }
+  if (req.action === 'saveEntry') {
+    if (req.entry.id) throw new Error('القيد المرحّل غير قابل للتعديل؛ استخدم قيداً عكسياً');
+    validateJournalLines(req.entry.lines);
+    req.entry = Object.assign({}, req.entry, { requestKey: operationKey(companyId, 'saveEntry', req.entry) });
+  }
+  if (req.action === 'deleteEntry') throw new Error('القيد المرحّل غير قابل للحذف؛ استخدم قيداً عكسياً');
+  if (req.action === 'reverseEntry' && !String(req.reason || '').trim()) throw new Error('اكتب سبب القيد العكسي');
+  if (req.action === 'delete') {
+    const rec = (S.db[req.table] || []).find(r => r.id === req.id);
+    req.expectedVersion = req.version == null ? rec && rec.version : req.version;
+    if (req.expectedVersion == null) throw new Error('حدّث البيانات قبل الحذف للحصول على إصدار السجل');
+    req.requestKey = operationKey(companyId, 'delete:' + req.table, { id: req.id, expectedVersion: req.expectedVersion });
+  }
+  if (mutating) _mutatingRequests++;
+  try {
+    const result = await _apiCall(req, companyId);
+    if (mutating && S.companyId !== companyId) throw new Error('تمت العملية للشركة الأصلية؛ حدّث بياناتها قبل إعادة المحاولة');
+    const confirmed = ['saveEntry', 'reverseEntry'].includes(req.action) ? postingRows(result) : result;
+    if (req.action === 'save' && (!confirmed || !confirmed.id)) throw new Error('تعذر تأكيد نتيجة الحفظ؛ حدّث البيانات قبل إعادة المحاولة');
+    if (req.action === 'save') forgetOperationKey(companyId, 'save:' + req.table, req.record);
+    if (req.action === 'saveEntry') forgetOperationKey(companyId, 'saveEntry', req.entry);
+    if (req.action === 'delete') forgetOperationKey(companyId, 'delete:' + req.table, { id: req.id, expectedVersion: req.expectedVersion });
+    return confirmed;
+  } finally { if (mutating) _mutatingRequests--; }
+}
+
+async function _apiCall(req, companyId) {
+  if (window.__MOCK_API__) return window.__MOCK_API__(Object.assign({}, req, { key: S.key, companyId: companyId }));
   if (!sb) throw new Error('إعدادات الاتصال بقاعدة البيانات مش موجودة');
   const act = req.action;
 
   if (act === 'loadAll') {
     const { data, error } = await sb.rpc('load_all_workspaces');
-    if (error) throw new Error(error.message || 'حصل خطأ في تحميل البيانات');
+    if (error) throw dbError(error, 'حصل خطأ في تحميل البيانات');
     if (!data || !Array.isArray(data.companies) || !data.companies.length) {
       throw new Error('الحساب ده ملوش صلاحية على أي شركة');
     }
@@ -1976,8 +2066,8 @@ async function apiCall(req) {
   }
 
   if (act === 'save') {
-    const { data, error } = await sb.rpc('save_accounting_record', { p_company_id: S.companyId, p_table: req.table, p_record: req.record });
-    if (error) throw new Error(error.message || 'حصل خطأ في الحفظ');
+    const { data, error } = await sb.rpc('save_accounting_record', { p_company_id: companyId, p_table: req.table, p_record: req.record });
+    if (error) { const e = new Error(error.message || 'حصل خطأ في الحفظ'); e.code = error.code; e.details = error.details; throw e; }
     const d = Object.assign({}, data);
     if (d.no !== undefined) d.no = Number(d.no);
     if (d.amount !== undefined) d.amount = Number(d.amount || 0);
@@ -1988,14 +2078,15 @@ async function apiCall(req) {
   }
 
   if (act === 'delete') {
-    const { error } = await sb.from(req.table).delete().eq('company_id', S.companyId).eq('id', req.id);
-    if (error) throw new Error(error.message || 'حصل خطأ في الحذف');
+    const { data, error } = await sb.rpc('delete_accounting_record', { p_company_id: companyId, p_table: req.table, p_id: req.id, p_expected_version: req.expectedVersion, p_request_key: req.requestKey });
+    if (error) throw dbError(error, 'حصل خطأ في الحذف');
+    if (data !== true) throw new Error('تعذر تأكيد الحذف؛ حدّث البيانات قبل إعادة المحاولة');
     return true;
   }
 
   if (act === 'saveEntry') {
-    const { data, error } = await sb.rpc('save_journal_entry', { p_company_id: S.companyId, p_entry: req.entry });
-    if (error) throw new Error(error.message || 'حصل خطأ في حفظ القيد');
+    const { data, error } = await sb.rpc('save_journal_entry', { p_company_id: companyId, p_entry: req.entry });
+    if (error) throw dbError(error, 'حصل خطأ في حفظ القيد');
     return (data || []).map(r => Object.assign({}, r, {
       no: Number(r.no), debit: Number(r.debit || 0), credit: Number(r.credit || 0),
       vno: r.vno == null ? '' : Number(r.vno)
@@ -2003,19 +2094,19 @@ async function apiCall(req) {
   }
 
   if (act === 'deleteEntry') {
-    const { error } = await sb.from('journal_lines').delete().eq('company_id', S.companyId).eq('entry', req.id);
-    if (error) throw new Error(error.message || 'حصل خطأ في حذف القيد');
+    const { error } = await sb.from('journal_lines').delete().eq('company_id', companyId).eq('entry', req.id);
+    if (error) throw dbError(error, 'حصل خطأ في حذف القيد');
     return true;
   }
 
   if (act === 'reverseEntry') {
     const { data, error } = await sb.rpc('reverse_journal_entry', {
-      p_company_id: S.companyId,
+      p_company_id: companyId,
       p_entry_id: req.id,
       p_reversal_date: req.date || todayIso(),
       p_reason: req.reason || ''
     });
-    if (error) throw new Error(error.message || 'تعذر إنشاء القيد العكسي');
+    if (error) throw dbError(error, 'تعذر إنشاء القيد العكسي');
     return (data || []).map(r => Object.assign({}, r, {
       no: Number(r.no), debit: Number(r.debit || 0), credit: Number(r.credit || 0),
       vno: r.vno == null ? '' : Number(r.vno)
@@ -2024,44 +2115,44 @@ async function apiCall(req) {
 
   if (act === 'getAuditLog') {
     const { data, error } = await sb.rpc('get_company_audit_log', {
-      p_company_id: S.companyId,
+      p_company_id: companyId,
       p_limit: req.limit || 50,
       p_offset: req.offset || 0,
       p_table: req.table || '',
       p_action: req.op || ''
     });
-    if (error) throw new Error(error.message || 'تعذر تحميل سجل التدقيق');
+    if (error) throw dbError(error, 'تعذر تحميل سجل التدقيق');
     return data || { total: 0, rows: [] };
   }
 
   if (act === 'reloadCompany') {
-    const cid = req.companyId || S.companyId;
+    const cid = req.companyId || companyId;
     const { data, error } = await sb.rpc('load_single_workspace', { p_company_id: cid });
-    if (error) throw new Error(error.message || 'تعذر تحديث بيانات الشركة');
+    if (error) throw dbError(error, 'تعذر تحديث بيانات الشركة');
     return mapWorkspace(data);
   }
 
   if (act === 'saveSettings') {
-    const { data, error } = await sb.rpc('save_app_settings', { p_company_id: S.companyId, p_settings: req.settings });
-    if (error) throw new Error(error.message || 'حصل خطأ في حفظ الإعدادات');
+    const { data, error } = await sb.rpc('save_app_settings', { p_company_id: companyId, p_settings: req.settings });
+    if (error) throw dbError(error, 'حصل خطأ في حفظ الإعدادات');
     return Object.assign({}, req.settings, data);
   }
 
   if (act === 'saveSupplierCard') {
-    const { data, error } = await sb.rpc('save_entity_profile', { p_company_id: S.companyId, p_kind: 'supplier', p_name: req.name, p_patch: req.data || {} });
-    if (error) throw new Error(error.message || 'حصل خطأ في حفظ بيانات المورد');
+    const { data, error } = await sb.rpc('save_entity_profile', { p_company_id: companyId, p_kind: 'supplier', p_name: req.name, p_patch: req.data || {} });
+    if (error) throw dbError(error, 'حصل خطأ في حفظ بيانات المورد');
     return { name: req.name, data: data || req.data || {} };
   }
 
   if (act === 'saveClientCard') {
-    const { data, error } = await sb.rpc('save_entity_profile', { p_company_id: S.companyId, p_kind: 'client', p_name: req.name, p_patch: req.data || {} });
-    if (error) throw new Error(error.message || 'حصل خطأ في حفظ بيانات العميل');
+    const { data, error } = await sb.rpc('save_entity_profile', { p_company_id: companyId, p_kind: 'client', p_name: req.name, p_patch: req.data || {} });
+    if (error) throw dbError(error, 'حصل خطأ في حفظ بيانات العميل');
     return { name: req.name, data: data || req.data || {} };
   }
 
   if (act === 'saveCompanyInfo') {
-    const { data, error } = await sb.rpc('save_company_info', { p_company_id: S.companyId, p_info: req.info });
-    if (error) throw new Error(error.message || 'حصل خطأ في حفظ بيانات الشركة');
+    const { data, error } = await sb.rpc('save_company_info', { p_company_id: companyId, p_info: req.info });
+    if (error) throw dbError(error, 'حصل خطأ في حفظ بيانات الشركة');
     return data;
   }
 
@@ -2070,24 +2161,24 @@ async function apiCall(req) {
       p_name: req.name, p_subtitle: req.subtitle || req.name,
       p_vat_no: req.vatNo || '', p_cr_no: req.crNo || '', p_accent: req.accent || '#9ca3af', p_kind: req.kind === 'factory' ? 'factory' : req.kind === 'broker' ? 'broker' : 'standard'
     });
-    if (error) throw new Error(error.message || 'تعذر إنشاء الشركة');
+    if (error) throw dbError(error, 'تعذر إنشاء الشركة');
     return data;
   }
 
   if (act === 'addMember') {
     const { data, error } = await sb.rpc('upsert_company_member', {
-      p_company_id: S.companyId,
+      p_company_id: companyId,
       p_email: String(req.email || '').trim().toLowerCase(),
       p_full_name: String(req.fullName || '').trim(),
       p_role: FACTORY_ROLES.includes(req.role) ? req.role : 'viewer'
     });
-    if (error) throw new Error(error.message || 'تعذر حفظ العضو');
+    if (error) throw dbError(error, 'تعذر حفظ العضو');
     return data;
   }
 
   if (act === 'removeMember') {
-    const { error } = await sb.from('company_members').delete().eq('company_id', S.companyId).eq('id', req.id);
-    if (error) throw new Error(error.message || 'تعذر حذف العضو');
+    const { error } = await sb.from('company_members').delete().eq('company_id', companyId).eq('id', req.id);
+    if (error) throw dbError(error, 'تعذر حذف العضو');
     return true;
   }
 
@@ -2120,7 +2211,7 @@ function balance(p, prj = S.project) {
 function totals(prj = S.project, from = '', to = '') {
   const inD = d => (!from || d >= from) && (!to || d <= to);
   const f = a => (S.db[a] || []).filter(r => inPrj(r, prj) && inD(r.date));
-  const hasAdv = !!(AX && AX.byLink['sys:advances']);
+  const hasAdv = true;
   const ex = f('expenses'), wkAll = f('workers'), inv = f('invoices');
   const wkExp = wkAll.filter(w => !hasAdv || (w.type !== 'سلفة' && w.type !== 'استرداد سلفة'));
   const t = {
@@ -2192,7 +2283,7 @@ function byCategory(ex) {
 }
 function byMonth(prj = S.project) {
   const m = {};
-  const hasAdv = !!(AX && AX.byLink['sys:advances']);
+  const hasAdv = true;
   (S.db.expenses || []).filter(r => inPrj(r, prj)).forEach(e => { const k = e.date.slice(0, 7); m[k] = (m[k] || 0) + e.amount; });
   (S.db.workers || []).filter(r => inPrj(r, prj) && (!hasAdv || (r.type !== 'سلفة' && r.type !== 'استرداد سلفة'))).forEach(w => { const k = w.date.slice(0, 7); m[k] = (m[k] || 0) + (w.type === 'استرداد سلفة' ? -w.amount : w.amount); });
   return Object.keys(m).sort().map(k => ({ k, v: r2(m[k]) }));
@@ -2213,7 +2304,12 @@ function acctIndex() {
   return { list, byCode, byLink, kids };
 }
 const acctName = c => (AX.byCode[c] ? AX.byCode[c].name : c || '—');
-const acctType = c => (AX.byCode[c] ? AX.byCode[c].type : '');
+const acctType = c => { const type = AX.byCode[c] ? AX.byCode[c].type : ''; return type === 'التزامات' ? 'خصوم' : type; };
+function requireAdvanceAccount() {
+  const code = AX && AX.byLink['sys:advances'];
+  if (!code || acctType(code) !== 'أصول' || !isLeaf(code)) throw new Error('حساب سلف العمال غير مهيأ: يلزم حساب أصل فرعي مربوط بـ sys:advances؛ راجع شجرة الحسابات');
+  return code;
+}
 const acctLabel = c => `${c} – ${acctName(c)}`;
 const isLeaf = c => !(AX.kids[c] || []).length;
 const descendants = c => [c].concat(...(AX.kids[c] || []).map(descendants));
@@ -2239,13 +2335,13 @@ function autoEntries(prj = S.project) {
   f('workers').forEach(w => {
     if (w.type === 'سلفة') {
       add('wrk', w, w.date, `${w.type} – ${w.worker}`, [
-        { a: linkCode('sys:advances', 'sys:salaries'), v: w.amount, memo: w.worker },
+        { a: requireAdvanceAccount(), v: w.amount, memo: w.worker },
         { a: partyAcct(w.payer, w.method), v: -w.amount, memo: w.payer || CO() }
       ]);
     } else if (w.type === 'استرداد سلفة') {
       add('wrk', w, w.date, `${w.type} – ${w.worker}`, [
         { a: partyAcct(w.payer, w.method), v: w.amount, memo: w.payer || CO() },
-        { a: linkCode('sys:advances', 'sys:salaries'), v: -w.amount, memo: w.worker }
+        { a: requireAdvanceAccount(), v: -w.amount, memo: w.worker }
       ]);
     } else {
       add('wrk', w, w.date, `${w.type} – ${w.worker}`, [
@@ -2321,8 +2417,8 @@ function manualEntries(prj = S.project) {
   const g = {};
   (S.db.journal || []).filter(l => inPrj(l, prj)).forEach(l => {
     const kind = l.kind === 'قبض' || l.kind === 'صرف' ? l.kind : '';
-    const e = g[l.entry] = g[l.entry] || { key: l.entry, id: l.entry, src: 'manual', kind, vno: l.vno, label: kind ? `${kind === 'قبض' ? 'سق' : 'سص'}-${pad4(l.vno || l.no)}` : `ق-${pad4(l.no)}`,
-      no: l.no, date: l.date, project: l.project, desc: l.desc, ref: l.ref, lines: [] };
+    const e = g[l.entry] = g[l.entry] || Object.assign({}, l, { key: l.entry, id: l.entry, src: 'manual', kind, vno: l.vno, label: kind ? `${kind === 'قبض' ? 'سق' : 'سص'}-${pad4(l.vno || l.no)}` : `ق-${pad4(l.no)}`,
+      no: l.no, date: l.date, project: l.project, desc: l.desc, ref: l.ref, lines: [] });
     e.lines.push({ a: l.account, v: r2((l.debit || 0) - (l.credit || 0)), memo: l.memo });
   });
   return (_glCache.man[ck] = Object.values(g));
@@ -2548,6 +2644,7 @@ function renderCoBar(animate) {
 
 function switchCompany(cid) {
   if (!cid || cid === S.companyId) return;
+  if (_mutatingRequests) { toast('انتظر اكتمال الحفظ قبل تغيير الشركة'); return; }
   const co = S.companies.find(c => c.id === cid);
   if (!co) return;
   S.companyId = cid;
@@ -3183,7 +3280,7 @@ function openForm(name, rec) {
       f.innerHTML = `<span style="font-weight:700">متأكد إنك عايز تحذف السجل ده؟</span><div class="spacer"></div><button class="btn danger" id="f-del-ok">أيوه احذف</button><button class="btn ghost" data-close>لا</button>`;
       f.querySelector('[data-close]').onclick = closeSheet;
       $('#f-del-ok').onclick = async () => {
-        try { await apiCall({ action: 'delete', table: name, id: rec.id }); S.db[name] = S.db[name].filter(r => r.id !== rec.id); closeSheet(); render(true); toast('اتحذف'); }
+        try { await apiCall({ action: 'delete', table: name, id: rec.id, version: rec.version }); S.db[name] = S.db[name].filter(r => r.id !== rec.id); closeSheet(); render(true); toast('اتحذف'); }
         catch (e) { $('#form-err').textContent = e.message; }
       };
     };
@@ -4216,10 +4313,34 @@ function viewEntry(e) {
     <div class="foot"><button class="btn dark" id="e-print">${ic('print')} سند قيد</button>
       ${src && isAdmin() ? TABLES[src].vouchers.filter(([t]) => e.kind !== 'col' || t === 'rec').map(([t, l]) => `<button class="btn dark" data-ev="${t}">${ic('receipt')} ${l}</button>`).join('') : ''}
       ${src && isAdmin() ? `<button class="btn ghost" id="e-src">${ic('edit')} افتح السجل</button>` : ''}
+      ${e.src === 'manual' && isAdmin() ? `<button class="btn ghost" id="e-reverse">${ic('swap')} قيد عكسي</button>` : ''}
+      ${e.src === 'manual' ? '<span class="muted">قيد مرحّل: العرض والطباعة والعكس فقط</span>' : ''}
       <div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
-  $('#e-print').onclick = () => printNow(entryVoucher(e));
+  $('#e-print').onclick = () => printNow(e.kind && e.src === 'manual' ? manualVoucher(e) : entryVoucher(e));
+  if ($('#e-reverse')) $('#e-reverse').onclick = () => openEntryReversal(e);
   $('#sheet').querySelectorAll('[data-ev]').forEach(b => (b.onclick = () => openVoucher(src, b.dataset.ev, e.key.split(':')[1])));
   if ($('#e-src')) $('#e-src').onclick = () => { const id = e.key.split(':')[1], rec = (S.db[src] || []).find(r => r.id === id); if (rec) openForm(src, rec); };
+}
+
+function openEntryReversal(e) {
+  if (!isAdmin() || e.src !== 'manual') return;
+  openSheet(`<h3>قيد عكسي لـ <bdi>${esc(e.label)}</bdi></h3>
+    <form class="form" id="rev-form"><label>تاريخ العكس *<input name="date" type="date" value="${todayIso()}" required></label>
+    <label class="wide">سبب العكس *<input name="reason" required placeholder="اكتب سبب تصحيح القيد"></label></form>
+    <div class="err" id="form-err"></div><div class="foot"><button class="btn primary" id="rev-save">إنشاء قيد عكسي</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  const form = $('#rev-form'), err = $('#form-err'), btn = $('#rev-save');
+  form.onsubmit = ev => ev.preventDefault();
+  btn.onclick = async () => {
+    const reason = form.elements.reason.value.trim(), date = form.elements.date.value;
+    if (!reason || !date) { err.textContent = 'اكتب تاريخ العكس وسببه'; return; }
+    btn.disabled = true;
+    try {
+      const saved = await apiCall({ action: 'reverseEntry', id: e.id, date, reason });
+      const eid = saved[0].entry;
+      S.db.journal = (S.db.journal || []).filter(l => l.entry !== eid).concat(saved);
+      closeSheet(); render(true); toast(`تم إنشاء القيد العكسي ق-${pad4(saved[0].no)}`);
+    } catch (x) { err.textContent = x.message; btn.disabled = false; }
+  };
 }
 
 function acctFromInput(v) {
@@ -4239,6 +4360,7 @@ const ENTRY_TPL = [
 ];
 
 function openEntry(e, preset) {
+  if (e && e.src === 'manual') return viewEntry(e);
   if (!isAdmin()) { if (e) viewEntry(e); return; }
   const isNew = !e, prjs = S.db.settings.projects || [];
   e = e || Object.assign({ date: todayIso(), project: S.project || prjs[0] || '', desc: '', ref: '', lines: [{ a: '', v: 0 }, { a: '', v: 0 }] }, preset || {});
@@ -4335,7 +4457,7 @@ function openEntry(e, preset) {
     if (!desc) return (err.textContent = 'اكتب بيان القيد');
     const lines = []; let bad = '';
     rows().forEach((tr, i) => {
-      const raw = tr.querySelector('.ja').value.trim(), d = r2(tr.querySelector('.jd').value), c = r2(tr.querySelector('.jc').value), memo = tr.querySelector('.jm').value.trim();
+      const raw = tr.querySelector('.ja').value.trim(), d = Number(tr.querySelector('.jd').value || 0), c = Number(tr.querySelector('.jc').value || 0), memo = tr.querySelector('.jm').value.trim();
       if (!raw && !d && !c) return;
       const code = checkAcct(tr);
       if (!raw) bad = bad || `السطر ${i + 1}: اختار الحساب`;
@@ -4345,6 +4467,7 @@ function openEntry(e, preset) {
       lines.push({ account: code, debit: d, credit: c, memo });
     });
     if (bad) return (err.textContent = bad);
+    try { validateJournalLines(lines); } catch (x) { err.textContent = x.message; return; }
     if (lines.length < 2) return (err.textContent = 'القيد لازم يكون فيه سطرين على الأقل: مدين ودائن');
     const { dr, cr, d } = totalsUpd();
     if (Math.abs(d) >= 0.005) return (err.textContent = `القيد مش متوازن: المدين ${fmt(dr)} والدائن ${fmt(cr)}`);
@@ -4461,6 +4584,7 @@ function renderVouchers() {
 }
 
 function openVForm(kind, e) {
+  if (e) return viewEntry(e);
   if (!isAdmin()) return;
   const K = VK[kind], rec = kind === 'قبض', isNew = !e, prjs = S.db.settings.projects || [];
   let cur = { date: todayIso(), project: S.project || prjs[0] || '', desc: '', ref: '', amount: '', party: '', name: '', money: linkCode('sys:bank') };
@@ -4513,8 +4637,9 @@ function openVForm(kind, e) {
   };
   const save = async print => {
     err.textContent = '';
-    const amt = r2(el('amount').value), party = checkParty(), money = el('money').value, desc = el('desc').value.trim(), name = el('name').value.trim();
+    const amt = Number(el('amount').value), party = checkParty(), money = el('money').value, desc = el('desc').value.trim(), name = el('name').value.trim();
     if (!el('date').value) return (err.textContent = 'اكتب التاريخ');
+    try { journalCents(amt); } catch (x) { err.textContent = x.message; return; }
     if (!(amt > 0)) return (err.textContent = 'اكتب المبلغ');
     if (!party) return (err.textContent = party === null ? $('#v-an').textContent : (rec ? 'اختار الحساب اللي استلمنا منه' : 'اختار الحساب اللي هيتصرف عليه'));
     if (party === money) return (err.textContent = 'الحساب ده هو نفس الخزنة/البنك، اختار حساب تاني');
@@ -4557,7 +4682,7 @@ function manualVoucher(e) {
 }
 
 /* ---------- chart of accounts ---------- */
-const ACCT_TYPES = ['أصول', 'خصوم', 'حقوق ملكية', 'إيرادات', 'مصروفات'];
+const ACCT_TYPES = ['أصول', 'خصوم', 'التزامات', 'حقوق ملكية', 'إيرادات', 'مصروفات'];
 const indentLbl = c => '\u00A0\u00A0\u00A0'.repeat(acctLevel(c) - 1) + acctLabel(c);
 function linkLabel(l) {
   const i = String(l).indexOf(':'), k = l.slice(0, i), v = l.slice(i + 1);
@@ -4598,7 +4723,7 @@ function wireAcctForm(root, a, isNew, btn, errEl, onSaved) {
   const syncParent = () => {
     const p = g('parent').value;
     g('type').disabled = !!p;
-    if (p) g('type').value = acctType(p);
+    if (p) g('type').value = (AX.byCode[p] || {}).type || acctType(p);
     if (!codeTouched) g('code').value = nextCode(p);
   };
   g('code').addEventListener('input', () => (codeTouched = true));
@@ -4606,7 +4731,7 @@ function wireAcctForm(root, a, isNew, btn, errEl, onSaved) {
   syncParent();
   btn.onclick = async () => {
     errEl.textContent = '';
-    const out = { id: a.id || '', code: g('code').value.trim(), name: g('name').value.trim(), parent: g('parent').value, type: g('type').value, link: a.link || '' };
+    const out = { id: a.id || '', version: a.version, code: g('code').value.trim(), name: g('name').value.trim(), parent: g('parent').value, type: g('type').value, link: a.link || '' };
     if (!out.name) return (errEl.textContent = 'اكتب اسم الحساب');
     if (!/^\d+$/.test(out.code)) return (errEl.textContent = 'الكود لازم يكون أرقام بس');
     const dup = AX.list.find(x => x.code === out.code && x.id !== out.id);
@@ -4649,7 +4774,7 @@ function openAccount(a, parentCode) {
     ft.innerHTML = `<span style="font-weight:700">متأكد إنك عايز تحذف حساب ${esc(a.name)}؟</span><div class="spacer"></div><button class="btn danger" id="a-del-ok">أيوه احذف</button><button class="btn ghost" data-close>لا</button>`;
     ft.querySelector('[data-close]').onclick = closeSheet;
     $('#a-del-ok').onclick = async () => {
-      try { await apiCall({ action: 'delete', table: 'accounts', id: a.id }); S.db.accounts = S.db.accounts.filter(x => x.id !== a.id); closeSheet(); render(true); toast('اتحذف الحساب'); }
+      try { await apiCall({ action: 'delete', table: 'accounts', id: a.id, version: a.version }); S.db.accounts = S.db.accounts.filter(x => x.id !== a.id); closeSheet(); render(true); toast('اتحذف الحساب'); }
       catch (x) { $('#form-err').textContent = x.message; }
     };
   };
@@ -5584,6 +5709,7 @@ function renderSettings() {
         <label>رقم الهاتف<input name="phone" dir="ltr" value="${escA(co.phone || '')}"></label>
         <label>العنوان<input name="address" value="${escA(co.address || '')}"></label>
         <label>تاريخ إقفال الفترة المحاسبية (يمنع تعديل أو حذف أي حركة فيه أو قبله)<input type="date" name="lockDate" value="${escA(co.lockDate || '')}"></label>
+        <label class="wide">سبب إعادة فتح الفترة (مطلوب لتقديم تاريخ الإقفال أو مسحه)<input name="lockReason" placeholder="اكتب سبب إعادة فتح الفترة"></label>
         <label class="wide">الشركاء (لتقرير توزيع الأرباح – افصل بفاصلة)<input name="partners" value="${escA(co.partners || '')}" placeholder="مثلاً: أحمد، محمد، علي"></label>
       </form>
     </section>`;
@@ -5668,12 +5794,14 @@ function renderSettings() {
   $('#view').querySelectorAll('[data-stab]').forEach(b => (b.onclick = () => { S.settingsTab = b.dataset.stab; renderSettings(); }));
 
   if ($('#co-info-save')) $('#co-info-save').onclick = async () => {
-    const f = $('#co-info-form').elements;
+    const f = $('#co-info-form').elements, lockDate = f.lockDate.value.trim(), lockReason = f.lockReason.value.trim();
+    if (co.lockDate && (!lockDate || lockDate < co.lockDate) && !lockReason) { toast('اكتب سبب إعادة فتح الفترة في النموذج'); f.lockReason.focus(); return; }
+    const done = fBusy($('#co-info-save'));
     try {
       const info = {
         name: f.name.value.trim(), vatNo: f.vatNo.value.trim(), crNo: f.crNo.value.trim(),
         fiscalYear: f.fiscalYear.value.trim(), vatRate: f.vatRate.value.trim(), partners: f.partners.value.trim(),
-        phone: f.phone.value.trim(), address: f.address.value.trim(), lockDate: f.lockDate.value.trim(),
+        phone: f.phone.value.trim(), address: f.address.value.trim(), lockDate, lockReason,
         currency: co.currency || 'ريال سعودي', notes: co.notes || ''
       };
       S.db.company = await apiCall({ action: 'saveCompanyInfo', info });
@@ -5681,7 +5809,7 @@ function renderSettings() {
       const cObj = S.companies.find(c => c.id === S.companyId);
       if (cObj && info.name) cObj.name = info.name;
       render(false); toast('اتحفظت بيانات الشركة');
-    } catch (e) { toast(e.message); }
+    } catch (e) { toast(e.message); } finally { done(); }
   };
 
   if (tab === 'lists') {
@@ -5722,7 +5850,7 @@ function renderSettings() {
   };
 
   const staffSave = async payload => {
-    const { data, error } = await sb.functions.invoke('portal-auth', { body: Object.assign({ action: 'staff_save', companyId: S.companyId }, payload) });
+    const { data, error } = await portalMutation(Object.assign({ action: 'staff_save', companyId: S.companyId }, payload));
     if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (_) {} throw new Error(m); }
     if (data && data.error) throw new Error(data.error);
     const saved = data.member, arr = S.db.members = S.db.members || [], idx = arr.findIndex(m => m.id === saved.id);
@@ -5741,7 +5869,7 @@ function renderSettings() {
     catch (e) { toast(e.message); b.disabled = false; b.textContent = 'إضافة العامل'; }
   };
   const userSave = async payload => {
-    const { data, error } = await sb.functions.invoke('portal-auth', { body: Object.assign({ action: 'user_save', companyId: S.companyId }, payload) });
+    const { data, error } = await portalMutation(Object.assign({ action: 'user_save', companyId: S.companyId }, payload));
     if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (_) {} throw new Error(m); }
     if (data && data.error) throw new Error(data.error);
     const saved = data.member, arr = S.db.members = S.db.members || [], idx = arr.findIndex(m => m.id === saved.id);
@@ -5945,9 +6073,21 @@ function normFactory(f) {
 /* ---------- data access ---------- */
 async function frpc(fn, args) {
   if (!sb) throw new Error('الاتصال بقاعدة البيانات مش متاح');
-  const { data, error } = await sb.rpc(fn, args);
-  if (error) throw new Error(error.message || 'حصل خطأ');
-  return data;
+  const companyId = S.companyId;
+  args = Object.assign({}, args);
+  if (/^save_broker_|^save_factory_(purchase|production)$/.test(fn) && args.p_record) {
+    args.p_record = Object.assign({}, args.p_record);
+    if (args.p_record.id && args.p_record.version != null) args.p_record.expectedVersion = args.p_record.version;
+    args.p_record.requestKey = operationKey(companyId, fn, args.p_record);
+  }
+  _mutatingRequests++;
+  try {
+    const { data, error } = await sb.rpc(fn, args);
+    if (error) { const e = new Error(error.message || 'حصل خطأ'); e.code = error.code; e.details = error.details; throw e; }
+    if (S.companyId !== companyId) throw new Error('تمت العملية للشركة الأصلية؛ حدّث بياناتها قبل إعادة المحاولة');
+    if (args.p_record && args.p_record.requestKey) forgetOperationKey(companyId, fn, args.p_record);
+    return data;
+  } finally { _mutatingRequests--; }
 }
 async function fReload() {
   const cid = S.companyId, q = (t, order, asc = false) => sb.from(t).select('*').eq('company_id', cid).order(order, { ascending: asc });
@@ -5956,7 +6096,7 @@ async function fReload() {
     q('factory_products', 'sort_order', true), q('factory_materials', 'sort_order', true), sb.from('factory_recipes').select('*').eq('company_id', cid),
     q('factory_purchases', 'date'), q('factory_production', 'date'), q('factory_customers', 'no', true), q('factory_bookings', 'booking_date'),
     q('factory_loadings', 'loading_date'), q('factory_payments', 'payment_date'), q('factory_tax_invoices', 'request_date'),
-    sb.from('accounts').select('id,code,name,parent,type,link').eq('company_id', cid).order('code')
+    sb.from('accounts').select('id,code,name,parent,type,link,version').eq('company_id', cid).order('code')
   ]);
   const bad = res.find(r => r.error);
   if (bad) throw new Error(bad.error.message);
@@ -5967,11 +6107,16 @@ async function fReload() {
   w.accounts = ac || w.accounts;
 }
 async function fMutate(fn, args, okMsg) {
-  const out = await frpc(fn, args);
-  try { await fReload(); } catch (e) { toast(e.message); }
-  render(true);
-  if (okMsg) toast(okMsg);
-  return out;
+  _mutatingRequests++;
+  try {
+    const out = await frpc(fn, args);
+    let refreshError = '';
+    try { await fReload(); } catch (e) { refreshError = e.message; }
+    render(true);
+    if (refreshError) toast('تم الحفظ، لكن تعذر تحديث العرض: ' + refreshError);
+    else if (okMsg) toast(okMsg);
+    return out;
+  } finally { _mutatingRequests--; }
 }
 
 /* ---------- lookups + calculations ---------- */
@@ -6346,7 +6491,7 @@ function openFResetPw(c) {
     if (pw.length < 8) return fErr('كلمة السر لازم ٨ حروف على الأقل');
     const done = fBusy($('#fpw-save'));
     try {
-      const { data, error } = await sb.functions.invoke('portal-auth', { body: { action: 'reset_password', customerId: c.id, newPassword: pw } });
+      const { data, error } = await portalMutation({ action: 'reset_password', customerId: c.id, newPassword: pw });
       if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (_) {} throw new Error(m); }
       if (data && data.error) throw new Error(data.error);
       try { await fReload(); } catch (_) {}
@@ -6463,7 +6608,7 @@ function openFProduction(rec) {
   $('#fpr-save').onclick = async () => {
     if (!fm.reportValidity()) return;
     const done = fBusy($('#fpr-save'));
-    try { await fMutate('save_factory_production', { p_company_id: S.companyId, p_record: { id: rec.id || '', date: fm.elements.date.value, product_id: fm.elements.product_id.value, blocks_produced: Number(fm.elements.blocks.value), notes: fm.elements.notes.value } }, 'اتسجل الإنتاج واتخصمت المواد'); closeSheet(); }
+    try { await fMutate('save_factory_production', { p_company_id: S.companyId, p_record: { id: rec.id || '', version: rec.version, date: fm.elements.date.value, product_id: fm.elements.product_id.value, blocks_produced: Number(fm.elements.blocks.value), notes: fm.elements.notes.value } }, 'اتسجل الإنتاج واتخصمت المواد'); closeSheet(); }
     catch (e) { done(); fErr(e.message); }
   };
   if ($('#fpr-del')) $('#fpr-del').onclick = async () => {
@@ -6515,7 +6660,7 @@ function openFPurchase(rec) {
     if (!fm.reportValidity()) return;
     const net = r2(Number(e.qty.value) * Number(e.unit_cost.value)), vat = r2(e.vat.value);
     const done = fBusy($('#fpu-save'));
-    try { await fMutate('save_factory_purchase', { p_company_id: S.companyId, p_record: { id: rec.id || '', date: e.date.value, supplier: e.supplier.value, material_id: e.material_id.value, qty: Number(e.qty.value), unit_cost: Number(e.unit_cost.value), net, vat, total: r2(net + vat), pay_status: e.pay_status.value, pay_method: e.pay_method.value, doc_no: e.doc_no.value } }, 'اتسجلت الشحنة'); closeSheet(); }
+    try { await fMutate('save_factory_purchase', { p_company_id: S.companyId, p_record: { id: rec.id || '', version: rec.version, date: e.date.value, supplier: e.supplier.value, material_id: e.material_id.value, qty: Number(e.qty.value), unit_cost: Number(e.unit_cost.value), net, vat, total: r2(net + vat), pay_status: e.pay_status.value, pay_method: e.pay_method.value, doc_no: e.doc_no.value } }, 'اتسجلت الشحنة'); closeSheet(); }
     catch (x) { done(); fErr(x.message); }
   };
   if ($('#fpu-del')) $('#fpu-del').onclick = async () => {
@@ -6582,9 +6727,11 @@ async function openFPayment(id) {
   const review = async (decision, btn) => {
     const reason = decision === 'rejected' ? ($('#fp-rj').elements.r.value.trim()) : '';
     if (decision === 'rejected' && !reason) return fErr('اكتب سبب الرفض عشان العميل يشوفه');
+    const reviewButtons = [$('#fp-ok'), $('#fp-no')].filter(Boolean);
+    reviewButtons.forEach(b => (b.disabled = true));
     const done = fBusy(btn);
     try { await fMutate('review_factory_payment', { p_company_id: S.companyId, p_payment_id: p.id, p_decision: decision, p_reject_reason: reason }, decision === 'approved' ? 'اتعتمد التحويل واتسجل القيد' : 'اترفض التحويل'); closeSheet(); }
-    catch (e) { done(); fErr(e.message); }
+    catch (e) { done(); reviewButtons.forEach(b => (b.disabled = false)); fErr(e.message); }
   };
   if ($('#fp-ok')) $('#fp-ok').onclick = () => review('approved', $('#fp-ok'));
   if ($('#fp-no')) $('#fp-no').onclick = () => review('rejected', $('#fp-no'));
@@ -6661,7 +6808,7 @@ function openFTaxRequest(id) {
           p_invoice_no: st.no.trim(), p_issue_date: st.date || todayIso(), p_net: Number(st.net || 0), p_vat: Number(st.vat || 0), p_file_path: path, p_admin_notes: st.notes || '' }, 'اترفعت الفاتورة وظهرت في كشف العميل');
         closeSheet();
       } catch (e) {
-        if (uploadedPath) { try { await sb.storage.from('factory-receipts').remove([uploadedPath]); } catch (_) {} }
+        if (uploadedPath && /^[A-Z0-9]{5}$/.test(String(e.code || ''))) { try { await sb.storage.from('factory-receipts').remove([uploadedPath]); } catch (_) {} }
         done(); fErr(e.message);
       }
     };
@@ -6812,13 +6959,16 @@ function brokerTopKpis() {
   ];
 }
 async function bMutate(fn, args, okMsg) {
-  await frpc(fn, args);
+  const companyId = S.companyId;
+  _mutatingRequests++;
   try {
-    const ws = await apiCall({ action: 'reloadCompany', companyId: S.companyId });
-    if (ws) { S.workspaces[S.companyId] = ws; S.db = ws; S.role = baseRole(ws.role); render(true); }
-    else await boot(true);
-  } catch (_) { await boot(true); }
-  if (okMsg) toast(okMsg);
+    await frpc(fn, args);
+    try {
+      const ws = await apiCall({ action: 'reloadCompany', companyId });
+      if (ws && S.companyId === companyId) { S.workspaces[companyId] = ws; S.db = ws; S.role = baseRole(ws.role); render(true); }
+      if (okMsg) toast(okMsg);
+    } catch (e) { toast('تم الحفظ، لكن تعذر تحديث العرض: ' + e.message); }
+  } finally { _mutatingRequests--; }
 }
 function brokerSalehName() {
   const hit = (S.db.supplierCards || []).find(c => c.data && c.data.vat_tracker);
