@@ -1761,6 +1761,7 @@ const S = {
   settingsTab: 'info',
   filters: {},
   home: { metric: 'collect', gross: true },
+  vatQ: '',
   report: null
 };
 
@@ -2186,6 +2187,16 @@ function rollup(lines, from, to) {
 }
 const usedCodes = () => new Set(glLines('').map(l => l.a));
 const vatLiability = (prj = S.project) => { const codes = ['sys:vat_out', 'sys:vat_settle', 'sys:vat_in'].map(k => AX.byLink[k]).filter(Boolean); return r2(-sum(glLines(prj).filter(l => codes.includes(l.a)), 'v')); };
+function currentVatQuarter(prj = S.project) {
+  if (!AX) return { qs: [], q: null, val: 0 };
+  const all = vatQuartersList(prj);
+  const active = all.filter(q => Math.abs(q.sV) >= 0.005 || Math.abs(q.pV) >= 0.005 || Math.abs(q.due) >= 0.005 || Math.abs(q.box15) >= 0.005);
+  const qs = active.length ? active : all;
+  if (!qs.length) return { qs: [], q: null, val: 0 };
+  const q = (S.vatQ && qs.find(x => x.key === S.vatQ)) || qs[qs.length - 1];
+  const val = Math.abs(q.box15) >= 0.005 ? q.box16 : q.due;
+  return { qs, q, val };
+}
 
 /* ---------- SVG charts ---------- */
 function ring(cx, cy, r, w, frac, color, track = 'rgba(20,22,26,.06)') {
@@ -2377,6 +2388,7 @@ function switchCompany(cid) {
   S.companyName = co.name;
   store.set('oc_company_id', cid);
   S.report = null;
+  S.vatQ = '';
 
   if (S.workspaces[cid]) {
     S.db = S.workspaces[cid];
@@ -2399,7 +2411,7 @@ function switchCompany(cid) {
 }
 
 function renderShell(keepBar) {
-  const t = totals(), prj = (S.db.settings && S.db.settings.projects) || [], vl = vatLiability();
+  const t = totals(), prj = (S.db.settings && S.db.settings.projects) || [], vq = currentVatQuarter(), vl = vq.val;
   const fc = isFactory() ? fCounts() : null;
   const owed = fc ? fc.payPending + fc.custPending + fc.taxReq : people().filter(p => balance(p).bal < -0.005).length + (vl > 0.005 ? 1 : 0);
   const vMeta = viewMeta(S.view) || (S.view === 'settings' ? ['settings', 'الإعدادات', 'gear'] : ['home', 'الرئيسية', 'home']);
@@ -2416,7 +2428,7 @@ function renderShell(keepBar) {
   const kpis = isFactory()
     ? FD().products.filter(p => p.is_active).slice(0, 3).map(p => { const n = fStock(p).trailers; return { l: `متاح ${p.size_label || p.name}`, v: fmt0(n), b: n ? 'ترلة' : 'خلص', c: n ? 'up' : 'down' }; })
     : isBroker() ? brokerTopKpis()
-    : [{ l: 'صافي الربح', v: fmt0(t.profit), b: Math.round(t.margin * 100) + '%', c: t.profit >= 0 ? 'up' : 'down' }, { l: 'قيمة الأعمال', v: fmt0(t.revNet), b: '', c: '' }, { l: 'المطلوب للضريبة', v: fmt0(vl), b: vl > 0.005 ? 'مستحق' : '', c: 'warn' }];
+    : [{ l: 'صافي الربح', v: fmt0(t.profit), b: Math.round(t.margin * 100) + '%', c: t.profit >= 0 ? 'up' : 'down' }, { l: 'قيمة الأعمال', v: fmt0(t.revNet), b: '', c: '' }, { l: 'المطلوب للضريبة', v: fmt0(Math.abs(vl)), b: vq.q ? (vq.q.label + (vl < -0.005 ? ' · دائن' : '')) : (vl > 0.005 ? 'مستحق' : ''), c: vl > 0.005 ? 'warn' : vl < -0.005 ? 'up' : '' }];
   const crumb = isFactory() && (S.view[0] === 'f' || S.role === 'staff') ? fTopSub() : `${S.project ? esc(S.project) : 'كل المشاريع'} · ${esc(CO())}`;
   const showPrj = !(S.role === 'staff' || (isFactory() && S.view[0] === 'f'));
   const navBtn = ([k, l, i]) => { const cnt = viewCount(k); return `<button class="es-item ${S.view === k ? 'on' : ''}" data-v="${k}">${ic(i)}<span>${l}</span>${cnt !== '' && !['journal', 'accounts', 'expenses', 'custody', 'workers', 'invoices', 'vouchers'].includes(k) ? `<i>${num(cnt)}</i>` : ''}</button>`; };
@@ -2626,8 +2638,9 @@ function renderHome() {
     ? [['محصّل', g ? t.collected : t.collectedNet], ['متبقي', g ? t.outstanding : t.outstandingNet], ['الفواتير', null, t.invCount]]
     : m === 'cost' ? [['قيمة الأعمال', t.revNet], ['التكلفة', t.costNet], ['الربح', t.profit]]
     : [['قيمة الأعمال', t.revNet], ['التكلفة', t.costNet], ['صافي الربح', t.profit]];
-  const dueItems = [], vl = vatLiability();
-  if (vl > 0.005) dueItems.push({ c: 'orange', i: 'tax', tt: 'ضريبة القيمة المضافة', ss: 'للهيئة – صافي المخرجات ناقص المدخلات والمسدد', am: vl });
+  const dueItems = [], vq = currentVatQuarter(), vl = vq.val, q = vq.q;
+  const vOut = q ? q.sV : t.vatOut, vIn = q ? q.pV : t.vatIn;
+  if (vl > 0.005) dueItems.push({ c: 'orange', i: 'tax', tt: 'ضريبة القيمة المضافة' + (q ? ' – ' + q.label : ''), ss: q ? `للهيئة – المخرجات ${fmt(q.sV)} ناقص المدخلات ${fmt(q.pV)}${Math.abs(q.box15) >= 0.005 ? ` مع رصيد مرحّل ${fmt(q.box15)}` : ''}` : 'للهيئة – صافي المخرجات ناقص المدخلات والمسدد', am: vl });
   people().forEach(p => { const b = balance(p); if (b.bal < -0.005) dueItems.push({ c: 'amber', i: 'user', tt: p, ss: 'صرف من جيبه زيادة عن عهدته', am: -b.bal }); });
   const recvItems = [], { rows: openInv, extra: openExtra } = clientOpenItems();
   openInv.forEach(x => recvItems.push({ c: 'blue', i: 'file', tt: x.i.client || 'عميل', ss: `${x.i.kind} ${x.i.number} – ${dmy(x.i.date)}${x.paid > 0.005 ? ` (محصّل ${fmt(x.paid)})` : ''}`, am: x.rem }));
@@ -2644,7 +2657,7 @@ function renderHome() {
         <div><h3>صافي الربح</h3><div class="sub">${num(dmy(todayIso()))} · هامش ${num(Math.round(t.margin * 100) + '%')}</div></div>
         <div class="bigval">${num(fmt(t.profit))}<small>ر.س</small></div>
       </div>
-      <div class="panel">${bars([{ l: 'الأعمال', v: t.revNet, c: '#14161a' }, { l: 'التكلفة', v: t.costNet, c: '#94a3b8' }, { l: 'الضريبة', v: t.vatDue, c: '#ea580c' }, { l: 'الربح', v: t.profit, c: '#f26b2a' }])}</div>
+      <div class="panel">${bars([{ l: 'الأعمال', v: t.revNet, c: '#14161a' }, { l: 'التكلفة', v: t.costNet, c: '#94a3b8' }, { l: 'الضريبة', v: Math.max(vl, 0), c: '#ea580c' }, { l: 'الربح', v: t.profit, c: '#f26b2a' }])}</div>
       <div class="lime-bar-row">
         <div class="lime-bar-top"><span>نسبة المصروفات للإيرادات</span><span>${num(costPct + '%')}</span></div>
         <div class="lime-track"><div class="lime-fill" style="width:${costPct}%"></div></div>
@@ -2652,7 +2665,7 @@ function renderHome() {
       <div class="stats3">
         <div><div class="k">قيمة الأعمال</div><div class="v">${num(fmt0(t.revNet))}</div><div class="d">بدون ضريبة</div></div>
         <div><div class="k">التكلفة</div><div class="v">${num(fmt0(t.costNet))}</div><div class="d">مصروفات + عمال</div></div>
-        <div><div class="k">الضريبة</div><div class="v">${num(fmt0(t.vatDue))}</div><div class="d">مطلوب سدادها</div></div>
+        <div><div class="k">الضريبة</div><div class="v">${num(fmt0(Math.abs(vl)))}</div><div class="d">${q ? esc(q.label) + (vl < -0.005 ? ' (دائن)' : '') : 'مطلوب سدادها'}</div></div>
       </div>
     </section>
 
@@ -2678,16 +2691,21 @@ function renderHome() {
 
     <section class="card s6">
       <div style="display:flex;gap:16px;align-items:center;justify-content:space-between">
-        <div>
-          <h3>ضريبة القيمة المضافة</h3>
-          <p class="sub" style="margin:6px 0 10px">المخرجات ${num(fmt(t.vatOut))} ناقص المدخلات ${num(fmt(t.vatIn))} من فواتير المشتريات.</p>
-          <span class="lime-pill">صافي المطلوب ${num(fmt(t.vatDue))}</span>
+        <div style="min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <h3 style="margin:0">ضريبة القيمة المضافة</h3>
+            ${vq.qs.length > 1
+              ? `<label class="field-inline" style="margin:0"><select id="home-vq" aria-label="الربع الضريبي" style="padding:3px 10px;font-size:12px;height:28px">${vq.qs.slice().reverse().map(x => `<option value="${escA(x.key)}" ${q && x.key === q.key ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>`
+              : (q ? `<span class="tag">${esc(q.label)}</span>` : '')}
+          </div>
+          <p class="sub" style="margin:6px 0 10px">المخرجات ${num(fmt(vOut))} ناقص المدخلات ${num(fmt(vIn))}${q && Math.abs(q.box15) >= 0.005 ? ` · رصيد مرحّل ${num(fmt(q.box15))}` : ''}.</p>
+          <span class="lime-pill">${vl < -0.005 ? 'رصيد دائن للترحيل' : 'صافي المطلوب'} ${num(fmt(Math.abs(vl)))}</span>
         </div>
         <div class="watch"><svg width="96" height="96" viewBox="0 0 96 96">
-          ${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI, f = t.vatOut ? t.vatIn / t.vatOut : 0, on = i / 24 < f;
+          ${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI, f = vOut ? vIn / vOut : 0, on = i / 24 < f;
             return `<line x1="${48 + 30 * Math.sin(a)}" y1="${48 - 30 * Math.cos(a)}" x2="${48 + 42 * Math.sin(a)}" y2="${48 - 42 * Math.cos(a)}" stroke="${on ? '#f26b2a' : '#3a404c'}" stroke-width="3" stroke-linecap="round"/>`; }).join('')}
-          <text x="48" y="45" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Cairo">مطلوب</text>
-          <text x="48" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Cairo">${(t.vatDue / 1000).toFixed(1)}k</text></svg></div>
+          <text x="48" y="45" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Cairo">${vl < -0.005 ? 'دائن' : 'مطلوب'}</text>
+          <text x="48" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Cairo">${(Math.abs(vl) / 1000).toFixed(1)}k</text></svg></div>
       </div>
       <div class="lime-bar-row" style="margin-top:16px">
         <div class="lime-bar-top"><span>نسبة تحصيل الفواتير</span><span>${num(colPct + '%')}</span></div>
@@ -2714,6 +2732,7 @@ function renderHome() {
   </div>`;
 
   $('#sw-gross').onclick = () => { S.home.gross = !S.home.gross; renderHome(); };
+  if ($('#home-vq')) $('#home-vq').onchange = e => { S.vatQ = e.target.value; render(true); };
   $('#liq-open').onclick = () => { S.view = 'reports'; S.report = { k: 'liq' }; render(true); window.scrollTo({ top: 0 }); };
   $('#view').querySelectorAll('[data-m]').forEach(b => (b.onclick = () => { S.home.metric = b.dataset.m; renderHome(); }));
 }
@@ -3758,7 +3777,7 @@ const ENTRY_TPL = [
     const p = people().map(n => [n, balance(n).bal]).sort((a, b) => a[1] - b[1])[0], owed = p && p[1] < 0 ? r2(-p[1]) : 0;
     return { desc: p ? 'سداد مستحقات ' + p[0] : 'سداد مستحقات', lines: [{ a: p ? linkCode('person:' + p[0]) : '', v: owed, memo: 'سداد المستحق له' }, { a: linkCode('sys:bank'), v: -owed }] };
   }],
-  ['سداد الضريبة للهيئة', () => { const v = Math.max(vatLiability(), 0); return { desc: 'سداد ضريبة القيمة المضافة للهيئة', lines: [{ a: linkCode('sys:vat_settle'), v }, { a: linkCode('sys:bank'), v: -v }] }; }],
+  ['سداد الضريبة للهيئة', () => { const vq = currentVatQuarter(), v = Math.max(vq.val, 0); return { desc: 'سداد ضريبة القيمة المضافة للهيئة' + (vq.q ? ' – ' + vq.q.label : ''), lines: [{ a: linkCode('sys:vat_settle'), v }, { a: linkCode('sys:bank'), v: -v }] }; }],
   ['مصروف إداري', () => ({ desc: '', lines: [{ a: AX.byCode['5217'] ? '5217' : '', v: 0 }, { a: linkCode('sys:bank'), v: 0 }] })],
   ['سحب نقدية للصندوق', () => ({ desc: 'سحب نقدية من البنك للصندوق', lines: [{ a: linkCode('sys:cash'), v: 0 }, { a: linkCode('sys:bank'), v: 0 }] })],
   ['رصيد افتتاحي', () => ({ desc: 'قيد افتتاحي – أرصدة أول المدة', lines: [{ a: linkCode('sys:bank'), v: 0 }, { a: linkCode('sys:cash'), v: 0 }, { a: AX.byCode['3111'] ? '3111' : '', v: 0 }] })]
