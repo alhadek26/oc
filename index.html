@@ -2049,7 +2049,8 @@ async function _apiCall(req, companyId) {
   const act = req.action;
 
   if (act === 'loadAll') {
-    const { data, error } = await sb.rpc('load_all_workspaces');
+    // full data for the open company only (the company list stays complete); other companies load when opened
+    const { data, error } = await sb.rpc('load_all_workspaces', { p_company_id: req.cid || null });
     if (error) throw dbError(error, 'حصل خطأ في تحميل البيانات');
     if (!data || !Array.isArray(data.companies) || !data.companies.length) {
       throw new Error('الحساب ده ملوش صلاحية على أي شركة');
@@ -2647,6 +2648,18 @@ function switchCompany(cid) {
   if (_mutatingRequests) { toast('انتظر اكتمال الحفظ قبل تغيير الشركة'); return; }
   const co = S.companies.find(c => c.id === cid);
   if (!co) return;
+
+  if (!S.workspaces[cid]) {
+    // not loaded yet: fetch just this company, then switch (the open company stays active until its data arrives)
+    const tok = (switchCompany._tok = (switchCompany._tok || 0) + 1);
+    $('#view').innerHTML = '<div class="loading">جاري تحميل بيانات الشركة…</div>';
+    apiCall({ action: 'reloadCompany', companyId: cid, cid }).then(ws => {
+      if (tok !== switchCompany._tok) return;
+      S.workspaces[cid] = ws;
+      switchCompany(cid);
+    }).catch(e => { if (tok === switchCompany._tok) { toast(e.message); render(true); } });
+    return;
+  }
   S.companyId = cid;
   S.companyName = co.name;
   store.set('oc_company_id', cid);
@@ -7534,14 +7547,15 @@ async function boot(refresh) {
   }
   if (!refresh && !S.db) $('#view').innerHTML = '<div class="loading">جاري التحميل…</div>';
   try {
-    const res = await apiCall({ action: 'loadAll' });
+    const savedCid = S.companyId || store.get('oc_company_id');
+    const res = await apiCall({ action: 'loadAll', cid: savedCid || '' });
     S.userName = res.userName || 'مستخدم';
     S.userEmail = res.userEmail || '';
     S.isSuperAdmin = !!res.isSuperAdmin;
     S.companies = res.companies || [];
-    S.workspaces = res.workspaces || {};
-    const savedCid = S.companyId || store.get('oc_company_id');
-    const activeCo = S.companies.find(c => c.id === savedCid) || S.companies[0];
+    S.workspaces = res.workspaces || {};   // only the open company; the others load when switched to
+    const loadedId = S.workspaces[savedCid] ? savedCid : Object.keys(S.workspaces)[0];
+    const activeCo = S.companies.find(c => c.id === loadedId) || S.companies[0];
     S.companyId = activeCo.id;
     S.companyName = activeCo.name;
     store.set('oc_company_id', S.companyId);
@@ -7553,7 +7567,7 @@ async function boot(refresh) {
     document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     $('#gate').hidden = true; $('#app').hidden = false; $('#dock').hidden = false;
     render(false);
-    if (refresh) toast('تم تحديث بيانات جميع الشركات');
+    if (refresh) toast('تم تحديث البيانات');
   } catch (e) {
     if (/سجّل دخولك|صلاحية|JWT|session|401/i.test(e.message)) {
       if (sb) { try { await sb.auth.signOut(); } catch (_) {} }
