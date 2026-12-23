@@ -122,17 +122,38 @@ function renderLogin(msg) {
     const f = e.target.elements, done = busy($('#lgo'));
     try {
       if (!sb) throw new Error(t('loadFail'));
-      const { data, error } = await sb.functions.invoke('portal-auth', { body: { action: 'staff_phone_to_email', phone: f.phone.value } });
-      let em = data && data.email;
-      if (error) { let m = error.message; try { const j = await error.context.json(); m = j.error || m; } catch (_) {} throw new Error(/متسجل كموظف/.test(m) ? t('notStaff') : /جوال صحيح/.test(m) ? t('wrongLogin') : t('loadFail')); }
-      if (!em) throw new Error(t('wrongLogin'));
-      const r = await sb.auth.signInWithPassword({ email: em, password: f.pw.value });
+      const { data, error } = await sb.functions.invoke('portal-auth', { body: { action: 'staff_login', phone: f.phone.value, password: f.pw.value } });
+      if (error) {
+        let m = error.message;
+        try { const j = await error.context.json(); m = j.error || m; } catch (_) {}
+        throw new Error(/كثيرة|انتظر/.test(m) ? m : t('wrongLogin'));
+      }
+      if (!data || !data.session) throw new Error(t('wrongLogin'));
+      const r = await sb.auth.setSession(data.session);
       if (r.error) throw new Error(t('wrongLogin'));
       await boot();
     } catch (x) { done(); $('#lerr').textContent = x.message; }
   };
 }
-async function logout() { try { await sb.auth.signOut(); } catch (_) {} W.me = null; renderLogin(); }
+let _rtCh = null, _rtTimer = null;
+function stopRealtime() { if (_rtCh && sb) { try { sb.removeChannel(_rtCh); } catch (_) {} _rtCh = null; } clearTimeout(_rtTimer); }
+function startRealtime() {
+  stopRealtime();
+  if (!sb || !W.co || !W.co.id) return;
+  const cid = W.co.id;
+  const onChange = () => {
+    if (document.visibilityState !== 'visible' || !$('#sheet').hidden) return;
+    clearTimeout(_rtTimer);
+    _rtTimer = setTimeout(() => { reload().then(render).catch(() => {}); }, 600);
+  };
+  const tables = MODE === 'loader' ? ['factory_bookings', 'factory_loadings'] : ['factory_production', 'factory_purchases'];
+  let ch = sb.channel('oc-worker-' + MODE + '-' + cid);
+  tables.forEach(tb => {
+    ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: tb, filter: 'company_id=eq.' + cid }, onChange);
+  });
+  _rtCh = ch.subscribe();
+}
+async function logout() { stopRealtime(); try { await sb.auth.signOut(); } catch (_) {} W.me = null; renderLogin(); }
 
 async function boot() {
   applyLang();
@@ -149,6 +170,7 @@ async function boot() {
   W.co = co || { id: W.me.company_id, name: '' };
   await reload();
   render();
+  startRealtime();
   if (MODE === 'loader' && !boot._timer) boot._timer = setInterval(() => { if (document.visibilityState === 'visible' && W.d && $('#sheet').hidden) reload().then(render).catch(() => {}); }, 60000);
 }
 function renderFail(m) {
