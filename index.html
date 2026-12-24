@@ -1848,8 +1848,8 @@ const byDate = (a, dir = 1) => a.slice().sort((x, y) => (x.date < y.date ? -dir 
 const sign = i => (i.kind === 'إشعار دائن' ? -1 : 1);
 const inPrj = (r, p = S.project) => !p || r.project === p;
 const isAdmin = () => S.role === 'admin' || S.isSuperAdmin;
-// المدير الفعلي (مش المحاسب): هو بس اللي يعدّل أو يحذف القيود المرحّلة
-const isOwnerAdmin = () => !!S.isSuperAdmin || !!(S.db && S.db.role === 'admin');
+// صاحب المنصة بس: هو الوحيد اللي يحذف أي حاجة ويعدّل القيود المرحّلة ويفتح الفترات المقفولة
+const isOwnerAdmin = () => !!S.isSuperAdmin;
 const canBrokerOp = () => isAdmin() || !!(S.db && S.db.broker && S.companyId);
 const canLedger = () => isAdmin() || !!(S.db && S.db.broker);
 const initial = n => (String(n || '').replace(/^(استاذ|أستاذ|م\.|مهندس)\s*/, '').trim().charAt(0) || 'أ');
@@ -2020,11 +2020,11 @@ async function apiCall(req) {
     if (req.table === 'workers' && ['سلفة', 'استرداد سلفة'].includes(req.record.type)) requireAdvanceAccount();
   }
   if (req.action === 'saveEntry') {
-    if (req.entry.id && !isOwnerAdmin()) throw new Error('تعديل القيود المرحّلة للمدير بس');
+    if (req.entry.id && !isOwnerAdmin()) throw new Error('تعديل القيود المرحّلة لصاحب المنصة بس');
     validateJournalLines(req.entry.lines);
     req.entry = Object.assign({}, req.entry, { requestKey: operationKey(companyId, 'saveEntry', req.entry) });
   }
-  if (req.action === 'deleteEntry' && !isOwnerAdmin()) throw new Error('حذف القيود المرحّلة للمدير بس');
+  if (['delete', 'deleteEntry', 'removeMember'].includes(req.action) && !isOwnerAdmin()) throw new Error('الحذف لصاحب المنصة بس');
   if (req.action === 'reverseEntry' && !String(req.reason || '').trim()) throw new Error('اكتب سبب القيد العكسي');
   if (req.action === 'delete') {
     const rec = (S.db[req.table] || []).find(r => r.id === req.id);
@@ -3237,7 +3237,7 @@ function openForm(name, rec) {
     <div class="err" id="form-err"></div>
     <div class="foot"><button class="btn primary" id="f-save">حفظ</button>
       ${isNew ? '' : def.vouchers.map(([t, l]) => `<button class="btn dark" data-vch="${t}">${ic('receipt')} ${l}</button>`).join('')}
-      <div class="spacer"></div>${!isNew && isAdmin() ? '<button class="btn danger" id="f-del">حذف</button>' : ''}<button class="btn ghost" data-close>إلغاء</button></div>`);
+      <div class="spacer"></div>${!isNew && isOwnerAdmin() ? '<button class="btn danger" id="f-del">حذف</button>' : ''}<button class="btn ghost" data-close>إلغاء</button></div>`);
   const form = $('#rec-form'), el = n => form.elements[n];
   wireComboFields(form);
 
@@ -4333,7 +4333,7 @@ function viewEntry(e) {
       ${src && isAdmin() ? TABLES[src].vouchers.filter(([t]) => e.kind !== 'col' || t === 'rec').map(([t, l]) => `<button class="btn dark" data-ev="${t}">${ic('receipt')} ${l}</button>`).join('') : ''}
       ${src && isAdmin() ? `<button class="btn ghost" id="e-src">${ic('edit')} افتح السجل</button>` : ''}
       ${e.src === 'manual' && isAdmin() ? `<button class="btn ghost" id="e-reverse">${ic('swap')} قيد عكسي</button>` : ''}
-      ${e.src === 'manual' && isOwnerAdmin() ? `<button class="btn ghost" id="e-edit">${ic('edit')} تعديل</button>` : e.src === 'manual' ? '<span class="muted">قيد مرحّل: التعديل والحذف للمدير بس</span>' : ''}
+      ${e.src === 'manual' && isOwnerAdmin() ? `<button class="btn ghost" id="e-edit">${ic('edit')} تعديل</button>` : e.src === 'manual' ? '<span class="muted">قيد مرحّل: التعديل والحذف لصاحب المنصة بس</span>' : ''}
       <div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
   $('#e-print').onclick = () => printNow(e.kind && e.src === 'manual' ? manualVoucher(e) : entryVoucher(e));
   if ($('#e-reverse')) $('#e-reverse').onclick = () => openEntryReversal(e);
@@ -4782,11 +4782,11 @@ function openAccount(a, parentCode) {
     <div class="foot"><button class="btn primary" id="a-save">حفظ</button>
       ${!isNew && (hasLines || hasKids) ? `<button class="btn dark" id="a-led">${ic('book')} كشف حساب</button>` : ''}
       ${!isNew && !hasLines && !a.link ? `<button class="btn ghost" id="a-sub">${ic('plus')} حساب تحته</button>` : ''}
-      <div class="spacer"></div>${isNew ? '' : '<button class="btn danger" id="a-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
+      <div class="spacer"></div>${isNew || !isOwnerAdmin() ? '' : '<button class="btn danger" id="a-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
   wireAcctForm($('#acc-root'), a, isNew, $('#a-save'), $('#form-err'), () => { closeSheet(); render(true); toast(isNew ? 'اتضاف الحساب للشجرة' : 'اتحفظ'); });
   if ($('#a-led')) $('#a-led').onclick = () => { closeSheet(); openLedger(a.code); };
   if ($('#a-sub')) $('#a-sub').onclick = () => openAccount(null, a.code);
-  if (!isNew) $('#a-del').onclick = () => {
+  if (!isNew && $('#a-del')) $('#a-del').onclick = () => {
     const why = hasKids ? 'الحساب ده تحته حسابات فرعية، احذفها الأول' : hasLines ? 'الحساب ده عليه حركات، مينفعش يتحذف'
       : a.link ? 'الحساب ده مربوط بالبرنامج ومينفعش يتحذف، تقدر تغير اسمه بس' : '';
     if (why) return ($('#form-err').textContent = why);
@@ -5729,7 +5729,7 @@ function renderSettings() {
         <label>رقم الهاتف<input name="phone" dir="ltr" value="${escA(co.phone || '')}"></label>
         <label>العنوان<input name="address" value="${escA(co.address || '')}"></label>
         <label>تاريخ إقفال الفترة المحاسبية (يمنع تعديل أو حذف أي حركة فيه أو قبله)<input type="date" name="lockDate" value="${escA(co.lockDate || '')}"></label>
-        <label class="wide">سبب إعادة فتح الفترة (مطلوب لتقديم تاريخ الإقفال أو مسحه)<input name="lockReason" placeholder="اكتب سبب إعادة فتح الفترة"></label>
+        <label class="wide">سبب إعادة فتح الفترة (اختياري)<input name="lockReason" placeholder="اكتب سبب إعادة فتح الفترة"></label>
         <label class="wide">الشركاء (لتقرير توزيع الأرباح – افصل بفاصلة)<input name="partners" value="${escA(co.partners || '')}" placeholder="مثلاً: أحمد، محمد، علي"></label>
       </form>
     </section>`;
@@ -5776,7 +5776,7 @@ function renderSettings() {
           ${usernameOf(m) ? `<button class="btn ghost" data-upw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}
           ${m.phone ? `<button class="btn ghost" data-wpw="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">كلمة سر جديدة</button>` : ''}
           <span class="tag ${m.role === 'admin' ? 'ok' : ''}">${FROLE_LABEL[m.role] || m.role}</span>
-          ${String(m.email || '').toLowerCase() !== S.userEmail ? `<button class="btn ghost" data-rm="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">حذف</button>` : ''}
+          ${String(m.email || '').toLowerCase() !== S.userEmail && isOwnerAdmin() ? `<button class="btn ghost" data-rm="${escA(m.id)}" style="min-height:30px;padding:3px 10px;font-size:11px">حذف</button>` : ''}
         </div>`).join('') || '<div class="empty">مفيش أعضاء إضافيين</div>'}
       </div>
     </section>`;
@@ -5815,7 +5815,7 @@ function renderSettings() {
 
   if ($('#co-info-save')) $('#co-info-save').onclick = async () => {
     const f = $('#co-info-form').elements, lockDate = f.lockDate.value.trim(), lockReason = f.lockReason.value.trim();
-    if (co.lockDate && (!lockDate || lockDate < co.lockDate) && !lockReason) { toast('اكتب سبب إعادة فتح الفترة في النموذج'); f.lockReason.focus(); return; }
+    if (co.lockDate && (!lockDate || lockDate < co.lockDate) && !isOwnerAdmin()) { toast('إعادة فتح الفترة المقفولة لصاحب المنصة بس'); return; }
     const done = fBusy($('#co-info-save'));
     try {
       const info = {
@@ -6613,7 +6613,7 @@ function openFProduction(rec) {
       <label class="wide">ملاحظات<input name="notes" value="${escA(rec.notes || '')}"></label></form>
     <div id="fpr-prev" class="fbox" style="margin-top:12px"></div>
     <div class="err" id="form-err"></div>
-    <div class="foot"><button class="btn primary" id="fpr-save">حفظ</button><div class="spacer"></div>${isNew ? '' : '<button class="btn danger" id="fpr-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
+    <div class="foot"><button class="btn primary" id="fpr-save">حفظ</button><div class="spacer"></div>${isNew || !isOwnerAdmin() ? '' : '<button class="btn danger" id="fpr-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
   const fm = $('#fpr'), prev = () => {
     const p = fProd(fm.elements.product_id.value), n = Number(fm.elements.blocks.value || 0), rc = fRecipe(p);
     if (!rc.length) { $('#fpr-prev').innerHTML = `<b>مفيش معادلة خلطة للمنتج ده</b><div class="muted">الإنتاج هيزود المخزون بس من غير ما يخصم مواد أو يتعمله قيد تكلفة.</div>`; return; }
@@ -6667,7 +6667,7 @@ function openFPurchase(rec) {
       <label class="wide">رقم الفاتورة / المستند<input name="doc_no" value="${escA(rec.doc_no || '')}"></label></form>
     <div class="fbox" id="fpu-tot" style="margin-top:10px"></div>
     <div class="err" id="form-err"></div>
-    <div class="foot"><button class="btn primary" id="fpu-save">حفظ</button><div class="spacer"></div>${isNew ? '' : '<button class="btn danger" id="fpu-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
+    <div class="foot"><button class="btn primary" id="fpu-save">حفظ</button><div class="spacer"></div>${isNew || !isOwnerAdmin() ? '' : '<button class="btn danger" id="fpu-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
   const fm = $('#fpu'), e = fm.elements, calc = () => {
     const net = r2(Number(e.qty.value || 0) * Number(e.unit_cost.value || 0));
     if ($('#fpu-tax').checked) e.vat.value = r2(net * vr / 100).toFixed(2);
@@ -7062,7 +7062,7 @@ function openNetClientStmt(name) {
   let run = 0;
   const rowsHtml = ev.map(x => {
     run = r2(run + x.dr - x.cr);
-    const del = x.kind === 'pay' && isAdmin() ? `<button class="btn ghost" style="min-height:24px;padding:2px 8px;color:#b91c1c" data-ncdel="${x.src}" data-ncid="${escA(x.id)}">حذف</button>` : '';
+    const del = x.kind === 'pay' && isOwnerAdmin() ? `<button class="btn ghost" style="min-height:24px;padding:2px 8px;color:#b91c1c" data-ncdel="${x.src}" data-ncid="${escA(x.id)}">حذف</button>` : '';
     return `<tr><td>${num(dmy(x.date))}</td><td><bdi>${esc(x.ref || '—')}</bdi></td><td>${esc(x.desc)}</td><td style="color:#0369a1;font-weight:700">${x.dr ? num(fmt(x.dr)) : ''}</td><td style="color:#15803d;font-weight:700">${x.cr ? num(fmt(x.cr)) : ''}</td><td style="white-space:nowrap"><b>${num(fmt(run))}</b></td>${isAdmin() ? `<td>${del}</td>` : ''}</tr>`;
   }).join('');
   openSheet(`<div class="cl-head"><span class="cl-av lg">${esc(name.trim().slice(0, 1))}</span><div style="min-width:0"><h3 style="margin:0">${esc(name)}</h3><div class="sub">كشف حساب فواتير ${esc(net.supName)} والسدادات</div></div>
@@ -7149,7 +7149,7 @@ function renderBDash() {
     <button class="btn ghost" id="b-add-pay">${ic('plus')} سداد للمورد</button>
   </div>` : '';
 
-  const delBtn = (tbl, id) => adm ? `<button class="btn ghost" style="min-height:28px;padding:3px 9px;color:#b91c1c" data-bdel="${tbl}" data-bid="${escA(id)}">حذف</button>` : '';
+  const delBtn = (tbl, id) => adm && isOwnerAdmin() ? `<button class="btn ghost" style="min-height:28px;padding:3px 9px;color:#b91c1c" data-bdel="${tbl}" data-bid="${escA(id)}">حذف</button>` : '';
   let tabBody = '';
   if (f.tab === 'net') {
     tabBody = renderBNetHtml(d, f);
