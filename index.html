@@ -1956,6 +1956,8 @@ function mapWorkspace(w) {
 }
 
 let _mutatingRequests = 0;
+// تحديث لحظي: أي تعديل من أي حد على الشركة المفتوحة بيظهر خلال ثواني من غير رفرش
+const LIVE = { ch: null, cid: '', timer: 0, lastLocal: 0, uid: '', down: false, hiddenAt: 0 };
 const _requestKeys = new Map();
 const _readActions = new Set(['loadAll', 'reloadCompany', 'getAuditLog']);
 function canonicalPayload(v) {
@@ -1987,7 +1989,7 @@ async function portalMutation(body) {
     const result = await sb.functions.invoke('portal-auth', { body });
     if (S.companyId !== companyId) throw new Error('تمت العملية للشركة الأصلية؛ حدّث بياناتها');
     return result;
-  } finally { _mutatingRequests--; }
+  } finally { _mutatingRequests--; LIVE.lastLocal = Date.now(); }
 }
 function journalCents(value) {
   const n = value === '' || value == null ? 0 : Number(value), cents = Math.round(n * 100);
@@ -2042,7 +2044,7 @@ async function apiCall(req) {
     if (req.action === 'saveEntry') forgetOperationKey(companyId, 'saveEntry', req.entry);
     if (req.action === 'delete') forgetOperationKey(companyId, 'delete:' + req.table, { id: req.id, expectedVersion: req.expectedVersion });
     return confirmed;
-  } finally { if (mutating) _mutatingRequests--; }
+  } finally { if (mutating) { _mutatingRequests--; LIVE.lastLocal = Date.now(); } }
 }
 
 async function _apiCall(req, companyId) {
@@ -2666,6 +2668,7 @@ function switchCompany(cid) {
   S.companyId = cid;
   S.companyName = co.name;
   store.set('oc_company_id', cid);
+  setTimeout(() => { liveStart(); liveQueue(300); }, 0);   // cached copy may be old: refresh it quietly
   S.report = null;
   S.vatQ = '';
 
@@ -3135,12 +3138,83 @@ const COMBO_SETTING_KEY = {
   to: 'people'
 };
 
+function liveBusy() {
+  const a = document.activeElement;
+  return !$('#modal').hidden || _mutatingRequests > 0 || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !$('#app').hidden && $('#app').contains(a) && a.value);
+}
+function liveQueue(delay = 700) { if (!LIVE.timer) LIVE.timer = setTimeout(liveReload, delay); }
+async function liveReload() {
+  LIVE.timer = 0;
+  const cid = S.companyId;
+  if (!cid || !S.db || window.__MOCK_API__) return;
+  if (liveBusy()) { LIVE.timer = setTimeout(liveReload, 1500); return; }   // فورم مفتوح أو بتكتب: نستنى لحد ما تخلص
+  try {
+    const ws = await apiCall({ action: 'reloadCompany', companyId: cid, cid });
+    if (!ws || S.companyId !== cid) return;
+    if (liveBusy()) { S.workspaces[cid] = ws; LIVE.timer = setTimeout(liveReload, 1500); return; }
+    const y = window.scrollY;
+    S.workspaces[cid] = ws; S.db = ws; S.role = baseRole(ws.role);
+    render(true);
+    window.scrollTo(0, y);
+  } catch (_) { /* الشبكة فصلت: هنحاول تاني مع أول إشارة */ }
+}
+function liveStart() {
+  if (window.__MOCK_API__ || !sb || !S.companyId) return;
+  if (LIVE.ch && LIVE.cid === S.companyId) return;
+  if (LIVE.ch) { try { sb.removeChannel(LIVE.ch); } catch (_) {} LIVE.ch = null; }
+  const cid = S.companyId; LIVE.cid = cid; LIVE.down = false;
+  LIVE.ch = sb.channel('oc-live-' + cid)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'company_changes', filter: 'company_id=eq.' + cid }, p => {
+      const n = (p && p.new) || {};
+      if (n.actor && n.actor === LIVE.uid && Date.now() - LIVE.lastLocal < 5000) return;   // حفظي أنا من الصفحة دي، ظاهر أصلاً
+      liveQueue();
+    })
+    .subscribe(st => {
+      if (st === 'SUBSCRIBED') { if (LIVE.down) { LIVE.down = false; liveQueue(0); } }
+      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') LIVE.down = true;
+    });
+}
+// نسخة جديدة من الموقع: تتحمّل لوحدها أول ما متكونش في نص شغل
+const SITE_VER = { sig: '', pending: false };
+async function siteSig() {
+  const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) return '';
+  const t = await r.text(); let h = 5381;
+  for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
+  return t.length + ':' + h;
+}
+async function siteCheck() {
+  if (window.__MOCK_API__ || location.protocol === 'file:') return;
+  if (!SITE_VER.pending) {
+    try {
+      const sig = await siteSig();
+      if (!sig) return;
+      if (!SITE_VER.sig) { SITE_VER.sig = sig; return; }
+      if (sig !== SITE_VER.sig) SITE_VER.pending = true;
+    } catch (_) { return; }
+  }
+  if (SITE_VER.pending && !SITE_VER.waiting) {
+    if (!liveBusy() && !$('#app').hidden) location.reload();
+    else { SITE_VER.waiting = true; setTimeout(() => { SITE_VER.waiting = false; siteCheck(); }, 3000); }
+  }
+}
+setTimeout(siteCheck, 4000);
+setInterval(siteCheck, 120000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) siteCheck();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { LIVE.hiddenAt = Date.now(); return; }
+  if (LIVE.hiddenAt && Date.now() - LIVE.hiddenAt > 20000 && S.db) liveQueue(0);   // الجهاز كان نايم: نلحق اللي فات
+  LIVE.hiddenAt = 0;
+});
+
 function openSheet(html, cls) {
   $('#sheet').className = 'sheet' + (cls ? ' ' + cls : '');
   $('#sheet').innerHTML = html; $('#modal').hidden = false;
   $('#sheet').querySelectorAll('[data-close]').forEach(b => (b.onclick = closeSheet));
 }
-function closeSheet() { $('#modal').hidden = true; $('#sheet').innerHTML = ''; }
+function closeSheet() { $('#modal').hidden = true; $('#sheet').innerHTML = ''; if (LIVE.timer) { clearTimeout(LIVE.timer); LIVE.timer = 0; liveQueue(300); } }
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeSheet(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -6107,7 +6181,7 @@ async function frpc(fn, args) {
     if (S.companyId !== companyId) throw new Error('تمت العملية للشركة الأصلية؛ حدّث بياناتها قبل إعادة المحاولة');
     if (args.p_record && args.p_record.requestKey) forgetOperationKey(companyId, fn, args.p_record);
     return data;
-  } finally { _mutatingRequests--; }
+  } finally { _mutatingRequests--; LIVE.lastLocal = Date.now(); }
 }
 async function fReload() {
   const cid = S.companyId, q = (t, order, asc = false) => sb.from(t).select('*').eq('company_id', cid).order(order, { ascending: asc });
@@ -6136,7 +6210,7 @@ async function fMutate(fn, args, okMsg) {
     if (refreshError) toast('تم الحفظ، لكن تعذر تحديث العرض: ' + refreshError);
     else if (okMsg) toast(okMsg);
     return out;
-  } finally { _mutatingRequests--; }
+  } finally { _mutatingRequests--; LIVE.lastLocal = Date.now(); }
 }
 
 /* ---------- lookups + calculations ---------- */
@@ -6988,7 +7062,7 @@ async function bMutate(fn, args, okMsg) {
       if (ws && S.companyId === companyId) { S.workspaces[companyId] = ws; S.db = ws; S.role = baseRole(ws.role); render(true); }
       if (okMsg) toast(okMsg);
     } catch (e) { toast('تم الحفظ، لكن تعذر تحديث العرض: ' + e.message); }
-  } finally { _mutatingRequests--; }
+  } finally { _mutatingRequests--; LIVE.lastLocal = Date.now(); }
 }
 function brokerSalehName() {
   const hit = (S.db.supplierCards || []).find(c => c.data && c.data.vat_tracker);
@@ -7508,6 +7582,7 @@ async function verifyOtp() {
 }
 
 async function logout() {
+  if (LIVE.ch && sb) { try { sb.removeChannel(LIVE.ch); } catch (_) {} LIVE.ch = null; LIVE.cid = ''; }
   if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
   S.key = ''; S.db = null; S.workspaces = {}; S.companyId = ''; S.companies = [];
   $('#app').hidden = true; $('#dock').hidden = true; showGate('');
@@ -7549,6 +7624,7 @@ async function boot(refresh) {
     const { data: { session }, error: sessErr } = await sb.auth.getSession();
     if (sessErr || !session) return showGate('');
     S.key = session.access_token || 'supabase';
+    LIVE.uid = (session.user && session.user.id) || '';
   } else if (!S.key) {
     return showGate('');
   }
@@ -7574,6 +7650,7 @@ async function boot(refresh) {
     document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     $('#gate').hidden = true; $('#app').hidden = false; $('#dock').hidden = false;
     render(false);
+    liveStart();
     if (refresh) toast('تم تحديث البيانات');
   } catch (e) {
     if (/سجّل دخولك|صلاحية|JWT|session|401/i.test(e.message)) {
