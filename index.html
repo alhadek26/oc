@@ -1848,6 +1848,8 @@ const byDate = (a, dir = 1) => a.slice().sort((x, y) => (x.date < y.date ? -dir 
 const sign = i => (i.kind === 'إشعار دائن' ? -1 : 1);
 const inPrj = (r, p = S.project) => !p || r.project === p;
 const isAdmin = () => S.role === 'admin' || S.isSuperAdmin;
+// المدير الفعلي (مش المحاسب): هو بس اللي يعدّل أو يحذف القيود المرحّلة
+const isOwnerAdmin = () => !!S.isSuperAdmin || !!(S.db && S.db.role === 'admin');
 const canBrokerOp = () => isAdmin() || !!(S.db && S.db.broker && S.companyId);
 const canLedger = () => isAdmin() || !!(S.db && S.db.broker);
 const initial = n => (String(n || '').replace(/^(استاذ|أستاذ|م\.|مهندس)\s*/, '').trim().charAt(0) || 'أ');
@@ -2018,11 +2020,11 @@ async function apiCall(req) {
     if (req.table === 'workers' && ['سلفة', 'استرداد سلفة'].includes(req.record.type)) requireAdvanceAccount();
   }
   if (req.action === 'saveEntry') {
-    if (req.entry.id) throw new Error('القيد المرحّل غير قابل للتعديل؛ استخدم قيداً عكسياً');
+    if (req.entry.id && !isOwnerAdmin()) throw new Error('تعديل القيود المرحّلة للمدير بس');
     validateJournalLines(req.entry.lines);
     req.entry = Object.assign({}, req.entry, { requestKey: operationKey(companyId, 'saveEntry', req.entry) });
   }
-  if (req.action === 'deleteEntry') throw new Error('القيد المرحّل غير قابل للحذف؛ استخدم قيداً عكسياً');
+  if (req.action === 'deleteEntry' && !isOwnerAdmin()) throw new Error('حذف القيود المرحّلة للمدير بس');
   if (req.action === 'reverseEntry' && !String(req.reason || '').trim()) throw new Error('اكتب سبب القيد العكسي');
   if (req.action === 'delete') {
     const rec = (S.db[req.table] || []).find(r => r.id === req.id);
@@ -2095,8 +2097,9 @@ async function _apiCall(req, companyId) {
   }
 
   if (act === 'deleteEntry') {
-    const { error } = await sb.from('journal_lines').delete().eq('company_id', companyId).eq('entry', req.id);
+    const { data, error } = await sb.rpc('delete_journal_entry', { p_company_id: companyId, p_entry_id: req.id });
     if (error) throw dbError(error, 'حصل خطأ في حذف القيد');
+    if (data !== true) throw new Error('تعذر تأكيد الحذف؛ حدّث البيانات');
     return true;
   }
 
@@ -4330,10 +4333,11 @@ function viewEntry(e) {
       ${src && isAdmin() ? TABLES[src].vouchers.filter(([t]) => e.kind !== 'col' || t === 'rec').map(([t, l]) => `<button class="btn dark" data-ev="${t}">${ic('receipt')} ${l}</button>`).join('') : ''}
       ${src && isAdmin() ? `<button class="btn ghost" id="e-src">${ic('edit')} افتح السجل</button>` : ''}
       ${e.src === 'manual' && isAdmin() ? `<button class="btn ghost" id="e-reverse">${ic('swap')} قيد عكسي</button>` : ''}
-      ${e.src === 'manual' ? '<span class="muted">قيد مرحّل: العرض والطباعة والعكس فقط</span>' : ''}
+      ${e.src === 'manual' && isOwnerAdmin() ? `<button class="btn ghost" id="e-edit">${ic('edit')} تعديل</button>` : e.src === 'manual' ? '<span class="muted">قيد مرحّل: التعديل والحذف للمدير بس</span>' : ''}
       <div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
   $('#e-print').onclick = () => printNow(e.kind && e.src === 'manual' ? manualVoucher(e) : entryVoucher(e));
   if ($('#e-reverse')) $('#e-reverse').onclick = () => openEntryReversal(e);
+  if ($('#e-edit')) $('#e-edit').onclick = () => (e.kind ? openVForm(e.kind, e) : openEntry(e));
   $('#sheet').querySelectorAll('[data-ev]').forEach(b => (b.onclick = () => openVoucher(src, b.dataset.ev, e.key.split(':')[1])));
   if ($('#e-src')) $('#e-src').onclick = () => { const id = e.key.split(':')[1], rec = (S.db[src] || []).find(r => r.id === id); if (rec) openForm(src, rec); };
 }
@@ -4376,7 +4380,7 @@ const ENTRY_TPL = [
 ];
 
 function openEntry(e, preset) {
-  if (e && e.src === 'manual') return viewEntry(e);
+  if (e && e.src === 'manual' && !isOwnerAdmin()) return viewEntry(e);
   if (!isAdmin()) { if (e) viewEntry(e); return; }
   const isNew = !e, prjs = S.db.settings.projects || [];
   e = e || Object.assign({ date: todayIso(), project: S.project || prjs[0] || '', desc: '', ref: '', lines: [{ a: '', v: 0 }, { a: '', v: 0 }] }, preset || {});
@@ -4405,7 +4409,7 @@ function openEntry(e, preset) {
     <div class="foot"><button class="btn primary" id="je-save">حفظ القيد</button>
       ${isNew ? '' : `<button class="btn dark" id="je-print">${ic('print')} سند قيد</button>`}
       ${isNew ? '' : `<button class="btn ghost" id="je-rev">${ic('swap')} قيد عكسي</button>`}
-      <div class="spacer"></div>${isNew ? '' : '<button class="btn danger" id="je-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
+      <div class="spacer"></div>${isNew || !isOwnerAdmin() ? '' : '<button class="btn danger" id="je-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
   const form = $('#je-form'), body = $('#jl-body'), dl = $('#acct-dl'), err = $('#form-err');
   form.onsubmit = ev => ev.preventDefault();
   const fillDl = () => (dl.innerHTML = AX.list.filter(a => isLeaf(a.code)).map(a => `<option value="${escA(acctLabel(a.code))}"></option>`).join(''));
@@ -4515,7 +4519,7 @@ function openEntry(e, preset) {
         } catch (x) { err.textContent = x.message; b.disabled = false; b.textContent = 'إنشاء قيد عكسي'; }
       };
     };
-    $('#je-del').onclick = () => {
+    if ($('#je-del')) $('#je-del').onclick = () => {
       const ft = $('#sheet .foot');
       ft.innerHTML = `<span style="font-weight:700">متأكد إنك عايز تحذف القيد ${esc(e.label)}؟</span><div class="spacer"></div><button class="btn danger" id="je-del-ok">أيوه احذف</button><button class="btn ghost" data-close>لا</button>`;
       ft.querySelector('[data-close]').onclick = closeSheet;
@@ -4600,7 +4604,7 @@ function renderVouchers() {
 }
 
 function openVForm(kind, e) {
-  if (e) return viewEntry(e);
+  if (e && !isOwnerAdmin()) return viewEntry(e);
   if (!isAdmin()) return;
   const K = VK[kind], rec = kind === 'قبض', isNew = !e, prjs = S.db.settings.projects || [];
   let cur = { date: todayIso(), project: S.project || prjs[0] || '', desc: '', ref: '', amount: '', party: '', name: '', money: linkCode('sys:bank') };
@@ -4625,7 +4629,7 @@ function openVForm(kind, e) {
     <div class="newacct" id="na-box" hidden></div>
     <div class="err" id="form-err"></div>
     <div class="foot"><button class="btn primary" id="v-save">حفظ</button><button class="btn dark" id="v-save-pr">${ic('print')} حفظ وطباعة</button>
-      <div class="spacer"></div>${isNew ? '' : '<button class="btn danger" id="v-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
+      <div class="spacer"></div>${isNew || !isOwnerAdmin() ? '' : '<button class="btn danger" id="v-del">حذف</button>'}<button class="btn ghost" data-close>إلغاء</button></div>`);
   const form = $('#v-form'), el = n => form.elements[n], err = $('#form-err'), dl = $('#acct-dl');
   form.onsubmit = ev => ev.preventDefault();
   const fillDl = () => (dl.innerHTML = AX.list.filter(a => isLeaf(a.code)).map(a => `<option value="${escA(acctLabel(a.code))}"></option>`).join(''));
@@ -4674,7 +4678,7 @@ function openVForm(kind, e) {
   };
   $('#v-save').onclick = () => save(false);
   $('#v-save-pr').onclick = () => save(true);
-  if (!isNew) $('#v-del').onclick = () => {
+  if (!isNew && $('#v-del')) $('#v-del').onclick = () => {
     const ft = $('#sheet .foot');
     ft.innerHTML = `<span style="font-weight:700">متأكد إنك عايز تحذف ${K.title} ${esc(e.label)}؟</span><div class="spacer"></div><button class="btn danger" id="v-del-ok">أيوه احذف</button><button class="btn ghost" data-close>لا</button>`;
     ft.querySelector('[data-close]').onclick = closeSheet;
