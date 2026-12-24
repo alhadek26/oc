@@ -3366,7 +3366,10 @@ function vatPeriodData(from, to, prj) {
       if (vSetC && e.lines.some(l => l.a === vSetC)) return;
       const vIn = vInC ? r2(sum(e.lines.filter(l => l.a === vInC), 'v')) : 0;
       if (Math.abs(vIn) >= 0.005) {
-        const base = vIn > 0
+        // قيد مجمّع فيه ضريبة مخرجات ومدخلات مع بعض: الطرف المدين فيه مبيعات ومردودات وحساب مقاصة، فمينفعش يتاخد كأساس للمشتريات
+        const mixed = vOutC && e.lines.some(l => l.a === vOutC && Math.abs(l.v) >= 0.005);
+        const vr = vatRatePct();
+        const base = mixed && vr > 0 ? r2(vIn * 100 / vr) : vIn > 0
           ? r2(sum(e.lines.filter(l => l.a !== vInC && l.a !== vOutC && l.v > 0), 'v'))
           : -r2(sum(e.lines.filter(l => l.a !== vInC && l.a !== vOutC && l.v < 0 && acctType(l.a) === 'مصروفات'), l => -l.v));
         manIn.push({ date: e.date, no: e.no, desc: e.desc, doc: e.label + (e.ref ? ' – ' + e.ref : ''), amount: r2(base + vIn), vat: vIn });
