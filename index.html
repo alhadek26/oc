@@ -411,6 +411,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 .tile .v{font-size:17px;font-weight:800}
 .collect{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:center}
 .due{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#drv .tt,#drv .ss{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .cl-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid #e6e8ee;border-radius:18px;background:#fff;transition:box-shadow .15s,border-color .15s}
 .cl-card:hover,.cl-card:focus-visible{border-color:#f26b2a;box-shadow:0 6px 20px rgba(20,22,26,.07)}
@@ -1988,7 +1989,7 @@ let _mutatingRequests = 0;
 // تحديث لحظي: أي تعديل من أي حد على الشركة المفتوحة بيظهر خلال ثواني من غير رفرش
 const LIVE = { ch: null, cid: '', timer: 0, lastLocal: 0, uid: '', down: false, hiddenAt: 0 };
 const _requestKeys = new Map();
-const _readActions = new Set(['loadAll', 'reloadCompany', 'getAuditLog']);
+const _readActions = new Set(['loadAll', 'reloadCompany', 'getAuditLog', 'driveStatus', 'driveDone']);
 function canonicalPayload(v) {
   if (Array.isArray(v)) return v.map(canonicalPayload);
   if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().filter(k => k !== 'requestKey').map(k => [k, canonicalPayload(v[k])]));
@@ -2146,6 +2147,12 @@ async function _apiCall(req, companyId) {
       no: Number(r.no), debit: Number(r.debit || 0), credit: Number(r.credit || 0),
       vno: r.vno == null ? '' : Number(r.vno)
     }));
+  }
+
+  if (act === 'driveStatus' || act === 'driveDone') {
+    const { data, error } = act === 'driveStatus' ? await sb.rpc('oc_drive_status', { p_company_id: companyId }) : await sb.rpc('oc_drive_done', { p_company_id: companyId, p_id: req.id });
+    if (error) throw dbError(error, 'تعذر تحميل متابعة الدرايف');
+    return data;
   }
 
   if (act === 'getAuditLog') {
@@ -2977,6 +2984,29 @@ function openNewCompanyModal() {
 }
 
 /* ---------- home ---------- */
+/* متابعة ملفات الدرايف: لصاحب المنصة بس، وبتظهر للشركة المربوطة بفولدر فقط */
+const DRV = {};
+function driveCard() {
+  const box = $('#drv'), cid = S.companyId, d = DRV[cid];
+  if (!box) return;
+  box.hidden = !d;
+  if (!d) return;
+  const late = d.checked && Date.now() - new Date(d.checked) > 36e5, when = v => new Date(v).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const notes = (d.files || []).filter(f => f.note).map(f => [f.file, f.note]).concat((d.files || []).flatMap(f => (f.part || []).map(x => [f.file, `صف ${x.r}: ${x.b} – ${x.why}`])));
+  const row = (c, i, tt, ss, am, id) => `<div class="item"><span class="ic ${c}">${ic(i)}</span><div style="min-width:0"><div class="tt">${esc(tt)}</div><div class="ss">${esc(ss)}</div></div><div class="am">${am == null ? '' : num(fmt(am))}${id ? ` <button class="btn ghost" data-drv="${escA(id)}" style="min-height:30px;padding:3px 10px;font-size:11px;margin-inline-start:8px">تم</button>` : ''}</div></div>`;
+  const nm = f => String(f).replace(/\.xlsx$/i, ''), rv = d.review || [], ps = d.posted || [];
+  box.innerHTML = `<div class="card-head"><div><h3>التسجيل من الدرايف</h3><div class="sub">${late ? 'واقف من ' : 'آخر فحص '}${d.checked ? num(when(d.checked)) : '–'}${rv.length ? ` · ${rv.length} محتاج مراجعة` : ' · مفيش حاجة محتاجة مراجعة'}</div></div></div>
+    <div class="due">${rv.map(r => row('orange', 'edit', `${r.x.b || r.x.p}`, `${nm(r.file)} صف ${r.r} · ${dmy(r.x.d) || 'من غير تاريخ'} · ${r.note || ''}`, r.x.a, r.id)).join('')}${notes.map(([f, n]) => row('amber', 'file', nm(f), n)).join('')}</div>
+    ${ps.length ? `<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">اتسجل في آخر يومين: ${num(ps.length)}</summary><div class="due" style="margin-top:8px">${ps.map(r => row('green', 'wallet', r.x.b || r.x.p, `${nm(r.file)} · ${dmy(r.x.d)}${r.note ? ' · ' + r.note : ''}`, r.x.a)).join('')}</div></details>` : ''}`;
+  box.querySelectorAll('[data-drv]').forEach(b => (b.onclick = async () => { b.disabled = true; try { await apiCall({ action: 'driveDone', companyId: cid, id: Number(b.dataset.drv) }); d.review = rv.filter(r => String(r.id) !== b.dataset.drv); driveCard(); } catch (e) { b.disabled = false; toast(e.message); } }));
+}
+async function driveLoad() {
+  if (!isOwnerAdmin()) return;
+  const cid = S.companyId; driveCard();
+  try { const d = await apiCall({ action: 'driveStatus', companyId: cid }); DRV[cid] = d && typeof d === 'object' && Array.isArray(d.files) ? d : null; } catch (e) { return; }
+  if (S.companyId === cid && S.view === 'home') driveCard();
+}
+
 function renderHome() {
   const t = totals(), ex = T('expenses'), cats = byCategory(ex), months = byMonth();
   const costTotal = r2(t.expGross + t.wk) || 1;
@@ -3008,6 +3038,7 @@ function renderHome() {
   const colPct = t.invGross > 0 ? Math.min(100, Math.round(t.collected / t.invGross * 100)) : 0;
 
   $('#view').innerHTML = `<div class="grid">
+    ${isOwnerAdmin() ? '<section class="card s12" id="drv" hidden></section>' : ''}
     <section class="card s6">
       <div class="card-head">
         <div><h3>صافي الربح</h3><div class="sub">${num(dmy(todayIso()))} · هامش ${num(Math.round(t.margin * 100) + '%')}</div></div>
@@ -3091,6 +3122,7 @@ function renderHome() {
   if ($('#home-vq')) $('#home-vq').onchange = e => { S.vatQ = e.target.value; render(true); };
   $('#liq-open').onclick = () => { S.view = 'reports'; S.report = { k: 'liq' }; render(true); window.scrollTo({ top: 0 }); };
   $('#view').querySelectorAll('[data-m]').forEach(b => (b.onclick = () => { S.home.metric = b.dataset.m; renderHome(); }));
+  driveLoad();
 }
 
 /* ---------- tables ---------- */
