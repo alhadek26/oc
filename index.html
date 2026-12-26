@@ -1883,6 +1883,8 @@ const isAdmin = () => S.role === 'admin' || S.isSuperAdmin;
 const isOwnerAdmin = () => !!S.isSuperAdmin;
 const canBrokerOp = () => isAdmin() || !!(S.db && S.db.broker && S.companyId);
 const canLedger = () => isAdmin() || !!(S.db && S.db.broker);
+// اللي معاه تبويب الموردين يفتح كشف حساب المورد بس، مش أي حساب تاني في الشجرة
+const canLedgerOf = code => canLedger() || (navViews().some(x => x[0] === 'suppliers') && !!AX && String((AX.byCode[code] || {}).link || '').startsWith('supplier:'));
 const initial = n => (String(n || '').replace(/^(استاذ|أستاذ|م\.|مهندس)\s*/, '').trim().charAt(0) || 'أ');
 const store = {
   get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
@@ -2917,8 +2919,8 @@ function renderView() {
 function render(keepBar) {
   bumpRev();
   AX = acctIndex();
-  if (!allowedView(S.view)) S.view = defaultView();
-  if (!isAdmin() && S.report && ADMIN_REPORTS.includes(S.report.k) && !(canLedger() && S.report.k === 'ledger')) S.report = null;
+  if (!allowedView(S.view) && !(S.view === 'reports' && S.report && S.report.k === 'ledger' && canLedgerOf(S.report.code))) S.view = defaultView();
+  if (!isAdmin() && S.report && ADMIN_REPORTS.includes(S.report.k) && !(S.report.k === 'ledger' && canLedgerOf(S.report.code))) S.report = null;
   renderShell(keepBar);
   renderView();
 }
@@ -4217,7 +4219,7 @@ function reportHtml(R) {
   if (R.k === 'aging') return agingReport(R.to, R.prj);
   if (R.k === 'liq') return liqReport();
   if (R.k === 'dist') return distReport();
-  if (!isAdmin() && ADMIN_REPORTS.includes(R.k) && !(canLedger() && R.k === 'ledger')) return '';
+  if (!isAdmin() && ADMIN_REPORTS.includes(R.k) && !(R.k === 'ledger' && canLedgerOf(R.code))) return '';
   if (R.k === 'bank') return bankReport(R.from, R.to);
   if (R.k === 'ledger') return ledgerReport(R.code, R.from, R.to, R.prj);
   if (R.k === 'voucher') {
@@ -4248,7 +4250,7 @@ function renderPaper() {
     <button class="btn primary" id="p-print">${ic('print')} طباعة</button></div>
     <div class="card paper-wrap"><div class="paper${brandOf() ? ' brand' : ''}">${letterheadHtml(false)}<div class="rep">${body}</div>
       ${footHtml(false)}</div></div>`;
-  $('#p-back').onclick = () => { S.report = null; renderReports(); };
+  $('#p-back').onclick = () => { S.report = null; if (allowedView('reports')) renderReports(); else { S.view = 'suppliers'; render(true); } };
   $('#p-print').onclick = () => printNow(body);
   $('#p-pdf').onclick = e => savePdf(body, e.currentTarget);
   $('#p-csv').onclick = () => {
@@ -5865,7 +5867,7 @@ function openSupplierCard(n, tab = 'stmt') {
       ${strip}
       ${fTabs(tab, [['stmt', '📄 كشف المبيعات والتحصيلات', m.ev.length], ['purch', '🧾 فواتير المشتريات', vs.purch.length], ['files', '⚖️ الضريبة والملفات']], 'sptab')}
       ${tabHtml}
-      <div class="foot"><button class="btn primary" id="sp-net">شبكة العملاء والفواتير</button>${canLedger() && gl.length ? '<button class="btn ghost" id="sp-ledger">طباعة كشف الحساب</button>' : ''}${isAdmin() ? `<button class="btn ghost" id="sp-pay">سند صرف</button><button class="btn ghost" id="sp-edit">تعديل البيانات</button>` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+      <div class="foot"><button class="btn primary" id="sp-net">شبكة العملاء والفواتير</button>${canLedgerOf(code) && gl.length ? '<button class="btn ghost" id="sp-ledger">طباعة كشف الحساب</button>' : ''}${isAdmin() ? `<button class="btn ghost" id="sp-pay">سند صرف</button><button class="btn ghost" id="sp-edit">تعديل البيانات</button>` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
     $('#sheet').querySelectorAll('[data-sptab]').forEach(bt => (bt.onclick = () => openSupplierCard(n, bt.dataset.sptab)));
   } else {
     openSheet(`<div class="cl-head"><span class="cl-av lg">${esc((d.name_en || n).trim().slice(0, 1))}</span><div style="min-width:0"><h3 style="margin:0">${esc(n)}</h3>${d.name_en ? `<div class="sub ltr" style="text-align:right">${esc(d.name_en)}</div>` : ''}</div>
@@ -5875,7 +5877,7 @@ function openSupplierCard(n, tab = 'stmt') {
         ${gl.map(l => { run = r2(run - l.v); return `<tr><td>${num(dmy(l.date))}</td><td><bdi>${esc(l.label)}</bdi></td><td>${esc(l.desc)}${l.v < 0 && l.src === 'manual' && l.ref ? invTag(code, l.ref) : ''}</td><td>${l.v > 0 ? num(fmt(l.v)) : ''}</td><td>${l.v < 0 ? num(fmt(-l.v)) : ''}</td><td style="white-space:nowrap"><b>${Math.abs(run) < 0.005 ? '0.00' : (run > 0 ? 'له ' : 'لنا ') + num(fmt(Math.abs(run)))}</b></td></tr>`; }).join('')}
         </tbody></table></div>` : `<div class="muted" style="font-size:12px">مفيش حركات على حساب المورد ده لسه.${isAdmin() ? ' سجّل فاتورته بقيد يومية أو دفعته بسند صرف من الأزرار تحت.' : ''}</div>`}</div>
       ${filesSec}
-      <div class="foot">${isAdmin() ? `<button class="btn primary" id="sp-pay">سند صرف له</button><button class="btn ghost" id="sp-bill">قيد فاتورة مورد</button><button class="btn ghost" id="sp-edit">تعديل البيانات</button>` : ''}${canLedger() && gl.length ? '<button class="btn ghost" id="sp-ledger">طباعة كشف الحساب</button>' : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+      <div class="foot">${isAdmin() ? `<button class="btn primary" id="sp-pay">سند صرف له</button><button class="btn ghost" id="sp-bill">قيد فاتورة مورد</button><button class="btn ghost" id="sp-edit">تعديل البيانات</button>` : ''}${canLedgerOf(code) && gl.length ? '<button class="btn ghost" id="sp-ledger">طباعة كشف الحساب</button>' : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
   }
   const drawFiles = async () => {
     const box = $('#sp-files'); if (!box) return;
