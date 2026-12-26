@@ -5692,7 +5692,8 @@ function invRecords() {      // كل فاتورة مورد متسجلة: من ا
   const out = [];
   manualEntries('').forEach(e => { if (!e.ref) return; e.lines.forEach(l => { const k = String((AX.byCode[l.a] || {}).link || ''); if (l.v < 0 && k.startsWith('supplier:')) { const c = invCanon(e.ref); if (invOk(c)) out.push({ key: l.a + '_' + c, c, no: e.ref, who: k.slice(9), am: -l.v, date: e.date }); } }); });
   (S.db.expenses || []).forEach(r => invExpNums(r).forEach(c => out.push({ key: '0_' + c, c, no: c, who: r.desc, am: r.amount, date: r.date })));
-  return [...new Map(out.map(x => [x.key, x])).values()];
+  const bySup = new Set(out.filter(x => !x.key.startsWith('0_')).map(x => x.c));
+  return [...new Map(out.filter(x => !(x.key.startsWith('0_') && bySup.has(x.c))).map(x => [x.key, x])).values()];
 }
 function invLoad(force) {
   const cid = S.companyId; if (INVF[cid] && !force) return INVF[cid].p;
@@ -5711,7 +5712,7 @@ function invLoad(force) {
 }
 function invPaint() {
   const els = document.querySelectorAll('.invf:not([data-ok])'); if (!els.length) return;
-  const cid = S.companyId, draw = () => { const m = (INVF[cid] || {}).map || {}; document.querySelectorAll('.invf:not([data-ok])').forEach(x => { const fs = m[x.dataset.inv] || []; x.dataset.ok = 1;
+  const cid = S.companyId, draw = () => { const m = (INVF[cid] || {}).map || {}; document.querySelectorAll('.invf:not([data-ok])').forEach(x => { const kk = x.dataset.inv, alt = kk.startsWith('0_') && !m[kk] ? Object.keys(m).find(k => k.endsWith(kk.slice(1))) : '', fs = m[kk] || m[alt] || []; x.dataset.ok = 1;
     x.innerHTML = fs.map((f, i) => `<button type="button" data-invopen="${escA(f.path)}">${ic('file')} فاتورة <bdi>${esc(x.dataset.no)}</bdi>${fs.length > 1 ? ' (' + (i + 1) + ')' : ''}</button>`).join('') || (isAdmin() && !x.dataset.q ? `<button type="button" class="add" data-invadd="${escA(x.dataset.inv)}" data-no="${escA(x.dataset.no)}">${ic('plus')} أرفق فاتورة <bdi>${esc(x.dataset.no)}</bdi></button>` : ''); }); };
   if ((INVF[cid] || {}).ok) draw(); else invLoad().then(() => { if (S.companyId === cid) draw(); }).catch(() => {});
 }
