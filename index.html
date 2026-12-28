@@ -6113,6 +6113,95 @@ function openClientEdit(n) {
 
 /* ---------- settings (Mullion 4 underline tabs) ---------- */
 const LIST_LABELS = [['projects', 'المشاريع'], ['people', 'الأشخاص (أصحاب العهد)'], ['categories', 'بنود المصروفات'], ['workers', 'العمال'], ['methods', 'طرق الدفع'], ['clients', 'العملاء']];
+const ASASIYAT_CO_ID = '74906e3b-007b-420e-a4d6-631ff707b580';
+const canResetAsasiyat = () => isOwnerAdmin() && S.companyId === ASASIYAT_CO_ID;
+function asasiyatDataCounts() {
+  const db = S.db || {}, subAccts = (db.accounts || []).filter(a => /^(client|supplier):/.test(String(a.link || '')));
+  const entries = [...new Set((db.journal || []).map(l => l.entry).filter(Boolean))];
+  return {
+    invoices: (db.invoices || []).length,
+    expenses: (db.expenses || []).length,
+    custody: (db.custody || []).length,
+    workers: (db.workers || []).length,
+    entries: entries.length,
+    subAccounts: subAccts.length,
+    clients: ((db.settings && db.settings.clients) || []).length
+  };
+}
+async function resetAsasiyatData(btnEl, statusEl) {
+  if (!canResetAsasiyat()) return toast('هذه الأداة متاحة لمؤسسة أساسيات البحار فقط وبصلاحية صاحب المنصة');
+  const c = asasiyatDataCounts(), total = c.invoices + c.expenses + c.custody + c.workers + c.entries + c.subAccounts + c.clients;
+  if (!total) return toast('بيانات مؤسسة أساسيات البحار مُصفّرة بالفعل ✓');
+  const msg = `سيتم تصفير بيانات «مؤسسة أساسيات البحار» فقط (${c.invoices} فاتورة، ${c.entries} قيد يومية، ${c.subAccounts} حساب عميل/مورد، ${c.clients} عميل في القائمة، بالإضافة للمصروفات والعهد والعمال إن وُجدت).\n\nالشركة والشجرة الأساسية ستبقى سليمة ولن تتأثر أي شركة أخرى.\nهل تريد المتابعة؟`;
+  if (!confirm(msg)) return;
+  if (!confirm('تأكيد نهائي: حذف كل الفواتير والقيود وحسابات العملاء والموردين لمؤسسة أساسيات البحار لا يمكن التراجع عنه. متابعة الحذف الآن؟')) return;
+
+  const cid = ASASIYAT_CO_ID, setSt = (txt, isErr = false) => {
+    if (statusEl) { statusEl.textContent = txt; statusEl.style.color = isErr ? 'var(--red)' : 'var(--ink2, #475569)'; }
+  };
+  const origTxt = btnEl ? btnEl.textContent : '';
+  if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'جاري التصفير…'; }
+  _mutatingRequests++;
+  try {
+    setSt('جاري تحديث البيانات قبل الحذف…');
+    let ws = await apiCall({ action: 'reloadCompany', companyId: cid, cid });
+    if (S.companyId !== cid) throw new Error('تم تبديل الشركة أثناء العملية');
+    S.workspaces[cid] = S.db = ws; S.role = baseRole(ws.role);
+
+    for (const [tbl, lbl] of [['invoices', 'الفواتير'], ['expenses', 'المصروفات'], ['custody', 'العهد'], ['workers', 'العمال']]) {
+      const list = [...(S.db[tbl] || [])];
+      for (let i = 0; i < list.length; i++) {
+        setSt(`جاري حذف ${lbl} (${i + 1} / ${list.length})…`);
+        await apiCall({ action: 'delete', table: tbl, id: list[i].id, version: list[i].version });
+        S.db[tbl] = (S.db[tbl] || []).filter(r => r.id !== list[i].id);
+      }
+    }
+
+    const entries = [...new Set((S.db.journal || []).map(l => l.entry).filter(Boolean))].reverse();
+    for (let i = 0; i < entries.length; i++) {
+      setSt(`جاري حذف قيود اليومية (${i + 1} / ${entries.length})…`);
+      await apiCall({ action: 'deleteEntry', id: entries[i] });
+      S.db.journal = (S.db.journal || []).filter(l => l.entry !== entries[i]);
+    }
+
+    setSt('جاري تحديث الحسابات قبل حذف حسابات العملاء والموردين…');
+    ws = await apiCall({ action: 'reloadCompany', companyId: cid, cid });
+    if (S.companyId !== cid) throw new Error('تم تبديل الشركة أثناء العملية');
+    S.workspaces[cid] = S.db = ws; S.role = baseRole(ws.role);
+
+    const subAccts = [...(S.db.accounts || [])]
+      .filter(a => /^(client|supplier):/.test(String(a.link || '')))
+      .sort((a, b) => String(b.code || '').length - String(a.code || '').length);
+    for (let i = 0; i < subAccts.length; i++) {
+      setSt(`جاري حذف حسابات العملاء والموردين (${i + 1} / ${subAccts.length})…`);
+      await apiCall({ action: 'delete', table: 'accounts', id: subAccts[i].id, version: subAccts[i].version });
+      S.db.accounts = (S.db.accounts || []).filter(a => a.id !== subAccts[i].id);
+    }
+
+    if ((S.db.settings.clients || []).length) {
+      setSt('جاري تفريغ قائمة العملاء في الإعدادات…');
+      const nextSt = Object.assign({}, S.db.settings, { clients: [] });
+      S.db.settings = await apiCall({ action: 'saveSettings', settings: nextSt });
+    }
+
+    setSt('جاري التحقق وتحديث الشاشة…');
+    ws = await apiCall({ action: 'reloadCompany', companyId: cid, cid });
+    if (S.companyId === cid) { S.workspaces[cid] = S.db = ws; S.role = baseRole(ws.role); }
+    render(true);
+    toast('تم تصفير بيانات مؤسسة أساسيات البحار بنجاح ✓');
+  } catch (e) {
+    setSt('تعذر إكمال التصفير: ' + e.message, true);
+    toast(e.message);
+    try {
+      const wsErr = await apiCall({ action: 'reloadCompany', companyId: cid, cid });
+      if (S.companyId === cid) { S.workspaces[cid] = S.db = wsErr; S.role = baseRole(wsErr.role); }
+    } catch (_) {}
+    if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
+  } finally {
+    _mutatingRequests--;
+    LIVE.lastLocal = Date.now();
+  }
+}
 function renderSettings() {
   const st = S.db.settings, co = company(), members = S.db.members || [], tab = S.settingsTab || 'info';
   const tabs = [['info', 'بيانات الشركة'], ['lists', 'القوائم والبنود'], ['members', 'الأعضاء والصلاحيات'], ['audit', 'سجل التدقيق'], ['companies', 'إدارة الشركات']];
@@ -6134,6 +6223,12 @@ function renderSettings() {
         <label class="wide">سبب إعادة فتح الفترة (اختياري)<input name="lockReason" placeholder="اكتب سبب إعادة فتح الفترة"></label>
         <label class="wide">الشركاء (لتقرير توزيع الأرباح – افصل بفاصلة)<input name="partners" value="${escA(co.partners || '')}" placeholder="مثلاً: أحمد، محمد، علي"></label>
       </form>
+    </section>`;
+    const rc = canResetAsasiyat() ? asasiyatDataCounts() : null;
+    if (rc) body += `<section class="card s12" style="border-color:rgba(220,38,38,.32);background:rgba(254,242,242,.6)">
+      <div class="card-head"><div><h3>تصفير بيانات مؤسسة أساسيات البحار</h3><div class="sub">أداة خاصة بصاحب المنصة ومقصورة على هذه الشركة فقط (${num(rc.invoices)} فاتورة · ${num(rc.entries)} قيد يومية · ${num(rc.subAccounts)} حساب عميل/مورد · ${num(rc.clients)} عميل في القائمة)</div></div>
+        <button type="button" class="btn danger" id="co-asasiyat-reset">تصفير وحذف بيانات أساسيات البحار</button></div>
+      <div id="co-asasiyat-reset-st" class="muted" style="font-size:12px">يحذف الفواتير والقيود وحسابات العملاء والموردين لهذه الشركة فقط مع بقاء الشركة والشجرة الأساسية بدون أي تأثير على باقي الشركات.</div>
     </section>`;
   } else if (tab === 'lists') {
     body = `<div class="s12" style="display:flex;justify-content:flex-end;margin-bottom:4px"><button class="btn primary" id="s-save">حفظ القوايم ومزامنة الشجرة</button></div>` +
@@ -6205,8 +6300,10 @@ function renderSettings() {
           <span class="v5-dot" style="width:12px;height:12px;border-radius:50%;background:${escA(accentOf(c.accent))}"></span>
           <div style="min-width:0"><div class="tt">${esc(c.name)}</div><div class="ss ltr">${esc(c.slug)}</div></div>
           ${c.id === S.companyId ? '<span class="lime-pill">النشطة</span>' : `<button class="btn ghost" data-sw="${escA(c.id)}" style="min-height:32px;padding:4px 12px">فتح</button>`}
+          ${canResetAsasiyat() && c.id === ASASIYAT_CO_ID ? `<button type="button" class="btn danger" id="co-asasiyat-reset-list" style="min-height:32px;padding:4px 12px">تصفير البيانات</button>` : ''}
         </div>`).join('')}
       </div>
+      ${canResetAsasiyat() ? '<div id="co-asasiyat-reset-list-st" class="muted" style="font-size:12px;margin-top:8px"></div>' : ''}
     </section>`;
   }
 
@@ -6341,6 +6438,10 @@ function renderSettings() {
 
   if ($('#st-new-co')) $('#st-new-co').onclick = openNewCompanyModal;
   $('#view').querySelectorAll('[data-sw]').forEach(b => (b.onclick = () => switchCompany(b.dataset.sw)));
+  [['#co-asasiyat-reset', '#co-asasiyat-reset-st'], ['#co-asasiyat-reset-list', '#co-asasiyat-reset-list-st']].forEach(([bSel, sSel]) => {
+    const btn = $(bSel);
+    if (btn) btn.onclick = () => resetAsasiyatData(btn, $(sSel));
+  });
   if (tab === 'audit') {
     const af = S.filters.audit = S.filters.audit || { table: '', action: '', pg: 0 };
     const ACT_LBL = { INSERT: ['إضافة', 'ok'], UPDATE: ['تعديل', 'td'], DELETE: ['حذف', 'no'] };
