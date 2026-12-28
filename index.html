@@ -7328,7 +7328,11 @@ function brokerCalc() {
   const hubCode = cfg.hubAccountCode || '';
   const supAcct = AX.byCode['2112'] || AX.list.find(a => String(a.link || '').startsWith('supplier:') && (!hubCode || a.code !== hubCode));
   const supCode = supAcct ? supAcct.code : '2112';
-  const invBal = bal(invCode), revBal = r2(-bal(revCode)), cogsBal = bal(cogsCode), profit = r2(revBal - cogsBal);
+  const invBal = bal(invCode), revBal = r2(-bal(revCode)), cogsBal = bal(cogsCode);
+  const grossProfit = r2(revBal - cogsBal);
+  const otherRevBal = r2(-bal('4') - revBal);
+  const opExpBal = r2(bal('5') - cogsBal);
+  const profit = r2(grossProfit + otherRevBal - opExpBal);
   const salehBal = hubCode ? bal(hubCode) : 0;
   const cashCode = linkCode('sys:cash') || '1111', bankCode = linkCode('sys:bank') || '1112';
   const cashBal = bal(cashCode), bankBal = bal(bankCode), ownerBal = r2(-bal('3211'));
@@ -7340,10 +7344,12 @@ function brokerCalc() {
   const avgCost = remQty > 0 && invBal > 0 ? r2(invBal / remQty) : (lastBatchCost || Number(cfg.defaultUnitCost || 0));
   const clientAccts = AX.list.filter(a => String(a.link || '').startsWith('client:') && (!hubCode || a.code !== hubCode)).map(a => ({ code: a.code, name: a.name, bal: bal(a.code) })).filter(c => Math.abs(c.bal) > 0.005 || !/مبيعات عامة/.test(c.name));
   const clientsTotal = r2(clientAccts.reduce((s, c) => s + c.bal, 0));
+  const advAccts = AX.list.filter(a => String(a.link || '').startsWith('client_advance:')).map(a => ({ code: a.code, name: a.name, party: String(a.link || '').slice('client_advance:'.length), bal: r2(-bal(a.code)) })).filter(a => Math.abs(a.bal) > 0.005);
+  const advTotal = r2(advAccts.reduce((s, a) => s + a.bal, 0));
   const assetsTotal = r2(invBal + salehBal + clientsTotal + cashBal + bankBal);
-  const netOnGround = r2(assetsTotal - supBal);
+  const netOnGround = r2(assetsTotal - supBal - advTotal);
   const supName = supAcct ? supAcct.name.replace(/^المورد\s*[–-]\s*/, '') : (cfg.defaultSupplier || 'المورد الرئيسي');
-  return { B, invBal, revBal, cogsBal, profit, salehBal, cashBal, bankBal, ownerBal, supBal, supCode, supName, hubCode, hubName: brokerSalehName(), cashCode, bankCode, boughtQty, soldQty, remQty, avgCost, clientAccts, clientsTotal, assetsTotal, netOnGround };
+  return { B, invBal, revBal, cogsBal, grossProfit, otherRevBal, opExpBal, profit, salehBal, cashBal, bankBal, ownerBal, supBal, supCode, supName, hubCode, hubName: brokerSalehName(), cashCode, bankCode, boughtQty, soldQty, remQty, avgCost, clientAccts, clientsTotal, advAccts, advTotal, assetsTotal, netOnGround };
 }
 function brokerTopKpis() {
   const b = brokerCalc();
@@ -7547,6 +7553,7 @@ function renderBDash() {
         const io = acctIO(c.code);
         return { kind: 'عميل آجل', name: `${c.name} (${c.code})`, bal: c.bal, noteHtml: `مبيعات ${num(fmt(io.dr))} (${num(io.drN)}) − مسدّد ${num(fmt(io.cr))} (${num(io.crN)}) · <b>${c.bal > 0.005 ? 'مستحق عليه' : c.bal < -0.005 ? 'مستحق له' : 'مسدّد بالكامل'}</b>` };
       }),
+      ...d.advAccts.map(a => ({ kind: 'دفعة مقدمة', name: `${a.name} (${a.code})`, bal: -a.bal, noteHtml: `دفعة مقدمة محصّلة قبل صدور البيع الآجل · <b>رصيد التزام للعميل</b>` })),
       { kind: 'نقدية', name: `الصندوق (${d.cashCode})`, bal: d.cashBal, noteHtml: `وارد ${num(fmt(ca.dr))} − منصرف ${num(fmt(ca.cr))}` },
       { kind: 'بنك', name: `البنك (${d.bankCode})`, bal: d.bankBal, noteHtml: `وارد ${num(fmt(bk.dr))} − منصرف ${num(fmt(bk.cr))}` },
       { kind: 'مورد', name: `${d.supName} (${d.supCode || '2112'})`, bal: -d.supBal, noteHtml: `مشتريات ${num(fmt(sp.cr))} − مدفوع ${num(fmt(sp.dr))} · <b>${d.supBal > 0.005 ? 'مستحق للمورد' : d.supBal < -0.005 ? 'رصيد مقدم لنا عند المورد' : '✔ مقفول بالكامل'}</b>` }
@@ -7607,14 +7614,14 @@ function renderBDash() {
       ${actions}
       <div class="fkpis">
         ${fKpi('رصيد الفسوح المتبقي', `${num(d.remQty)} فسح`, `اشترينا ${num(d.boughtQty)} − بعنا ${num(d.soldQty)} · قيمة ${num(fmt0(d.invBal))} ر.س`, 'hot')}
-        ${fKpi('صافي ربح الوساطة', num(fmt(d.profit)), `مبيعات ${num(fmt0(d.revBal))} − تكلفة ${num(fmt0(d.cogsBal))}`)}
+        ${fKpi('صافي ربح الوساطة', num(fmt(d.profit)), `مبيعات ${num(fmt0(d.revBal))} − تكلفة ${num(fmt0(d.cogsBal))}${d.opExpBal > 0.005 ? ` − مصروفات ${num(fmt0(d.opExpBal))}` : ''}`)}
         ${fKpi(`لنا عند ${esc(d.hubName)}`, num(fmt(d.salehBal)), `وسيط تحصيل${d.hubCode ? ` (${d.hubCode})` : ''}`)}
         ${fKpi('ذمم العملاء الآجلة', num(fmt(d.clientsTotal)), `${num(d.clientAccts.filter(c => c.bal > 0.005).length)} عملاء عليهم أرصدة`)}
         ${fKpi(`حساب المورد (${esc(d.supName.split('(')[0].trim())})`, num(fmt(d.supBal)), d.supBal <= 0.005 ? '✔ مقفول صفر بالكامل' : 'مستحق للمورد')}
         ${fKpi('الكاش والتمويل', `${num(fmt(r2(d.cashBal + d.bankBal)))} ر.س`, `تمويل المالك: ${num(fmt0(d.ownerBal))} ر.س`)}
       </div>
       <div class="fbox" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between">
-        <div><b>أين ذهب الربح؟</b> <span class="muted" style="font-size:12.5px">موجودات على الأرض (مخزون ${num(fmt0(d.invBal))} + وسيط ${num(fmt0(d.salehBal))} + عملاء ${num(fmt0(d.clientsTotal))} + صندوق/بنك ${num(fmt0(r2(d.cashBal + d.bankBal)))}) = <b>${num(fmt(d.assetsTotal))}</b> − مورد (${num(fmt(d.supBal))}) − تمويل المالك (${num(fmt(d.ownerBal))})</span></div>
+        <div><b>أين ذهب الربح؟</b> <span class="muted" style="font-size:12.5px">موجودات على الأرض (مخزون ${num(fmt0(d.invBal))} + وسيط ${num(fmt0(d.salehBal))} + عملاء ${num(fmt0(d.clientsTotal))} + صندوق/بنك ${num(fmt0(r2(d.cashBal + d.bankBal)))}) = <b>${num(fmt(d.assetsTotal))}</b> − مورد (${num(fmt(d.supBal))})${Math.abs(d.advTotal) > 0.005 ? ` − دفعات مقدمة (${num(fmt(d.advTotal))})` : ''} − تمويل المالك (${num(fmt(d.ownerBal))})</span></div>
         <div style="font-size:15px;font-weight:800;color:#15803d">صافي الربح = ${num(fmt(r2(d.netOnGround - d.ownerBal)))} ر.س ✓</div>
       </div>
     </section>
@@ -7657,8 +7664,16 @@ function openBBatch() {
       <label>رقم الفاتورة / المرجع<input name="ref" placeholder="مثلاً: 5400"></label>
       <label class="wide">ملاحظات<input name="notes"></label>
     </form>
+    <div class="fbox" id="bb-preview" style="margin-top:10px;font-size:13px"></div>
     <div class="err" id="form-err"></div>
     <div class="foot"><button class="btn primary" id="bb-save">حفظ الدفعة والقيد</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  const bbUpd = () => {
+    const fm = $('#bb-f'), qty = Math.max(0, Number(fm.elements.permits_qty.value || 0)), uc = Math.max(0, Number(fm.elements.unit_cost.value || 0));
+    $('#bb-preview').innerHTML = `إجمالي تكلفة الدفعة: <b>${num(fmt(r2(qty * uc)))} ر.س</b> (${num(qty)} × ${num(fmt(uc))})`;
+  };
+  $('#bb-f').elements.permits_qty.oninput = bbUpd;
+  $('#bb-f').elements.unit_cost.oninput = bbUpd;
+  bbUpd();
   $('#bb-save').onclick = async () => {
     const fm = $('#bb-f'); if (!fm.reportValidity()) return;
     const done = fBusy($('#bb-save'), 'جاري الحفظ…');
@@ -7682,6 +7697,18 @@ function openBSale() {
   const aliasMap = cfg.clientAliasMap || {};
   const cls = rawCls.filter(c => !(aliasMap[c] && rawCls.includes(aliasMap[c])));
   const vr = vatRatePct();
+  const costPresets = [];
+  const seenPreset = new Set();
+  const addPreset = (label, cost, item) => {
+    const c = r2(cost);
+    if (!(c > 0)) return;
+    const key = c.toFixed(2) + '|' + (item || '');
+    if (seenPreset.has(key)) return;
+    seenPreset.add(key);
+    costPresets.push({ label, cost: c, item: item || '' });
+  };
+  addPreset('متوسط الرصيد', d.avgCost, '');
+  d.B.batches.slice().reverse().forEach(b => addPreset(`${b.item_name || 'فسح'} (#${b.no})`, fN(b.unit_cost), b.item_name || ''));
   openSheet(`<h3>بيع فسوح</h3>
     <div class="sub" style="margin:-6px 0 12px">المتاح في الرصيد الآن: <b>${num(d.remQty)}</b> فسح (متوسط تكلفة ${num(fmt(d.avgCost))} ر.س)</div>
     <form class="form" id="bs-f">
@@ -7690,13 +7717,36 @@ function openBSale() {
       <label>اسم العميل *<input name="client_name" list="b-cl-list" placeholder="اختر أو اكتب اسم عميل جديد" required><datalist id="b-cl-list">${cls.map(c => `<option value="${escA(c)}">`).join('')}</datalist></label>
       <label>عدد الفسوح المباعة *<input name="permits_qty" type="number" min="1" max="${Math.max(1, d.remQty)}" step="1" value="1" required></label>
       <label>إجمالي مبلغ البيع *<input name="total_amount" type="number" min="0.01" step="0.01" placeholder="مثلاً: 5100" required></label>
+      <label>تكلفة الفسح (ر.س) *<input name="unit_cost" type="number" min="0.01" step="0.01" value="${d.avgCost}" required></label>
       <label>الصنف<input name="item_name" value="${escA(defItem)}"></label>
       ${hasHub ? `<label>رقم الفاتورة من ${esc(hubName)} (اختياري)<input name="inv_no" placeholder="مثلاً: INV30220"></label>
       <label class="check wide"><input type="checkbox" name="link_saleh" checked> ربط تلقائي بفاتورة مبيعات في كشف حساب ${esc(hubName)} وشبكة العملاء (ضريبة ${vr}% شاملة)</label>` : ''}
       <label class="wide">ملاحظات<input name="notes"></label>
     </form>
+    ${costPresets.length > 1 ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center"><span class="small" style="margin-inline-end:4px">اختيار سريع للتكلفة:</span>${costPresets.slice(0, 4).map(p => `<button type="button" class="btn ghost" style="min-height:26px;padding:2px 10px;font-size:12px" data-bscost="${p.cost.toFixed(2)}" data-bsitem="${escA(p.item)}">${esc(p.label)}: <b>${num(fmt(p.cost))}</b></button>`).join('')}</div>` : ''}
+    <div class="fbox" id="bs-preview" style="margin-top:10px;font-size:13px"></div>
     <div class="err" id="form-err"></div>
     <div class="foot"><button class="btn primary" id="bs-save">تسجيل البيع والقيد</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  const bsUpd = () => {
+    const fm = $('#bs-f'), qty = Math.max(0, Number(fm.elements.permits_qty.value || 0)), tot = Math.max(0, Number(fm.elements.total_amount.value || 0)), uc = Math.max(0, Number(fm.elements.unit_cost.value || 0));
+    const costTot = r2(qty * uc), estProfit = r2(tot - costTot), clNm = fm.elements.client_name.value.trim(), mode = fm.elements.collection_mode.value;
+    const advMatch = clNm ? d.advAccts.find(a => a.party === clNm || (aliasMap[clNm] && a.party === aliasMap[clNm])) : null;
+    const advWarn = advMatch && advMatch.bal > 0.005 && mode !== 'آجل'
+      ? `<div style="margin-top:6px;color:#b45309;font-weight:700">⚠ تنبيه: العميل لديه دفعة مقدمة مفتوحة (${num(fmt(advMatch.bal))} ر.س) — اختر «آجل على عميل» لقفل الدفعة المقدمة تلقائياً بدون ازدواج على ${esc(mode)}.</div>`
+      : '';
+    $('#bs-preview').innerHTML = `التكلفة المحتسبة: <b>${num(fmt(costTot))} ر.س</b> (${num(qty)} × ${num(fmt(uc))}) · الربح المتوقع: <b style="color:${estProfit >= 0 ? '#15803d' : '#b91c1c'}">${num(fmt(estProfit))} ر.س</b>${advWarn}`;
+  };
+  ['permits_qty', 'total_amount', 'unit_cost', 'client_name', 'collection_mode'].forEach(k => {
+    const el = $('#bs-f').elements[k];
+    if (el) { el.oninput = bsUpd; el.onchange = bsUpd; }
+  });
+  $('#sheet').querySelectorAll('[data-bscost]').forEach(bt => (bt.onclick = () => {
+    const fm = $('#bs-f');
+    fm.elements.unit_cost.value = bt.dataset.bscost;
+    if (bt.dataset.bsitem) fm.elements.item_name.value = bt.dataset.bsitem;
+    bsUpd();
+  }));
+  bsUpd();
   $('#bs-save').onclick = async () => {
     const fm = $('#bs-f'); if (!fm.reportValidity()) return;
     const done = fBusy($('#bs-save'), 'جاري الحفظ…');
@@ -7704,7 +7754,8 @@ function openBSale() {
       await bMutate('save_broker_sale', { p_company_id: S.companyId, p_record: {
         date: fm.elements.date.value, collection_mode: fm.elements.collection_mode.value,
         client_name: fm.elements.client_name.value.trim(), permits_qty: Number(fm.elements.permits_qty.value),
-        total_amount: Number(fm.elements.total_amount.value), item_name: fm.elements.item_name.value.trim(),
+        total_amount: Number(fm.elements.total_amount.value), unit_cost: Number(fm.elements.unit_cost.value),
+        item_name: fm.elements.item_name.value.trim(),
         inv_no: fm.elements.inv_no ? fm.elements.inv_no.value.trim() : '',
         link_saleh: fm.elements.link_saleh ? fm.elements.link_saleh.checked : false,
         notes: fm.elements.notes.value.trim()
