@@ -2947,7 +2947,7 @@ function switchCompany(cid) {
     S.role = baseRole(S.db.role);
     const savedPrj = store.get('oc_prj_' + cid);
     S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
-    if (isFactory() ? !String(S.view).startsWith('f') : isBroker() ? S.view !== 'bdash' : (String(S.view).startsWith('f') || S.view === 'bdash')) S.view = defaultView();
+    if (isFactory() ? !String(S.view).startsWith('f') : isBroker() ? S.view !== 'bdash' : isFleet() ? S.view !== 'fleet' : (String(S.view).startsWith('f') || S.view === 'bdash' || S.view === 'fleet')) S.view = defaultView();
     document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     const bar = $('#co-bar');
     if (bar) {
@@ -6626,6 +6626,7 @@ const FACTORY_ROLES = ['admin', 'accountant', 'sales', 'loader', 'production', '
 const baseRole = r => (r === 'viewer' ? 'viewer' : r === 'admin' || r === 'accountant' ? 'admin' : 'staff');
 const isFactory = () => !!(S.db && S.db.factory);
 const isBroker = () => !!(S.db && S.db.broker);
+const isFleet = () => !!(S.db && S.db.fleet);
 const BD = () => S.db.broker;
 const BVIEWS = [['bdash', 'الوساطة والفسوح', 'layers']];
 const BROKER_HIDDEN_STD = ['home', 'custody', 'workers', 'invoices'];
@@ -6648,8 +6649,12 @@ const FACTORY_HIDDEN_STD = ['invoices', 'clients'];
 const EXTRA_VIEWS = { suppliers: ['suppliers', 'الموردين', 'building'], fleet: ['fleet', 'المعدات والحاويات', 'truck'] };
 function coTabs(list) {
   const st = (S.db && S.db.settings) || {}, hid = st.hiddenTabs || [], ext = st.extraTabs || [];
-  let out = list.filter(([k]) => !hid.includes(k));
-  ext.forEach(k => { const v = EXTRA_VIEWS[k]; if (!v || out.some(x => x[0] === k)) return; const at = out.findIndex(x => x[0] === 'expenses'); out.splice(at >= 0 ? at + 1 : out.length, 0, v); });
+  let out = list.filter(([k]) => !hid.includes(k)).map(x => (x[0] === 'home' && ext.includes('fleet') ? ['home', 'الملخص المالي', x[2]] : x));
+  ext.forEach(k => {
+    const v = EXTRA_VIEWS[k]; if (!v || out.some(x => x[0] === k)) return;
+    if (k === 'fleet') { out.unshift(v); return; }
+    const at = out.findIndex(x => x[0] === 'expenses'); out.splice(at >= 0 ? at + 1 : out.length, 0, v);
+  });
   return out;
 }
 function allTabs() {
@@ -8926,7 +8931,7 @@ async function boot(refresh) {
     S.role = baseRole(S.db.role);
     const savedPrj = store.get('oc_prj_' + S.companyId);
     S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
-    if (!refresh && (isFactory() || isBroker())) S.view = defaultView();
+    if (!refresh && (isFactory() || isBroker() || isFleet())) S.view = defaultView();
     document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     $('#gate').hidden = true; $('#app').hidden = false; $('#dock').hidden = false;
     render(false);
