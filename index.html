@@ -5378,14 +5378,14 @@ function salehLedgerReport(a, code, supName, sd, vs, cur, op, dr, cr, cl, from, 
   return rHead(`كشف حساب: ${supName}`, periodTxt(from, to, cur.concat(vs.docs))) +
     `<div class="r-meta" style="margin-top:-2mm"><div><span class="l">رقم الحساب:</span><b>${num(esc(code))}</b></div>${sd.vat_no ? `<div><span class="l">الرقم الضريبي:</span><b class="ltr">${num(esc(sd.vat_no))}</b></div>` : ''}${sd.iban ? `<div><span class="l">حساب الراجحي:</span><b class="ltr">${num(esc(sd.iban))}</b></div>` : ''}</div>` +
     strip +
+    `<div class="keep" style="break-inside:avoid">${hSec(`ملخص المستحقات`)}${salehDueSummaryHtml(m, supName, true)}</div>` +
+    rNet(m.netWithSaleh >= 0 ? `إجمالي المستحق على ${supName}` : `المستحق لـ ${supName}`, Math.abs(m.netWithSaleh)) +
+    `<div class="keep" style="break-inside:avoid">${hSec('التحويلات الصادرة للمورد')}${salehSettleBreakdownHtml(m, supName, true)}</div>` +
     hSec('فواتير المبيعات والتحويلات الواردة') +
     (rows.length ? rTable(
       [{ h: 'م', c: 'c', w: '4.5%' }, { h: 'التاريخ', w: '10%' }, { h: 'المرجع', w: '9.5%' }, { h: 'البيان' }, { h: 'الفسوح', c: 'c', w: '6.5%' }, { h: 'فواتير', c: 'n', w: '11%' }, { h: 'تحويلات', c: 'n', w: '11%' }],
       rows, ['', '', '', 'الإجمالي', num(vs.sales.reduce((t, x) => t + Number((shortQty(x.notes).match(/^\d+/) || [0])[0]), 0)), num(fmt(m.totSales)), num(fmt(m.totIn))], 'ledger'
     ) : '<p>لا توجد فواتير أو تحصيلات بعد.</p>') +
-    `<div class="keep" style="break-inside:avoid">${hSec('التحويلات الصادرة للمورد')}${salehSettleBreakdownHtml(m, supName, true)}</div>` +
-    `<div class="keep" style="break-inside:avoid">${hSec(`ملخص المستحقات`)}${salehDueSummaryHtml(m, supName, true)}</div>` +
-    rNet(m.netWithSaleh >= 0 ? `إجمالي المستحق على ${supName}` : `المستحق لـ ${supName}`, Math.abs(m.netWithSaleh)) +
     hSec('فواتير المشتريات') +
     (pRows.length ? rTable(
       [{ h: 'م', c: 'c', w: '4.5%' }, { h: 'التاريخ', w: '10.5%' }, { h: 'رقم الفاتورة', w: '11%' }, { h: 'المورد' }, { h: 'الفسوح', c: 'c', w: '8%' }, { h: 'قبل الضريبة', c: 'n', w: '12.5%' }, { h: 'ضريبة 15%', c: 'n', w: '12%' }, { h: 'الإجمالي', c: 'n', w: '13%' }],
