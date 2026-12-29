@@ -823,38 +823,38 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 :root,
 :root[data-theme="light"]{
   color-scheme:light;
-  --g-bg:#f4f5f7;
+  --g-bg:#f2f3f6;
   --g-bg-2:#ffffff;
-  --g-bg-grad:linear-gradient(155deg,#ffffff 0%,#f3f4f6 52%,#eceef2 100%);
-  --g-orb-1:rgba(148,163,184,.18);
-  --g-orb-2:rgba(203,213,225,.24);
-  --g-orb-3:rgba(229,231,235,.22);
+  --g-bg-grad:linear-gradient(160deg,#f6f7f9 0%,#eff1f4 55%,#ebedf2 100%);
+  --g-orb-1:rgba(148,163,184,.08);
+  --g-orb-2:rgba(203,213,225,.10);
+  --g-orb-3:rgba(229,231,235,.08);
   --g-orb-blend:normal;
-  --g-surface:rgba(255,255,255,.88);
-  --g-surface-strong:rgba(255,255,255,.97);
-  --g-surface-soft:rgba(248,249,251,.88);
-  --g-surface-hover:rgba(241,243,246,.96);
-  --g-border:rgba(255,255,255,.96);
-  --g-border-strong:rgba(17,24,39,.10);
+  --g-surface:#ffffff;
+  --g-surface-strong:#ffffff;
+  --g-surface-soft:#f7f8fa;
+  --g-surface-hover:#f1f3f6;
+  --g-border:rgba(17,24,39,.075);
+  --g-border-strong:rgba(17,24,39,.11);
   --g-edge-top:rgba(255,255,255,.98);
-  --g-rim:inset 0 1px 1px rgba(255,255,255,.98),inset 0 -1px 0 rgba(17,24,39,.03);
-  --g-shadow:0 10px 28px -12px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.04);
-  --g-shadow-lift:0 18px 38px -12px rgba(15,23,42,.13),0 4px 12px rgba(15,23,42,.06);
-  --g-shadow-sheet:0 28px 66px -14px rgba(15,23,42,.18),0 6px 18px rgba(15,23,42,.08);
+  --g-rim:inset 0 1px 0 rgba(255,255,255,.96);
+  --g-shadow:0 2px 10px -4px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.03);
+  --g-shadow-lift:0 12px 28px -10px rgba(15,23,42,.10),0 2px 8px rgba(15,23,42,.04);
+  --g-shadow-sheet:0 26px 64px -14px rgba(15,23,42,.16),0 6px 18px rgba(15,23,42,.07);
   --g-ink:#111827;
   --g-ink-2:#374151;
   --g-muted:#6b7280;
   --g-soft:#9ca3af;
   --g-accent:#4b5563;
   --g-accent-2:#374151;
-  --g-accent-soft:rgba(75,85,99,.10);
-  --g-accent-border:rgba(75,85,99,.24);
+  --g-accent-soft:rgba(75,85,99,.09);
+  --g-accent-border:rgba(75,85,99,.22);
   --g-cta-bg:linear-gradient(180deg,#6b7280 0%,#4b5563 100%);
   --g-cta-hover:linear-gradient(180deg,#52525b 0%,#374151 100%);
   --g-cta-ink:#ffffff;
-  --g-cta-shadow:0 8px 20px -6px rgba(55,65,81,.36),inset 0 1px 0 rgba(255,255,255,.28);
-  --g-feat-bg:linear-gradient(140deg,#ffffff 0%,#f3f4f6 100%);
-  --g-feat-border:rgba(209,213,219,.85);
+  --g-cta-shadow:0 6px 16px -6px rgba(55,65,81,.32),inset 0 1px 0 rgba(255,255,255,.26);
+  --g-feat-bg:linear-gradient(145deg,#ffffff 0%,#f7f8fa 100%);
+  --g-feat-border:rgba(17,24,39,.09);
   --g-focus:#4b5563;
   --g-ok:#059669;
   --g-ok-soft:rgba(16,185,129,.12);
@@ -1568,69 +1568,173 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
 
-/* ---------- Fleet & Containers Module (White Cards & Neutral Gray Controls) ---------- */
-.flt-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin-bottom:14px}
-.flt-kpi{
+/* ---------- Fleet & Containers Module (Pure White Logistics Layout & Gray Controls) ---------- */
+.flt-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.flt-kpis{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
   background:var(--g-surface-strong);border:1px solid var(--g-border-strong);border-radius:16px;
-  padding:12px 14px;box-shadow:var(--g-rim),var(--g-shadow);
-  transition:transform var(--dur-short) var(--ease-out),box-shadow var(--dur-short) var(--ease-out);
+  box-shadow:var(--g-shadow);margin-bottom:14px;overflow:hidden;
 }
-.flt-kpi:hover{transform:translateY(-2px);box-shadow:var(--g-rim),var(--g-shadow-lift)}
-.flt-kpi .k{font-size:11px;font-weight:600;color:var(--g-muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flt-kpi .v{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-.flt-kpi .v b{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--g-ink);letter-spacing:-.02em}
-.flt-kpi .s{font-size:11px;color:var(--g-muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flt-hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:14px;margin-bottom:14px}
-.flt-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px}
-.flt-card{
+.flt-kpi{padding:14px 16px;min-width:0;position:relative;cursor:default}
+.flt-kpi + .flt-kpi{border-inline-start:1px solid var(--g-border)}
+.flt-kpi.click{cursor:pointer;transition:background-color .15s ease}
+.flt-kpi.click:hover{background:var(--g-surface-soft)}
+.flt-kpi .k{font-size:10.5px;font-weight:700;color:var(--g-muted);letter-spacing:.2px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flt-kpi .v{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.flt-kpi .v b{font-family:var(--font-mono);font-size:24px;font-weight:600;color:var(--g-ink);letter-spacing:-.03em;line-height:1.1}
+.flt-kpi .s{font-size:11px;color:var(--g-soft);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.flt-mid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(305px,1fr);gap:14px;margin-bottom:14px}
+.flt-hero-card{
   background:var(--g-surface-strong)!important;border:1px solid var(--g-border-strong)!important;
-  border-radius:18px!important;padding:16px 18px!important;box-shadow:var(--g-rim),var(--g-shadow)!important;
+  border-radius:18px!important;padding:18px 20px!important;box-shadow:var(--g-shadow)!important;
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
 }
+.flt-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.flt-hero-metrics{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.flt-hm small{display:block;font-size:10px;font-weight:700;color:var(--g-soft);text-transform:uppercase;margin-bottom:2px}
+.flt-hm b{display:block;font-family:var(--font-mono);font-size:16px;font-weight:600;color:var(--g-ink);line-height:1.2}
+.flt-hm span{display:block;font-size:11px;color:var(--g-muted);margin-top:1px}
+.flt-unit-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+.flt-utab{
+  border:1px solid var(--g-border-strong);background:var(--g-surface-soft);color:var(--g-ink-2);
+  border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:600;cursor:pointer;
+  transition:all .15s ease;
+}
+.flt-utab:hover{background:var(--g-surface-hover)}
+.flt-utab.on{background:var(--g-cta-bg);color:var(--g-cta-ink);border-color:transparent}
+
 .flt-stage{
-  margin:12px 0;padding:14px;border-radius:16px;background:var(--g-surface-soft);
-  border:1px solid var(--g-border-strong);display:grid;
-  grid-template-columns:160px minmax(0,1fr) 160px;gap:12px;align-items:center;
+  display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:10px;align-items:center;
+  padding:4px 0;
 }
-.flt-specs{display:flex;flex-direction:column;gap:10px}
-.flt-spec{padding:8px 10px;border-radius:11px;background:var(--g-surface-strong);border:1px solid var(--g-border-strong)}
-.flt-spec small{display:block;font-size:10.5px;font-weight:600;color:var(--g-muted);margin-bottom:2px}
-.flt-spec b{display:block;font-size:12.5px;font-weight:700;color:var(--g-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.flt-vehicle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:134px}
-.flt-vehicle svg{width:100%;max-width:290px;height:auto;display:block}
-.flt-route{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:10px;
-  border-top:1px solid var(--g-border-strong);position:relative;
+.flt-float-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.flt-fstat small{display:block;font-size:10.5px;font-weight:700;color:var(--g-soft);margin-bottom:2px}
+.flt-fstat b{display:block;font-size:13px;font-weight:600;color:var(--g-ink);line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.flt-fstat span{display:block;font-size:11.5px;color:var(--g-muted);margin-top:1px}
+.flt-driver{display:flex;align-items:center;gap:9px}
+.flt-ava{
+  width:32px;height:32px;border-radius:999px;background:var(--g-surface-soft);
+  border:1px solid var(--g-border-strong);color:var(--g-ink);font-size:12px;font-weight:700;
+  display:grid;place-items:center;flex:none;
 }
-.flt-step{display:flex;flex-direction:column;gap:3px;min-width:0}
-.flt-step-dot{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--g-muted)}
-.flt-step-dot i{width:10px;height:10px;border-radius:50%;background:var(--g-border-strong);display:inline-block;flex:none}
-.flt-step.done .flt-step-dot,.flt-step.on .flt-step-dot{color:var(--g-ink)}
-.flt-step.done .flt-step-dot i{background:var(--g-accent)}
-.flt-step.on .flt-step-dot i{background:var(--g-cta-bg);box-shadow:0 0 0 3px var(--g-accent-soft)}
-.flt-step small{font-size:11px;color:var(--g-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flt-brief-row{
+.flt-vehicle{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:165px}
+.flt-vehicle svg{width:100%;max-width:390px;height:auto;display:block}
+:root[data-theme="light"] .flt-vehicle svg{mix-blend-mode:multiply}
+
+.flt-track-wrap{padding-top:12px;border-top:1px solid var(--g-border)}
+.flt-track-bar{position:relative;height:4px;background:var(--g-surface-hover);border-radius:999px;margin:10px 6px 14px}
+.flt-track-fill{position:absolute;inset-block:0;inset-inline-start:0;background:var(--g-cta-bg);border-radius:999px;transition:width .3s ease}
+.flt-track-nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:-23px;position:relative;z-index:2}
+.flt-node{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.flt-node-dot{width:14px;height:14px;border-radius:50%;background:var(--g-surface-strong);border:2.5px solid var(--g-border-strong)}
+.flt-node.done .flt-node-dot{background:var(--g-accent);border-color:var(--g-accent)}
+.flt-node.on .flt-node-dot{background:var(--g-surface-strong);border:4px solid var(--g-ink);box-shadow:0 0 0 3px var(--g-accent-soft)}
+.flt-node.alert .flt-node-dot{background:var(--g-err);border-color:var(--g-err)}
+.flt-node b{font-size:11.5px;font-weight:700;color:var(--g-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.flt-node small{font-size:10.5px;color:var(--g-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+.flt-brief-card{
+  background:var(--g-surface-soft)!important;border:1px solid var(--g-border-strong)!important;
+  border-radius:18px!important;padding:18px 18px 16px!important;box-shadow:var(--g-shadow)!important;
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+}
+.flt-brief-head{font-size:16px;font-weight:700;line-height:1.4;color:var(--g-ink)}
+.flt-brief-sec{font-size:10.5px;font-weight:700;color:var(--g-soft);margin:4px 0 6px}
+.flt-cause{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12.5px;color:var(--g-ink-2)}
+.flt-cause-n{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--g-muted);min-width:22px}
+.flt-cause-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flt-gauge{width:34px;height:4px;border-radius:999px;background:var(--g-border-strong);overflow:hidden;flex:none}
+.flt-gauge i{display:block;height:100%;background:var(--g-accent);border-radius:999px}
+.flt-prop{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:9px 11px;border-radius:12px;background:var(--g-surface-soft);
-  border:1px solid var(--g-border-strong);font-size:12.5px;
+  background:var(--g-surface-strong);border:1px solid var(--g-border);border-radius:11px;
+  padding:8px 11px;font-size:12.5px;color:var(--g-ink);cursor:pointer;width:100%;text-align:right;
+  transition:border-color .15s ease,transform .15s ease;
 }
+.flt-prop:hover{border-color:var(--g-accent-border);transform:translateY(-1px)}
+
+.flt-bot{display:grid;grid-template-columns:minmax(290px,0.9fr) minmax(0,1.55fr);gap:14px}
+.flt-map-card{
+  background:var(--g-surface-strong)!important;border:1px solid var(--g-border-strong)!important;
+  border-radius:18px!important;padding:10px!important;box-shadow:var(--g-shadow)!important;
+  position:relative;overflow:hidden;min-height:265px;display:flex;flex-direction:column;
+}
+.flt-map-canvas{
+  position:relative;flex:1;border-radius:13px;overflow:hidden;
+  background:var(--g-surface-soft);border:1px solid var(--g-border);min-height:245px;
+}
+.flt-map-pill{
+  position:absolute;top:10px;right:10px;z-index:3;
+  display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;
+  background:var(--g-surface-strong);border:1px solid var(--g-border-strong);
+  box-shadow:var(--g-shadow);font-size:11.5px;font-weight:600;color:var(--g-ink);
+}
+.flt-map-pill i{width:7px;height:7px;border-radius:50%;background:var(--g-ok);display:inline-block}
+.flt-map-ctrls{
+  position:absolute;top:10px;left:10px;z-index:3;display:flex;flex-direction:column;
+  background:var(--g-surface-strong);border:1px solid var(--g-border-strong);border-radius:10px;
+  overflow:hidden;box-shadow:var(--g-shadow);
+}
+.flt-map-ctrls button{
+  width:28px;height:28px;border:0;background:transparent;color:var(--g-ink-2);
+  font-weight:700;cursor:pointer;display:grid;place-items:center;font-size:14px;
+}
+.flt-map-ctrls button + button{border-top:1px solid var(--g-border)}
+.flt-map-ctrls button:hover{background:var(--g-surface-hover)}
+
+.flt-tl-card{
+  background:var(--g-surface-strong)!important;border:1px solid var(--g-border-strong)!important;
+  border-radius:18px!important;padding:16px 18px!important;box-shadow:var(--g-shadow)!important;
+}
+.flt-tl-grid{margin-top:10px;overflow-x:auto}
+.flt-tl-hdr,.flt-tl-row{
+  display:grid;grid-template-columns:170px minmax(360px,1fr) 86px;gap:10px;align-items:center;min-width:600px;
+}
+.flt-tl-hdr{padding-bottom:8px;border-bottom:1px solid var(--g-border);font-size:10.5px;font-weight:700;color:var(--g-soft)}
+.flt-tl-hours{display:grid;grid-template-columns:repeat(6,1fr);position:relative;text-align:center}
+.flt-tl-now{
+  display:inline-block;padding:1px 7px;border-radius:999px;background:var(--g-cta-bg);
+  color:var(--g-cta-ink);font-family:var(--font-mono);font-size:10px;font-weight:700;
+}
+.flt-tl-row{padding:9px 4px;border-bottom:1px solid var(--g-border);cursor:pointer;transition:background-color .14s ease}
+.flt-tl-row:hover,.flt-tl-row.on{background:var(--g-surface-soft)}
+.flt-tl-row:last-child{border-bottom:0}
+.flt-tl-lane{position:relative;height:28px;display:flex;align-items:center}
+.flt-tl-line{position:absolute;top:-10px;bottom:-10px;width:1.5px;background:var(--g-accent);opacity:.45;pointer-events:none}
+.flt-tl-bar{
+  position:absolute;height:22px;border-radius:7px;padding:0 10px;
+  display:inline-flex;align-items:center;justify-content:space-between;gap:6px;
+  font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:var(--g-cta-bg);color:var(--g-cta-ink);box-shadow:var(--g-shadow);
+}
+.flt-tl-bar.maint{background:var(--g-err);color:#fff}
+.flt-tl-bar.idle{background:var(--g-surface-soft);color:var(--g-muted);border:1px solid var(--g-border-strong);box-shadow:none}
+
 .flt-u{
   display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;
-  border:1px solid var(--g-border-strong);background:var(--g-surface-soft);
-  cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .15s ease;
+  border:1px solid var(--g-border-strong);background:var(--g-surface-soft);cursor:pointer;transition:all .15s ease;
 }
-.flt-u:hover{background:var(--g-surface-hover);transform:translateY(-1px)}
+.flt-u:hover{background:var(--g-surface-hover)}
 .flt-u.on{background:var(--g-surface-strong);border-color:var(--g-accent);box-shadow:0 0 0 2px var(--g-accent-soft)}
 .flt-u-ic{
-  width:38px;height:38px;border-radius:11px;background:var(--g-surface-strong);
+  width:36px;height:36px;border-radius:10px;background:var(--g-surface-strong);
   border:1px solid var(--g-border-strong);color:var(--g-ink);display:grid;place-items:center;flex:none;
 }
 .flt-u.on .flt-u-ic{background:var(--g-cta-bg);color:var(--g-cta-ink);border-color:transparent}
-@media (max-width:1240px){.flt-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:1040px){.flt-hero,.flt-bottom{grid-template-columns:1fr}}
+
+@media (max-width:1240px){
+  .flt-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .flt-kpi:nth-child(3n+1){border-inline-start:0}
+  .flt-kpi:nth-child(n+4){border-top:1px solid var(--g-border)}
+}
+@media (max-width:1040px){.flt-mid,.flt-bot{grid-template-columns:1fr}}
 @media (max-width:720px){
   .flt-stage{grid-template-columns:1fr}
-  .flt-route{grid-template-columns:repeat(2,minmax(0,1fr))}
   .flt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flt-kpi:nth-child(3n+1){border-inline-start:1px solid var(--g-border)}
+  .flt-kpi:nth-child(odd){border-inline-start:0}
+  .flt-kpi:nth-child(n+3){border-top:1px solid var(--g-border)}
 }
 
 #print-root{display:none}
@@ -2886,7 +2990,7 @@ function renderShell(keepBar) {
     <nav class="em-nav em-mnav">${navAll.map(([k, l]) => `<button class="${S.view === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</nav>
     <div class="em-head">
       <div class="em-title"><h1>${vMeta[1]}</h1><div class="em-sub">${crumb}</div></div>
-      <div class="em-kpis">${kpis.map(k => `<div class="em-kpi"><span>${esc(k.l)}</span><b>${num(k.v)}${k.b ? `<i class="${k.c}">${esc(k.b)}</i>` : ''}</b></div>`).join('')}</div>
+      <div class="em-kpis" ${S.view === 'fleet' ? 'hidden' : ''}>${kpis.map(k => `<div class="em-kpi"><span>${esc(k.l)}</span><b>${num(k.v)}${k.b ? `<i class="${k.c}">${esc(k.b)}</i>` : ''}</b></div>`).join('')}</div>
       <div class="oc-actions">
         <div class="pill-select" ${showPrj ? '' : 'hidden'}>${ic('chart')}<select id="prj-select" aria-label="المشروع"><option value="">كل المشاريع</option>${prj.map(p => `<option ${p === S.project ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('')}</select></div>
         <button type="button" class="em-ic oc-tbtn" id="btn-theme" title="تبديل المظهر (داكن / فاتح)"></button>
@@ -8014,33 +8118,128 @@ function fleetExpiryTag(iso, label) {
 
 function fleetSvg(kind) {
   if (kind === 'container') {
-    return `<svg viewBox="0 0 320 138" aria-hidden="true">
-      <ellipse cx="160" cy="126" rx="126" ry="7" fill="currentColor" opacity=".08"/>
-      <polygon points="48,40 272,40 256,114 64,114" fill="#ffffff" stroke="#4b5563" stroke-width="2.2" stroke-linejoin="round"/>
-      <polygon points="44,34 276,34 272,42 48,42" fill="#e5e7eb" stroke="#4b5563" stroke-width="1.8"/>
-      <path d="M98,42 L106,114 M138,42 L142,114 M182,42 L178,114 M222,42 L214,114" stroke="#9ca3af" stroke-width="2"/>
-      <rect x="34" y="66" width="14" height="22" rx="4" fill="#d1d5db" stroke="#4b5563" stroke-width="1.8"/>
-      <rect x="272" y="66" width="14" height="22" rx="4" fill="#d1d5db" stroke="#4b5563" stroke-width="1.8"/>
-      <circle cx="80" cy="117" r="7" fill="#374151"/><circle cx="240" cy="117" r="7" fill="#374151"/>
+    return `<svg viewBox="0 0 420 190" aria-hidden="true">
+      <defs>
+        <linearGradient id="fltCntSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#f3f4f6"/><stop offset="100%" stop-color="#e5e7eb"/></linearGradient>
+        <linearGradient id="fltCntFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e5e7eb"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
+        <linearGradient id="fltCntRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#9ca3af"/><stop offset="100%" stop-color="#6b7280"/></linearGradient>
+        <filter id="fltSh"><feGaussianBlur stdDeviation="5.5"/></filter>
+      </defs>
+      <ellipse cx="215" cy="164" rx="156" ry="12" fill="#111827" opacity=".14" filter="url(#fltSh)"/>
+      <!-- front A-frame & hook -->
+      <polygon points="56,64 134,42 146,136 74,154" fill="url(#fltCntFront)" stroke="#9ca3af" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M84,116 L84,78 L104,72 L104,112" fill="none" stroke="#4b5563" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="94" cy="76" r="5" fill="#4b5563"/>
+      <!-- main white skip side -->
+      <polygon points="134,42 362,56 334,152 146,136" fill="url(#fltCntSide)" stroke="#cbd5e1" stroke-width="1.4" stroke-linejoin="round"/>
+      <!-- top opening rim & interior -->
+      <polygon points="56,64 134,42 362,56 290,78" fill="#cbd5e1" stroke="#9ca3af" stroke-width="1.2"/>
+      <polygon points="74,62 136,46 344,58 286,74" fill="#94a3b8" opacity=".45"/>
+      <path d="M56,64 L134,42 L362,56 L362,62 L134,48 L56,70 Z" fill="url(#fltCntRim)"/>
+      <!-- structural ribs -->
+      <path d="M178,49 L186,140 M228,52 L232,144 M278,55 L278,148 M326,57 L318,150" stroke="#d1d5db" stroke-width="5" stroke-linecap="round"/>
+      <path d="M176,49 L184,140 M226,52 L230,144 M276,55 L276,148" stroke="#ffffff" stroke-width="1.4"/>
+      <!-- bottom rail & rollers -->
+      <polygon points="145,134 335,149 332,158 144,142" fill="#4b5563"/>
+      <circle cx="322" cy="158" r="10" fill="#374151" stroke="#e5e7eb" stroke-width="2"/>
+      <circle cx="158" cy="144" r="8" fill="#4b5563" stroke="#e5e7eb" stroke-width="1.8"/>
     </svg>`;
   }
-  return `<svg viewBox="0 0 360 148" aria-hidden="true">
-    <ellipse cx="182" cy="134" rx="154" ry="8" fill="currentColor" opacity=".08"/>
-    <path d="M36,36 L224,36 L224,104 L36,104 Z" fill="#ffffff" stroke="#4b5563" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M36,36 L224,36 L224,45 L36,45 Z" fill="#e5e7eb" stroke="#4b5563" stroke-width="1.6"/>
-    <path d="M72,45 L72,104 M110,45 L110,104 M148,45 L148,104 M186,45 L186,104" stroke="#cbd5e1" stroke-width="2"/>
-    <rect x="28" y="104" width="286" height="8" rx="3" fill="#4b5563"/>
-    <path d="M234,46 L290,46 Q306,46 312,62 L322,86 L322,104 L234,104 Z" fill="#f9fafb" stroke="#374151" stroke-width="2.2" stroke-linejoin="round"/>
-    <path d="M248,54 L288,54 Q298,54 303,66 L308,78 L248,78 Z" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.6"/>
-    <line x1="262" y1="86" x2="278" y2="86" stroke="#4b5563" stroke-width="2.4" stroke-linecap="round"/>
-    <rect x="224" y="72" width="10" height="22" rx="2" fill="#9ca3af"/>
-    <rect x="315" y="92" width="8" height="9" rx="2" fill="#d1d5db" stroke="#4b5563" stroke-width="1.2"/>
-    <g fill="#374151" stroke="#f9fafb" stroke-width="2">
-      <circle cx="80" cy="118" r="16"/><circle cx="122" cy="118" r="16"/><circle cx="282" cy="118" r="16"/>
+  return `<svg viewBox="0 0 460 212" aria-hidden="true">
+    <defs>
+      <linearGradient id="fltBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="72%" stop-color="#f3f4f6"/><stop offset="100%" stop-color="#e5e7eb"/></linearGradient>
+      <linearGradient id="fltCab" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#dce1e8"/></linearGradient>
+      <linearGradient id="fltGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1f2937"/><stop offset="55%" stop-color="#374151"/><stop offset="100%" stop-color="#111827"/></linearGradient>
+      <linearGradient id="fltChassis" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4b5563"/><stop offset="100%" stop-color="#1f2937"/></linearGradient>
+      <filter id="fltTrkSh"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <!-- soft studio floor shadow -->
+    <ellipse cx="235" cy="186" rx="192" ry="13" fill="#0f172a" opacity=".16" filter="url(#fltTrkSh)"/>
+    <!-- rear container body (3/4 perspective) -->
+    <polygon points="184,38 424,52 424,142 184,136" fill="url(#fltBody)" stroke="#d1d5db" stroke-width="1.3" stroke-linejoin="round"/>
+    <!-- subtle container roof bevel -->
+    <polygon points="178,32 418,46 424,52 184,38" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+    <!-- container ribs -->
+    <path d="M224,42 L224,137 M268,45 L268,138 M312,47 L312,139 M356,50 L356,140 M398,52 L398,141" stroke="#e5e7eb" stroke-width="3.2"/>
+    <path d="M184,45 L424,58" stroke="#e5e7eb" stroke-width="1.5"/>
+    <!-- chassis frame & side guard -->
+    <polygon points="176,136 422,142 420,158 176,154" fill="url(#fltChassis)"/>
+    <rect x="206" y="143" width="84" height="10" rx="2" fill="#9ca3af"/>
+    <rect x="210" y="145" width="76" height="6" rx="1" fill="#d1d5db"/>
+    <!-- cab rear aero fairing -->
+    <polygon points="164,34 184,38 184,136 164,134" fill="#e5e7eb"/>
+    <!-- Mercedes Actros 3/4 cab body -->
+    <path d="M62,70 Q64,40 82,36 L142,33 Q162,33 168,52 L168,154 L126,156 L58,146 Q52,142 54,126 Z" fill="url(#fltCab)" stroke="#cbd5e1" stroke-width="1.3" stroke-linejoin="round"/>
+    <!-- cab side door panel -->
+    <polygon points="134,40 164,42 164,148 134,149" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+    <!-- windshield & side window -->
+    <path d="M66,70 Q68,49 82,46 L124,44 Q130,44 130,52 L128,84 L62,84 Z" fill="url(#fltGlass)"/>
+    <path d="M76,50 L96,49 L82,81 L68,81 Z" fill="#ffffff" opacity=".14"/>
+    <polygon points="136,48 158,50 158,86 136,85" fill="url(#fltGlass)"/>
+    <!-- side wing mirror -->
+    <rect x="128" y="54" width="7" height="22" rx="3" fill="#374151"/>
+    <rect x="52" y="58" width="6" height="19" rx="2.5" fill="#4b5563"/>
+    <!-- front Actros grille slats -->
+    <path d="M62,92 L122,94 L120,126 L60,122 Z" fill="#374151" rx="3"/>
+    <path d="M65,98 L119,100 M65,105 L118,107 M64,112 L117,114 M64,119 L116,121" stroke="#9ca3af" stroke-width="1.8"/>
+    <circle cx="91" cy="94" r="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+    <circle cx="91" cy="94" r="4.5" fill="none" stroke="#4b5563" stroke-width="1.2"/>
+    <!-- headlights & lower bumper -->
+    <path d="M56,126 L128,132 L128,148 L56,141 Z" fill="#e5e7eb" stroke="#cbd5e1" stroke-width="1"/>
+    <polygon points="58,128 74,130 72,137 57,135" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+    <polygon points="108,132 125,133 125,140 108,139" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+    <!-- wheels: steer, drive 1, drive 2 -->
+    <g fill="#1f2937" stroke="#e5e7eb" stroke-width="2">
+      <ellipse cx="144" cy="159" rx="18" ry="22"/>
+      <ellipse cx="322" cy="158" rx="17" ry="21"/>
+      <ellipse cx="366" cy="157" rx="16" ry="20"/>
     </g>
-    <g fill="#d1d5db">
-      <circle cx="80" cy="118" r="6"/><circle cx="122" cy="118" r="6"/><circle cx="282" cy="118" r="6"/>
+    <g fill="#e5e7eb" stroke="#6b7280" stroke-width="1.4">
+      <ellipse cx="144" cy="159" rx="8.5" ry="11"/>
+      <ellipse cx="322" cy="158" rx="8" ry="10.5"/>
+      <ellipse cx="366" cy="157" rx="7.5" ry="10"/>
     </g>
+    <g fill="#4b5563">
+      <ellipse cx="144" cy="159" rx="3.5" ry="4.5"/>
+      <ellipse cx="322" cy="158" rx="3.2" ry="4.2"/>
+      <ellipse cx="366" cy="157" rx="3" ry="4"/>
+    </g>
+  </svg>`;
+}
+
+function fleetMapSvg(units, sel, zoom = 1) {
+  const spots = [[124, 154], [258, 92], [296, 174], [192, 66], [336, 126], [164, 206]];
+  const hq = [96, 118];
+  const pins = (units || []).slice(0, spots.length).map((u, i) => {
+    const [x, y] = spots[i], isSel = sel && sel.id === u.id;
+    const isMaint = u.status === 'maintenance', isSite = u.status === 'on_site' || u.status === 'in_transit';
+    return { u, x, y, isSel, isMaint, isSite };
+  });
+  const act = pins.find(p => p.isSel) || pins[0];
+  const vbW = Math.round(420 / zoom), vbH = Math.round(256 / zoom);
+  const vbX = Math.round((420 - vbW) / 2), vbY = Math.round((256 - vbH) / 2);
+  return `<svg viewBox="${vbX} ${vbY} ${vbW} ${vbH}" style="width:100%;height:100%;display:block" aria-label="خريطة المواقع">
+    <rect x="-40" y="-40" width="500" height="340" fill="var(--g-surface-soft)"/>
+    <!-- subtle coastal contour & road network -->
+    <path d="M-10,0 Q42,84 28,162 T46,270 L-10,270 Z" fill="var(--g-border)" opacity=".55"/>
+    <g stroke="var(--g-border-strong)" fill="none" stroke-linecap="round">
+      <path d="M40,42 Q190,62 390,34" stroke-width="4" opacity=".65"/>
+      <path d="M36,118 Q180,104 398,132" stroke-width="5" opacity=".75"/>
+      <path d="M44,196 Q210,180 390,214" stroke-width="3.5" opacity=".65"/>
+      <path d="M98,12 Q112,130 92,248" stroke-width="4" opacity=".7"/>
+      <path d="M214,8 Q226,134 202,250" stroke-width="3.5" opacity=".6"/>
+      <path d="M318,14 Q310,130 338,248" stroke-width="3" opacity=".55"/>
+    </g>
+    <!-- HQ marker -->
+    <circle cx="${hq[0]}" cy="${hq[1]}" r="6" fill="var(--g-ink)"/>
+    <text x="${hq[0] + 10}" y="${hq[1] + 4}" font-size="10.5" font-weight="700" fill="var(--g-ink)">المقر · جدة</text>
+    ${act ? `<path d="M${hq[0]},${hq[1]} Q${Math.round((hq[0] + act.x) / 2)},${Math.min(hq[1], act.y) - 22} ${act.x},${act.y}" fill="none" stroke="${act.isMaint ? 'var(--g-err)' : 'var(--g-accent)'}" stroke-width="2.5" stroke-dasharray="6 4"/>` : ''}
+    ${pins.map(p => `<g data-fu="${escA(p.u.id)}" style="cursor:pointer">
+      ${p.isSel ? `<circle cx="${p.x}" cy="${p.y}" r="16" fill="${p.isMaint ? 'var(--g-err)' : 'var(--g-accent)'}" opacity=".16"/>` : ''}
+      <circle cx="${p.x}" cy="${p.y}" r="${p.isSel ? 8.5 : 6.5}" fill="${p.isMaint ? 'var(--g-err)' : p.isSite ? 'var(--g-ink)' : 'var(--g-accent)'}" stroke="#ffffff" stroke-width="2"/>
+      <rect x="${p.x - 32}" y="${p.y + 10}" width="64" height="17" rx="5" fill="var(--g-surface-strong)" stroke="var(--g-border-strong)" stroke-width=".9"/>
+      <text x="${p.x}" y="${p.y + 21.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--g-ink)">${esc(p.u.code || p.u.name.slice(0, 10))}</text>
+    </g>`).join('')}
   </svg>`;
 }
 
@@ -8071,7 +8270,9 @@ function fleetLedgerSnapshot() {
 
 function renderFleet() {
   const fl = fleetData(), units = fl.units || [], events = fl.events || [];
-  const f = S.filters.fleet = S.filters.fleet || { q: '', kind: '', evKind: '', selId: '' };
+  const f = S.filters.fleet = S.filters.fleet || { q: '', kind: '', evKind: '', selId: '', tab: 'timeline', zoom: 1 };
+  if (!f.tab) f.tab = 'timeline';
+  if (!f.zoom) f.zoom = 1;
   const q = (f.q || '').trim();
   const ledger = fleetLedgerSnapshot();
 
@@ -8096,6 +8297,9 @@ function renderFleet() {
 
   const activeCnt = units.filter(u => u.status === 'active').length;
   const siteCnt = units.filter(u => u.status === 'on_site' || u.status === 'in_transit').length;
+  const trucksCnt = units.filter(u => u.kind === 'truck').length;
+  const contCnt = units.filter(u => u.kind === 'container').length;
+  const sitePct = units.length ? Math.round((siteCnt / units.length) * 100) : 0;
   const alertUnits = units.filter(u => u.status === 'maintenance' || (u.license_expiry && fleetDaysUntil(u.license_expiry) <= 30) || (u.insurance_expiry && fleetDaysUntil(u.insurance_expiry) <= 30));
 
   const unitEvents = sel ? events.filter(e => e.unit_id === sel.id) : [];
@@ -8103,106 +8307,174 @@ function renderFleet() {
   const activeStage = lastMove ? lastMove.stage : (sel && sel.status === 'on_site' ? 'on_site' : sel && sel.status === 'in_transit' ? 'in_transit' : 'loading');
   const stageIdx = Math.max(0, FLT_ROUTE_STEPS.indexOf(activeStage === 'cancelled' ? 'loading' : activeStage));
   const [stLbl, stCls] = sel ? (FLT_UNIT_STATUS[sel.status] || [sel.status, '']) : ['', ''];
+  const fillPct = sel ? Math.min(100, Math.round(((stageIdx + 0.5) / 4) * 100)) : 0;
 
-  const kpiCards = [
-    ['إجمالي المعدات', num(units.length), `${num(units.filter(u => u.kind === 'truck').length)} شاحنة · ${num(units.filter(u => u.kind === 'container').length)} حاوية`, ''],
-    ['جاهزة للتشغيل', num(activeCnt), 'متاحة في المقر', 'ok'],
-    ['بمواقع العملاء / نقلة', num(siteCnt), 'حاويات وشاحنات عاملة', 'td'],
-    ['تنبيهات الصيانة والرخص', num(alertUnits.length), alertUnits.length ? 'تحتاج مراجعة' : 'كلها سليمة', alertUnits.length ? 'no' : 'ok'],
-    ['صيانة ومعدات (51204)', fmt0(ledger.maint512), `${num(ledger.maintEntries.length)}+ حركة مسجلة`, ''],
-    ['أصول السيارات (1221)', fmt0(ledger.assets12), `${num(ledger.invCount)} فاتورة عملاء`, '']
+  const kpiCols = [
+    ['إجمالي المعدات', num(units.length), `${trucksCnt} شاحنة`, 'ok', `${num(trucksCnt)} شاحنة · ${num(contCnt)} حاوية`, ''],
+    ['جاهزة بالمقر', num(activeCnt), 'متاحة', '', 'جاهزة للتحميل الفوري', ''],
+    ['بالمواقع / نقلة', num(siteCnt), `${sitePct}%`, 'td', 'حاويات وشاحنات عاملة الآن', ''],
+    ['الرحلات والعمليات', num(events.length), `${events.filter(x => x.kind === 'maintenance').length} صيانة`, '', 'سجل النقل والصيانة المسجل', ''],
+    ['صيانة ومعدات 51204', fmt0(ledger.maint512), 'من الدفاتر', '', 'انقر لعرض كشف حساب 51204', 'flt-kpi-51204'],
+    ['التنبيهات والرخص', num(alertUnits.length), alertUnits.length ? 'تنبيه' : 'سليمة ✓', alertUnits.length ? 'no' : 'ok', 'الاستمارات والتأمين والصيانة', '']
   ];
 
+  // Top causes / maintenance items for Operations Brief (mirrors numbered rows in reference)
+  const briefCauses = [];
+  alertUnits.slice(0, 2).forEach((u, idx) => briefCauses.push({ n: String(idx + 1).padStart(2, '0'), t: `${u.name} – ${u.status === 'maintenance' ? 'بالصيانة' : 'متابعة رخصة/تأمين'}`, pct: 86 }));
+  ledger.maintEntries.slice(0, 4 - briefCauses.length).forEach(l => {
+    const clean = String(l.desc || l.memo || 'مصروف صيانة').replace(/^فاتورة مشتريات – /, '');
+    briefCauses.push({ n: fmt0(l.debit), t: clean, pct: Math.min(92, Math.max(25, Math.round((Number(l.debit || 0) / 2500) * 100))) });
+  });
+
   $('#view').innerHTML = `
-    <div class="toolbar">
+    <div class="flt-bar">
       <div class="seg" id="flt-kind">
         <button class="${!f.kind ? 'on' : ''}" data-fk="">الكل (${num(units.length)})</button>
-        <button class="${f.kind === 'truck' ? 'on' : ''}" data-fk="truck">الشاحنات (${num(units.filter(u => u.kind === 'truck').length)})</button>
-        <button class="${f.kind === 'container' ? 'on' : ''}" data-fk="container">الحاويات (${num(units.filter(u => u.kind === 'container').length)})</button>
-        <button class="${f.kind === 'equipment' ? 'on' : ''}" data-fk="equipment">أخرى (${num(units.filter(u => u.kind === 'equipment').length)})</button>
-        <button class="${f.kind === 'maint' ? 'on' : ''}" data-fk="maint">صيانة/تنبيه (${num(alertUnits.length)})</button>
+        <button class="${f.kind === 'truck' ? 'on' : ''}" data-fk="truck">الشاحنات (${num(trucksCnt)})</button>
+        <button class="${f.kind === 'container' ? 'on' : ''}" data-fk="container">الحاويات (${num(contCnt)})</button>
+        <button class="${f.kind === 'maint' ? 'on' : ''}" data-fk="maint">تنبيهات (${num(alertUnits.length)})</button>
       </div>
-      <label class="field-inline">${ic('search')}<input id="flt-q" placeholder="بحث برقم الشاحنة، الحاوية، السائق، العميل…" value="${escA(f.q)}"></label>
+      <label class="field-inline" style="min-width:220px;flex:1;max-width:340px">${ic('search')}<input id="flt-q" placeholder="بحث برقم الشاحنة، الحاوية، السائق، العميل…" value="${escA(f.q)}"></label>
       <div class="spacer"></div>
       <button class="btn ghost" id="flt-csv">${ic('download')} تصدير Excel</button>
-      ${isAdmin() ? `<button class="btn ghost" id="flt-add-ev">${ic('plus')} تسجيل نقلة / صيانة</button><button class="btn primary" id="flt-add-u">${ic('plus')} إضافة معدة / حاوية</button>` : ''}
+      ${isAdmin() ? `<button class="btn ghost" id="flt-add-ev">${ic('plus')} تسجيل نقلة / صيانة</button><button class="btn primary" id="flt-add-u">${ic('plus')} إضافة معدة</button>` : ''}
     </div>
 
-    <div class="flt-kpis">${kpiCards.map(([k, v, s, tag]) => `<div class="flt-kpi">
+    <div class="flt-kpis">${kpiCols.map(([k, v, tag, cls, sub, id]) => `<div class="flt-kpi ${id ? 'click' : ''}" ${id ? `id="${id}"` : ''}>
       <div class="k">${esc(k)}</div>
-      <div class="v"><b dir="ltr">${v}</b>${tag ? `<span class="tag ${tag}">${tag === 'ok' ? '✓' : tag === 'no' ? '!' : 'نشط'}</span>` : ''}</div>
-      <div class="s">${esc(s)}</div>
+      <div class="v"><b dir="ltr">${v}</b>${tag ? `<span class="tag ${cls}">${esc(tag)}</span>` : ''}</div>
+      <div class="s">${esc(sub)}</div>
     </div>`).join('')}</div>
 
-    <div class="flt-hero">
-      <section class="card flt-unit-card">
-        ${sel ? `<div class="card-head" style="margin-bottom:6px">
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="tag ${stCls}">${esc(stLbl)}</span>
-              ${sel.code ? `<span class="tag num">${esc(sel.code)}</span>` : ''}
-              <span class="tag">${esc(FLT_UNIT_KIND[sel.kind] || sel.kind)}</span>
+    <div class="flt-mid">
+      <section class="card flt-hero-card">
+        ${sel ? `<div>
+          <div class="flt-hero-top">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="tag ${stCls}">${esc(stLbl)}</span>
+                ${sel.code ? `<span class="tag num">${esc(sel.code)}</span>` : ''}
+                <span class="tag">${esc(FLT_UNIT_KIND[sel.kind] || sel.kind)}</span>
+              </div>
+              <h3 style="margin:8px 0 2px;font-size:20px;font-weight:700">${esc(sel.current_client ? `${sel.current_location || 'جدة'} ← ${sel.current_client}` : sel.name)}</h3>
+              <div class="sub">${esc(sel.name)}${sel.plate_no ? ' · لوحة ' + esc(sel.plate_no) : ''}${sel.capacity ? ' · ' + esc(sel.capacity) : ''}</div>
+              ${units.length > 1 ? `<div class="flt-unit-tabs">${units.slice(0, 8).map(u => `<button type="button" class="flt-utab ${u.id === sel.id ? 'on' : ''}" data-fu="${escA(u.id)}">${esc(u.code || u.name)}</button>`).join('')}</div>` : ''}
             </div>
-            <h3 style="margin-top:6px;font-size:18px">${esc(sel.name)}</h3>
-            <div class="sub">${esc(sel.current_location || 'جدة')} ${sel.current_client ? `← <b>${esc(sel.current_client)}</b>` : '· جاهزة للتحرك'}</div>
+            <div class="flt-hero-metrics">
+              <div class="flt-hm"><small>القيمة الدفترية</small><b class="num">${sel.purchase_cost ? fmt0(sel.purchase_cost) : '—'}</b><span>${sel.purchase_cost ? curShort() : 'غير مسجلة'}</span></div>
+              <div class="flt-hm"><small>رقم اللوحة</small><b dir="ltr">${esc(sel.plate_no || '—')}</b><span>${esc(sel.current_location || 'جدة')}</span></div>
+              ${isAdmin() ? `<div style="display:flex;gap:6px">
+                <button class="btn ghost" id="flt-hero-edit" style="min-height:32px;padding:0 12px;font-size:12px">${ic('edit')} تعديل</button>
+                <button class="btn primary" id="flt-hero-ev" style="min-height:32px;padding:0 12px;font-size:12px;height:32px">${ic('plus')} حركة</button>
+              </div>` : ''}
+            </div>
           </div>
-          ${isAdmin() ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn ghost" id="flt-hero-edit">${ic('edit')} تعديل</button>
-            <button class="btn primary" id="flt-hero-ev">${ic('plus')} نقلة / صيانة</button>
-          </div>` : ''}
+
+          <div class="flt-stage">
+            <div class="flt-float-col">
+              <div class="flt-driver">
+                <div class="flt-ava">${esc(initial(sel.driver_name || sel.name))}</div>
+                <div class="flt-fstat"><small>السائق المسؤول</small><b>${esc(sel.driver_name || 'لم يُحدد بعد')}</b><span>${esc(sel.driver_phone || 'اضغط تعديل لإضافته')}</span></div>
+              </div>
+              <div class="flt-fstat"><small>انتهاء الاستمارة</small><b>${fleetExpiryTag(sel.license_expiry, 'الاستمارة')}</b><span>فحص دوري وترخيص</span></div>
+              <div class="flt-fstat"><small>انتهاء التأمين</small><b>${fleetExpiryTag(sel.insurance_expiry, 'التأمين')}</b><span>التغطية التأمينية</span></div>
+            </div>
+            <div class="flt-vehicle">${fleetSvg(sel.kind)}</div>
+            <div class="flt-float-col">
+              <div class="flt-fstat"><small>المقاس / السعة</small><b>${esc(sel.capacity || (sel.kind === 'truck' ? 'رأس تريلا مرسيدس' : '—'))}</b><span>${esc(FLT_UNIT_KIND[sel.kind] || '')}</span></div>
+              <div class="flt-fstat"><small>العميل الحالي</small><b>${esc(sel.current_client || 'في مقر المؤسسة')}</b><span>${esc(lastMove ? FLT_EV_KIND[lastMove.kind] || '' : 'متاحة للطلب')}</span></div>
+              <div class="flt-fstat"><small>إجمالي الفواتير بالمؤسسة</small><b class="num">${fmt0(ledger.invTotal)} ${curShort()}</b><span>${num(ledger.invCount)} فاتورة عملاء</span></div>
+            </div>
+          </div>
         </div>
-        <div class="flt-stage">
-          <div class="flt-specs">
-            <div class="flt-spec"><small>السائق / المسؤول</small><b>${esc(sel.driver_name || 'غير محدد')}</b></div>
-            <div class="flt-spec"><small>رقم اللوحة</small><b dir="ltr">${esc(sel.plate_no || '—')}</b></div>
-            <div class="flt-spec"><small>المقاس / السعة</small><b>${esc(sel.capacity || (sel.kind === 'truck' ? 'رأس تريلا / قلاب' : '—'))}</b></div>
+
+        <div class="flt-track-wrap">
+          <div class="flt-track-bar"><div class="flt-track-fill" style="width:${fillPct}%"></div></div>
+          <div class="flt-track-nodes">
+            ${FLT_ROUTE_STEPS.map((st, idx) => `<div class="flt-node ${idx < stageIdx ? 'done' : idx === stageIdx ? (sel.status === 'maintenance' ? 'alert' : 'on') : ''}">
+              <span class="flt-node-dot"></span>
+              <b>${esc(FLT_STAGE[st])}</b>
+              <small>${idx === 0 ? esc((lastMove && lastMove.from_location) || 'المقر – جدة') : idx === 2 ? esc(sel.current_client || (lastMove && lastMove.client_name) || 'موقع العميل') : idx === 3 && lastMove ? num(dmy(lastMove.event_date)) : '—'}</small>
+            </div>`).join('')}
           </div>
-          <div class="flt-vehicle">
-            ${fleetSvg(sel.kind)}
-            <span class="small muted">${sel.notes ? esc(sel.notes) : 'اضغط «تعديل» لتحديث اللوحة والسائق وتواريخ الاستمارة والتأمين'}</span>
-          </div>
-          <div class="flt-specs">
-            <div class="flt-spec"><small>القيمة الدفترية</small><b class="num">${sel.purchase_cost ? fmt(sel.purchase_cost) + ' ' + curShort() : '—'}</b></div>
-            <div class="flt-spec"><small>انتهاء الاستمارة / الفحص</small><b>${fleetExpiryTag(sel.license_expiry, 'الاستمارة')}</b></div>
-            <div class="flt-spec"><small>انتهاء التأمين</small><b>${fleetExpiryTag(sel.insurance_expiry, 'التأمين')}</b></div>
-          </div>
-        </div>
-        <div class="flt-route">
-          ${FLT_ROUTE_STEPS.map((st, idx) => `<div class="flt-step ${idx < stageIdx ? 'done' : idx === stageIdx ? 'on' : ''}">
-            <div class="flt-step-dot"><i></i><span>${esc(FLT_STAGE[st])}</span></div>
-            <small>${idx === 0 ? esc(lastMove && lastMove.from_location || 'المستودع / جدة') : idx === 2 ? esc(sel.current_client || (lastMove && lastMove.client_name) || 'موقع العميل') : idx === 3 && lastMove ? num(dmy(lastMove.event_date)) : '—'}</small>
-          </div>`).join('')}
-        </div>` : `<div class="empty">لا توجد معدات مسجلة بعد — اضغط <b>«إضافة معدة / حاوية»</b> للبدء</div>`}
+        </div>` : `<div class="empty">لا توجد معدات مسجلة بعد — اضغط <b>«إضافة معدة»</b> للبدء</div>`}
       </section>
 
       <section class="card flt-brief-card">
-        <div class="card-head">
-          <div><h3>ملخص التشغيل والصيانة</h3><div class="sub">تنبيهات الأسطول + آخر قيود «صيانة ومعدات 51204»</div></div>
-          <span class="tag">${num(alertUnits.length + ledger.maintEntries.length)}</span>
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <div style="display:flex;align-items:center;gap:8px"><span class="flt-u-ic" style="width:28px;height:28px;border-radius:9px">${ic('chart')}</span><b>ملخص التشغيل والصيانة</b></div>
+            <span class="small muted">حساب 51204 · ${num(ledger.maintEntries.length)} أحدث قيود</span>
+          </div>
+          <div class="flt-brief-head">${num(units.length)} وحدة بالأسطول (${num(activeCnt)} جاهزة و ${num(siteCnt)} بمواقع العملاء) بأصول سيارات ${fmt0(ledger.assets12)} ${curShort()}.</div>
+
+          <div class="flt-brief-sec" style="margin-top:12px">أبرز التنبيهات ومصروفات الصيانة (51204)</div>
+          ${briefCauses.map(c => `<div class="flt-cause"><span class="flt-cause-n">${esc(c.n)}</span><span class="flt-cause-t">${esc(c.t)}</span><span class="flt-gauge"><i style="width:${c.pct}%"></i></span></div>`).join('') || '<div class="small muted">لا توجد تنبيهات حالية</div>'}
+
+          <div class="flt-brief-sec" style="margin-top:12px">إجراءات سريعة · تشغيل ومحاسبة</div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            ${isAdmin() ? `<button type="button" class="flt-prop" id="flt-q-disp"><span>${ic('truck')} تسجيل توصيل أو سحب حاوية</span><span class="muted">‹</span></button>
+            <button type="button" class="flt-prop" id="flt-q-maint"><span>${ic('sliders')} تسجيل مصروف صيانة أو وقود</span><span class="muted">‹</span></button>` : ''}
+            <button type="button" class="flt-prop" id="flt-open-51204"><span>${ic('book')} كشف حساب صيانة ومعدات (51204)</span><span class="muted">‹</span></button>
+          </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          ${alertUnits.slice(0, 3).map(u => `<div class="flt-brief-row">
-            <div style="min-width:0"><b>${esc(u.name)}</b><div class="small muted">${u.status === 'maintenance' ? 'متوقفة بالصيانة' : 'تاريخ الاستمارة/التأمين يحتاج متابعة'}</div></div>
-            <span class="tag no">تنبيه</span>
-          </div>`).join('')}
-          ${!alertUnits.length ? `<div class="flt-brief-row"><span>حالة التراخيص والتأمين</span><span class="tag ok">جميع الوحدات سليمة ✓</span></div>` : ''}
-          <div style="font-size:11.5px;font-weight:700;color:var(--g-muted);margin-top:4px">أحدث مصروفات الصيانة من الدفاتر (حساب 51204)</div>
-          ${ledger.maintEntries.map(l => `<div class="flt-brief-row">
-            <div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.desc || l.memo)}</div><div class="small muted">${num(dmy(l.date))}</div></div>
-            <b class="num" style="flex:none">${fmt(l.debit)}</b>
-          </div>`).join('') || '<div class="empty" style="padding:14px">لا توجد حركات صيانة مسجلة</div>'}
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-          <button class="btn primary" style="flex:1" id="flt-open-51204">كشف صيانة ومعدات (51204)</button>
-          <button class="btn ghost" id="flt-open-1221">كشف السيارات (1221)</button>
+        <div style="display:flex;align-items:center;gap:10px;padding-top:6px">
+          ${isAdmin() ? `<button class="btn primary" id="flt-brief-add" style="flex:1">${ic('plus')} إضافة معدة / حاوية</button>` : ''}
+          <button class="btn ghost" id="flt-open-invs">فواتير العملاء (${num(ledger.invCount)})</button>
         </div>
       </section>
     </div>
 
-    <div class="flt-bottom">
-      <section class="card flt-card">
-        <div class="card-head"><div><h3>قائمة الشاحنات والحاويات</h3><div class="sub">اختر أي معدة لعرض تفاصيلها وحالتها فوق</div></div></div>
-        <div style="display:flex;flex-direction:column;gap:8px">
+    <div class="flt-bot">
+      <section class="card flt-map-card">
+        <div class="flt-map-pill"><i></i><span>خريطة المواقع النشطة · ${num(visUnits.length)} معدة</span></div>
+        <div class="flt-map-ctrls">
+          <button type="button" id="flt-z-in" title="تكبير">+</button>
+          <button type="button" id="flt-z-out" title="تصغير">−</button>
+          <button type="button" id="flt-z-rst" title="إعادة ضبط">◎</button>
+        </div>
+        <div class="flt-map-canvas">${fleetMapSvg(visUnits.length ? visUnits : units, sel, f.zoom)}</div>
+      </section>
+
+      <section class="card flt-tl-card">
+        <div class="card-head" style="margin-bottom:4px">
+          <div>
+            <h3>${f.tab === 'timeline' ? 'الجدول الزمني للتشغيل' : f.tab === 'units' ? 'قائمة الشاحنات والحاويات' : 'سجل النقلات والصيانة'}</h3>
+            <div class="sub">${f.tab === 'timeline' ? `عرض ${num(visUnits.length)} وحدة · انقر على الصف أو الزر لإضافة نقلة` : 'بيانات قابلة للتعديل والتصدير'}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="seg" id="flt-subtabs">
+              <button class="${f.tab === 'timeline' ? 'on' : ''}" data-ftab="timeline">الجدول الزمني</button>
+              <button class="${f.tab === 'units' ? 'on' : ''}" data-ftab="units">المعدات (${num(visUnits.length)})</button>
+              <button class="${f.tab === 'events' ? 'on' : ''}" data-ftab="events">السجل (${num(visEvents.length)})</button>
+            </div>
+            <button type="button" class="btn ghost" id="flt-open-1221" style="min-height:30px;padding:0 10px;font-size:11.5px">كشف 1221 ‹</button>
+          </div>
+        </div>
+
+        ${f.tab === 'timeline' ? `<div class="flt-tl-grid">
+          <div class="flt-tl-hdr">
+            <span>المعدة / السائق</span>
+            <div class="flt-tl-hours"><span>06:00</span><span>08:00</span><span>10:00</span><span><span class="flt-tl-now">الآن</span></span><span>14:00</span><span>18:00</span></div>
+            <span>إجراء</span>
+          </div>
+          ${visUnits.map(u => {
+            const ev = events.find(x => x.unit_id === u.id), isMaint = u.status === 'maintenance', isActive = u.status === 'on_site' || u.status === 'in_transit';
+            const barLeft = isMaint ? '36%' : isActive ? '24%' : '6%', barWidth = isMaint ? '32%' : isActive ? '52%' : '26%';
+            const barText = isMaint ? 'صيانة بالورشة' : isActive ? (u.current_client || (ev && ev.client_name) || 'نقلة جارية') : 'متاحة بالمقر';
+            return `<div class="flt-tl-row ${sel && sel.id === u.id ? 'on' : ''}" data-fu="${escA(u.id)}">
+              <div class="flt-driver">
+                <div class="flt-ava">${u.kind === 'container' ? ic('box') : esc(initial(u.driver_name || u.name))}</div>
+                <div style="min-width:0"><b style="display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(u.name)}</b><span class="small muted">${esc(u.code || u.plate_no || '—')}</span></div>
+              </div>
+              <div class="flt-tl-lane">
+                <span class="flt-tl-line" style="inset-inline-start:58%"></span>
+                <span class="flt-tl-bar ${isMaint ? 'maint' : isActive ? '' : 'idle'}" style="inset-inline-start:${barLeft};width:${barWidth}">${esc(barText)}</span>
+              </div>
+              <div>${isAdmin() ? `<button type="button" class="btn ghost" data-fuev="${escA(u.id)}" style="min-height:28px;padding:0 10px;font-size:11px;border-radius:999px">+ نقلة</button>` : ''}</div>
+            </div>`;
+          }).join('') || '<div class="empty">لا توجد وحدات مطابقة</div>'}
+        </div>` : f.tab === 'units' ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
           ${visUnits.map(u => {
             const [lbl, cls] = FLT_UNIT_STATUS[u.status] || [u.status, ''];
             return `<div class="flt-u ${sel && sel.id === u.id ? 'on' : ''}" data-fu="${escA(u.id)}">
@@ -8215,46 +8487,50 @@ function renderFleet() {
               ${isAdmin() ? `<button type="button" class="btn ghost" data-fuedit="${escA(u.id)}" style="min-height:30px;padding:2px 10px;font-size:11.5px">تعديل</button>` : ''}
             </div>`;
           }).join('') || '<div class="empty">لا توجد وحدات مطابقة للبحث</div>'}
-        </div>
-      </section>
-
-      <section class="card flt-card">
-        <div class="card-head">
-          <div><h3>سجل النقلات والصيانة</h3><div class="sub">متابعة توصيل وسحب الحاويات وتكاليف الصيانة والوقود</div></div>
-          <div class="seg" id="flt-evk">
+        </div>` : `<div style="margin-top:8px">
+          <div class="seg" id="flt-evk" style="margin-bottom:8px">
             <button class="${!f.evKind ? 'on' : ''}" data-fek="">الكل</button>
             <button class="${f.evKind === 'dispatch' ? 'on' : ''}" data-fek="dispatch">توصيل</button>
             <button class="${f.evKind === 'pickup' ? 'on' : ''}" data-fek="pickup">سحب</button>
             <button class="${f.evKind === 'maintenance' ? 'on' : ''}" data-fek="maintenance">صيانة</button>
             <button class="${f.evKind === 'fuel' ? 'on' : ''}" data-fek="fuel">وقود</button>
           </div>
-        </div>
-        <div class="tbl-wrap">${visEvents.length ? `<table class="tbl" style="min-width:520px">
-          <thead><tr><th>التاريخ</th><th>العملية</th><th>المعدة / الحاوية</th><th>العميل / الجهة</th><th>الحالة</th><th class="n">المبلغ</th></tr></thead>
-          <tbody>${visEvents.slice(0, 80).map(ev => {
-            const u = units.find(x => x.id === ev.unit_id);
-            return `<tr data-fevid="${escA(ev.id)}">
-              <td class="num">${num(dmy(ev.event_date))}</td>
-              <td><b>${esc(FLT_EV_KIND[ev.kind] || ev.kind)}</b>${ev.linked_invoice_id ? ' <span class="tag ok">فاتورة</span>' : ''}${ev.linked_expense_id ? ' <span class="tag td">مصروف</span>' : ''}</td>
-              <td>${esc((u && u.name) || '—')}${ev.container_code ? `<span class="small">${esc(ev.container_code)}</span>` : ''}</td>
-              <td>${esc(ev.client_name || '—')}${ev.to_location ? `<span class="small">${esc(ev.from_location ? ev.from_location + ' ← ' + ev.to_location : ev.to_location)}</span>` : ''}</td>
-              <td><span class="tag">${esc(FLT_STAGE[ev.stage] || ev.stage)}</span></td>
-              <td class="n">${ev.amount ? `<b>${num(fmt(ev.amount))}</b>` : '–'}</td>
-            </tr>`;
-          }).join('')}</tbody>
-        </table>` : '<div class="empty">لا توجد عمليات مسجلة بعد — اضغط <b>«تسجيل نقلة / صيانة»</b> لإضافة أول حركة</div>'}</div>
+          <div class="tbl-wrap">${visEvents.length ? `<table class="tbl" style="min-width:520px">
+            <thead><tr><th>التاريخ</th><th>العملية</th><th>المعدة / الحاوية</th><th>العميل / الجهة</th><th>الحالة</th><th class="n">المبلغ</th></tr></thead>
+            <tbody>${visEvents.slice(0, 80).map(ev => {
+              const u = units.find(x => x.id === ev.unit_id);
+              return `<tr data-fevid="${escA(ev.id)}">
+                <td class="num">${num(dmy(ev.event_date))}</td>
+                <td><b>${esc(FLT_EV_KIND[ev.kind] || ev.kind)}</b>${ev.linked_invoice_id ? ' <span class="tag ok">فاتورة</span>' : ''}${ev.linked_expense_id ? ' <span class="tag td">مصروف</span>' : ''}</td>
+                <td>${esc((u && u.name) || '—')}${ev.container_code ? `<span class="small">${esc(ev.container_code)}</span>` : ''}</td>
+                <td>${esc(ev.client_name || '—')}${ev.to_location ? `<span class="small">${esc(ev.from_location ? ev.from_location + ' ← ' + ev.to_location : ev.to_location)}</span>` : ''}</td>
+                <td><span class="tag">${esc(FLT_STAGE[ev.stage] || ev.stage)}</span></td>
+                <td class="n">${ev.amount ? `<b>${num(fmt(ev.amount))}</b>` : '–'}</td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table>` : '<div class="empty">لا توجد عمليات مسجلة بعد — اضغط <b>«تسجيل نقلة / صيانة»</b> لإضافة أول حركة</div>'}</div>
+        </div>`}
       </section>
     </div>`;
 
   $('#flt-kind').querySelectorAll('[data-fk]').forEach(b => (b.onclick = () => { f.kind = b.dataset.fk; renderFleet(); }));
-  $('#flt-evk').querySelectorAll('[data-fek]').forEach(b => (b.onclick = () => { f.evKind = b.dataset.fek; renderFleet(); }));
+  $('#flt-subtabs').querySelectorAll('[data-ftab]').forEach(b => (b.onclick = () => { f.tab = b.dataset.ftab; renderFleet(); }));
+  if ($('#flt-evk')) $('#flt-evk').querySelectorAll('[data-fek]').forEach(b => (b.onclick = () => { f.evKind = b.dataset.fek; renderFleet(); }));
   $('#flt-q').oninput = e => { f.q = e.target.value; clearTimeout(renderFleet._t); renderFleet._t = setTimeout(() => { renderFleet(); const n = $('#flt-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 180); };
   if ($('#flt-add-u')) $('#flt-add-u').onclick = () => openFleetUnit();
+  if ($('#flt-brief-add')) $('#flt-brief-add').onclick = () => openFleetUnit();
   if ($('#flt-add-ev')) $('#flt-add-ev').onclick = () => openFleetEvent(null, sel && sel.id);
   if ($('#flt-hero-edit')) $('#flt-hero-edit').onclick = () => openFleetUnit(sel);
   if ($('#flt-hero-ev')) $('#flt-hero-ev').onclick = () => openFleetEvent(null, sel && sel.id);
+  if ($('#flt-q-disp')) $('#flt-q-disp').onclick = () => openFleetEvent({ kind: 'dispatch' }, sel && sel.id);
+  if ($('#flt-q-maint')) $('#flt-q-maint').onclick = () => openFleetEvent({ kind: 'maintenance', stage: 'completed' }, sel && sel.id);
   if ($('#flt-open-51204')) $('#flt-open-51204').onclick = () => openLedger('51204');
+  if ($('#flt-kpi-51204')) $('#flt-kpi-51204').onclick = () => openLedger('51204');
   if ($('#flt-open-1221')) $('#flt-open-1221').onclick = () => openLedger('1221');
+  if ($('#flt-open-invs')) $('#flt-open-invs').onclick = () => go('invoices');
+  if ($('#flt-z-in')) $('#flt-z-in').onclick = () => { f.zoom = Math.min(1.5, r2((f.zoom || 1) + 0.15)); renderFleet(); };
+  if ($('#flt-z-out')) $('#flt-z-out').onclick = () => { f.zoom = Math.max(0.85, r2((f.zoom || 1) - 0.15)); renderFleet(); };
+  if ($('#flt-z-rst')) $('#flt-z-rst').onclick = () => { f.zoom = 1; renderFleet(); };
   if ($('#flt-csv')) $('#flt-csv').onclick = () => {
     downloadCsv(`${CO()} - المعدات والحاويات - ${todayIso()}`,
       ['الكود', 'الاسم', 'النوع', 'اللوحة', 'المقاس', 'السائق', 'الجوال', 'الحالة', 'العميل الحالي', 'الموقع', 'التكلفة', 'انتهاء الاستمارة', 'انتهاء التأمين'],
@@ -8267,6 +8543,10 @@ function renderFleet() {
     ev.stopPropagation();
     const u = units.find(x => x.id === el.dataset.fuedit);
     if (u) openFleetUnit(u);
+  }));
+  $('#view').querySelectorAll('[data-fuev]').forEach(el => (el.onclick = ev => {
+    ev.stopPropagation();
+    openFleetEvent(null, el.dataset.fuev);
   }));
   $('#view').querySelectorAll('[data-fevid]').forEach(tr => (tr.onclick = () => {
     const ev = events.find(x => x.id === tr.dataset.fevid);
