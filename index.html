@@ -5175,7 +5175,7 @@ function salehMergedEvents(vs, gl, supName = '') {
       .replace(/^حوالة بنكية لحساب [^–-]+[–-]\s*/, 'حوالة بنكية – ')
       .trim();
     ev.push({
-      o: 1, kind: 'col', date: l.date || '', ref: l.ref || l.label || '',
+      o: 1, kind: 'col', key: l.key || '', date: l.date || '', ref: l.ref || l.label || '',
       desc: cleanDesc,
       sub: cleanSub && !cleanDesc.includes(cleanSub) ? cleanSub : '', dr: 0, cr: l.v
     });
@@ -5198,7 +5198,7 @@ function salehSettleBreakdownHtml(m, supName, isPrint) {
   const rows = [{
     date: '—',
     ref: `${m.inflowCount ?? m.inflows.length} حوالة`,
-    desc: `<b>إجمالي التحصيلات الواصلة لحساب ${esc(supName)}</b><span class="${subCls}">مجموع تحويلات العملاء الواردة في الجدول أعلاه</span>`,
+    desc: `<b>${isPrint ? 'إجمالي التحويلات الواردة' : 'إجمالي التحصيلات الواصلة لحساب ' + esc(supName)}</b>${isPrint ? '' : `<span class="${subCls}">مجموع تحويلات العملاء الواردة في الجدول أعلاه</span>`}`,
     inAmt: m.totIn,
     outAmt: 0,
     run
@@ -5248,23 +5248,28 @@ function salehSettleBreakdownHtml(m, supName, isPrint) {
     ? `، ويُضاف إليه قيمة الفسوحات المسحوبة لـ ${esc(supName)} (${num(fmt(m.directSalesTot))} ر.س) في جدول ملخص المستحقات أدناه ليصبح الإجمالي المستحق لنا = <b>${num(fmt(m.netWithSaleh))} ر.س</b>.`
     : '.';
   const inCnt = m.inflowCount ?? m.inflows.length;
-  const noteBox = isPrint
-    ? `<p class="r-note" style="font-size:8.6pt;line-height:1.65;color:#1e293b;background:#f0fdf4;border:1px solid #86efac;border-right:3pt solid #15803d;border-radius:6px;padding:6.5px 10px;margin:2.5mm 0 0;break-inside:avoid"><b>الشرح:</b> وصل لحساب ${esc(supName)} إجمالي <b>${num(fmt(m.totIn))} ر.س</b> (${num(inCnt)} حوالة)، سُدّد / حُوّل منها إجمالي <b>${num(fmt(m.totOut))} ر.س</b> (${partsTxt})، فيكون الصافي المتبقي لنا من تحصيلات العملاء عند ${esc(supName)} = <b>${num(fmt(m.netFromClients))} ر.س</b>${extraTxt}</p>`
+  const noteBox = isPrint ? ''
     : `<div class="r-note" style="font-size:12px;line-height:1.7;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.28);border-radius:9px;padding:9px 12px;margin-top:8px"><b>الشرح:</b> وصل لحساب ${esc(supName)} إجمالي <b>${num(fmt(m.totIn))} ر.س</b> (${num(inCnt)} حوالة)، سُدّد / حُوّل منها إجمالي <b>${num(fmt(m.totOut))} ر.س</b> (${partsTxt})، فيكون الصافي المتبقي لنا من تحصيلات العملاء عند ${esc(supName)} = <b>${num(fmt(m.netFromClients))} ر.س</b>${extraTxt}</div>`;
   if (isPrint) {
+    const shortSup = String(brokerCfg().defaultSupplierShort || 'المورد').replace(/\s*\([^)]*\)\s*$/, '');
     const tRows = rows.map((r, i) => [
-      i + 1, r.date, `<bdi>${esc(r.ref)}</bdi>`, r.desc,
+      i + 1, r.date, i ? `<bdi>${esc(r.ref)}</bdi>` : '—', i ? r.desc.replace(/<b>(?:سند قبض بنكي[^<]*|سداد للمورد [^<]*)<\/b>/, `<b>تحويل إلى ${esc(shortSup)}</b>`) : r.desc,
       r.inAmt ? `<b style="color:#15803d">${num(fmt(r.inAmt))}</b>` : '',
       r.outAmt ? `<b style="color:#b91c1c">${num(fmt(r.outAmt))}</b>` : '',
       `<b>${num(fmt(r.run))}</b>`
     ]);
     return rTable(
-      [{ h: 'م', c: 'c', w: '5%' }, { h: 'اليوم / التاريخ', w: '16%' }, { h: 'المرجع', w: '11%' }, { h: 'البيان' }, { h: 'وارد للوسيط', c: 'n', w: '13%' }, { h: 'مسدّد / محوّل', c: 'n', w: '13%' }, { h: 'المتبقي لنا', c: 'n', w: '13%' }],
-      tRows, ['', '', '', 'الصافي المتبقي لنا من تحصيلات العملاء عند ' + esc(supName), num(fmt(m.totIn)), num(fmt(m.totOut)), num(fmt(m.netFromClients))], 'ledger'
+      [{ h: 'م', c: 'c', w: '5%' }, { h: 'اليوم / التاريخ', w: '16%' }, { h: 'المرجع', w: '11%' }, { h: 'البيان' }, { h: 'وارد', c: 'n', w: '13%' }, { h: 'محوّل', c: 'n', w: '13%' }, { h: 'الرصيد', c: 'n', w: '13%' }],
+      tRows, ['', '', '', 'الصافي المتبقي', num(fmt(m.totIn)), num(fmt(m.totOut)), num(fmt(m.netFromClients))], 'ledger'
     ) + noteBox;
   }
   const bodyHtml = rows.map(r => `<tr><td>${r.date}</td><td><bdi>${esc(r.ref)}</bdi></td><td>${r.desc}</td><td style="color:#15803d;font-weight:700">${r.inAmt ? num(fmt(r.inAmt)) : ''}</td><td style="color:#b91c1c;font-weight:700">${r.outAmt ? num(fmt(r.outAmt)) : ''}</td><td style="white-space:nowrap"><b>${num(fmt(r.run))}</b></td></tr>`).join('');
   return `<div class="tbl-wrap" style="margin-top:6px"><table class="tbl"><thead><tr><th>اليوم / التاريخ</th><th>المرجع</th><th>البيان</th><th>وارد للوسيط</th><th>مسدّد / محوّل</th><th>المتبقي لنا</th></tr></thead><tbody>${bodyHtml}</tbody><tfoot><tr style="font-weight:800"><td colspan="3">الصافي المتبقي لنا من تحصيلات العملاء عند ${esc(supName)}</td><td style="color:#15803d">${num(fmt(m.totIn))}</td><td style="color:#b91c1c">${num(fmt(m.totOut))}</td><td>${num(fmt(m.netFromClients))}</td></tr></tfoot></table></div>${noteBox}`;
+}
+// «3 فسح» أو «2 فسح 10×40» من أي بيان طويل — للكشف المطبوع
+function shortQty(t) {
+  const q = String(t || '').match(/(\d+)\s*فسح/); if (!q) return '';
+  const z = String(t).match(/10\s*[×x*]\s*40/); return `${q[1]} فسح${z && !/20\s*[×x*]\s*40/.test(t) ? ' 10×40' : ''}`;
 }
 function salehDueSummaryHtml(m, supName, isPrint) {
   const subCls = isPrint ? 'sm' : 'small';
@@ -5296,6 +5301,12 @@ function salehDueSummaryHtml(m, supName, isPrint) {
     : `الإجمالي المستحق لـ ${esc(supName)}`;
   const totCol = m.netWithSaleh >= 0 ? '#15803d' : '#b91c1c';
   if (isPrint) {
+    rows.forEach((r, i) => {
+      const x = ds[i - 1];
+      if (!i) { r.item = '<b>تحصيلات العملاء</b>'; r.detail = `وارد ${num(fmt(m.totIn))} − محوّل ${num(fmt(m.totOut))}`; }
+      else if (x) { r.item = `<b>فسوحات مستلمة</b>`; r.detail = `${(q => q ? num(q[0]) + ' فسح – ' : '')(shortQty(x.desc).match(/^\d+/))}${num(dmy(x.date))}`; }
+      else { r.item = '<b>فسوحات مستلمة</b>'; r.detail = '—'; }
+    });
     const tRows = rows.map((r, i) => [
       i + 1,
       r.item,
@@ -5304,7 +5315,7 @@ function salehDueSummaryHtml(m, supName, isPrint) {
     ]);
     return rTable(
       [{ h: 'م', c: 'c', w: '6%' }, { h: 'البند', w: '28%' }, { h: 'التفاصيل' }, { h: 'المبلغ (ر.س)', c: 'n', w: '16%' }],
-      tRows, ['', '', footerLbl, num(fmt(Math.abs(m.netWithSaleh)))], 'ledger'
+      tRows, ['', '', 'الإجمالي', num(fmt(Math.abs(m.netWithSaleh)))], 'ledger'
     );
   }
   const bodyHtml = rows.map(r => `<tr><td>${r.item}</td><td>${r.detail}</td><td style="text-align:left;white-space:nowrap;font-weight:700;color:${r.amt >= 0 ? '#15803d' : '#b91c1c'}">${num(fmt(r.amt))}</td></tr>`).join('');
@@ -5329,62 +5340,58 @@ function salehDirectCashNoteHtml(m, supName, from, to, isPrint) {
 }
 function salehLedgerReport(a, code, supName, sd, vs, cur, op, dr, cr, cl, from, to, prj) {
   const m = salehMergedEvents(vs, cur, supName);
-  let run = 0;
+  const alias = brokerCfg().clientAliasMap, full = t => alias[String(t || '').trim()] || t;
   const rows = m.ev.map((x, i) => {
-    run = r2(run + x.dr - x.cr);
+    const bs = x.kind === 'col' && x.key ? BD().sales.find(z => z.journal_entry_id === x.key) : null, q = x.kind === 'sale' ? shortQty(x.sub).match(/^(\d+) فسح(.*)$/) : null;
+    const bc = bs ? BD().collections.find(z => Math.abs(Number(z.amount) - Number(bs.total_amount)) < 1 && full(z.client_name) === full(bs.client_name) && z.date >= bs.date) : null;
     const lbl = x.kind === 'sale'
-      ? `<b>فاتورة مبيعات</b> – ${esc(x.desc)}${x.sub ? `<span class="sm">${esc(x.sub)}</span>` : ''}`
-      : `<b style="color:#15803d">تحصيل وصل للوسيط</b> – ${esc(x.desc)}${x.sub ? `<span class="sm">${esc(x.sub)}</span>` : ''}`;
+      ? `<b>فاتورة مبيعات</b> – ${esc(full(x.desc))}${q && q[2] ? ` <span style="color:#64748b">${num(q[2].trim())}</span>` : ''}`
+      : x.ref === 'ADJ-RND' ? '<b>تسوية هللات</b>'
+      : `<b style="color:#15803d">تحويل وارد</b> – ${esc(full(bs ? bs.client_name : x.desc))}`;
     return [
-      i + 1, num(dmy(x.date)), `<bdi>${esc(x.ref || '—')}</bdi>`, lbl,
+      i + 1, num(dmy(x.date)), `<bdi>${esc(x.ref === 'ADJ-RND' ? '—' : bc ? 'COL-' + bc.no : x.ref || '—')}</bdi>`, lbl, q ? num(q[1]) : '',
       x.dr ? `<b style="color:#0369a1">${num(fmt(x.dr))}</b>` : '',
-      x.cr ? `<b style="color:#15803d">${num(fmt(x.cr))}</b>` : '',
-      `<b>${num(fmt(run))}</b>`
+      x.cr ? `<b style="color:#15803d">${num(fmt(x.cr))}</b>` : ''
     ];
   });
   const vatDiff = vs.diff, vatCol = vatDiff > 0.005 ? '#b91c1c' : '#15803d';
-  const vatLbl = vatDiff > 0.005 ? `مستحق +${num(fmt(vatDiff))}` : vatDiff < -0.005 ? `فائض ${num(fmt(Math.abs(vatDiff)))}` : num('0.00');
-  const vatSub = vatDiff > 0.005 ? 'ضريبة مبيعات زيادة' : vatDiff < -0.005 ? 'فائض ضريبة مشتريات متاح' : 'متعادل';
+  const vatLbl = vatDiff > 0.005 ? `مستحق +${num(fmt(vatDiff))}` : vatDiff < -0.005 ? num(fmt(Math.abs(vatDiff))) : num('0.00');
+  const vatSub = vatDiff > 0.005 ? 'مستحق السداد' : vatDiff < -0.005 ? 'فائض متاح' : 'متعادل';
   const sBox = (bg, brd, acc, t, v, s, col) => `<div style="background:${bg};border:1px solid ${brd};border-top:2.5pt solid ${acc};border-radius:7px;padding:7px 8px;min-width:0">
     <div style="font-size:8pt;color:#475569;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</div>
     <div style="font-size:11.2pt;font-weight:800;color:${col};margin:2px 0;white-space:nowrap">${v} <small style="font-size:7.8pt;font-weight:600">ر.س</small></div>
     <div style="font-size:7.6pt;color:#64748b;line-height:1.35">${s}</div></div>`;
   const strip = `<div class="r-strip" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:2mm 0 4mm;break-inside:avoid">
-    ${sBox('#f0f9ff', '#bae6fd', '#0369a1', 'فواتير المبيعات الصادرة', num(fmt(m.totSales)), `${num(vs.sales.length)} فاتورة للعملاء`, '#0369a1')}
-    ${sBox('#f0fdf4', '#bbf7d0', '#15803d', `التحصيلات الواصلة لـ ${esc(supName)}`, num(fmt(m.totIn)), `باقي من الفواتير: ${num(fmt(m.uncolSales))}`, '#15803d')}
-    ${sBox('#f0fdf4', '#86efac', m.netWithSaleh >= 0 ? '#15803d' : '#b91c1c', `لنا عند ${esc(supName)} الآن`, num(fmt(Math.abs(m.netWithSaleh))), m.netWithSaleh >= 0 ? (m.directSalesTot > 0.005 ? `عملاء ${num(fmt(m.netFromClients))} + فسوح ${num(fmt(m.directSalesTot))}` : `بعد سداد ${num(fmt(m.totOut))} للمورد`) : 'مستحق له', m.netWithSaleh >= 0 ? '#15803d' : '#b91c1c')}
-    ${sBox('#f8fafc', '#cbd5e1', vatCol, 'موقف الضريبة', vatLbl, vatSub, vatCol)}
+    ${sBox('#f0f9ff', '#bae6fd', '#0369a1', 'فواتير المبيعات الصادرة', num(fmt(m.totSales)), `${num(vs.sales.length)} فاتورة`, '#0369a1')}
+    ${sBox('#f0fdf4', '#bbf7d0', '#15803d', 'التحويلات الواردة', num(fmt(m.totIn)), `${num(m.inflowCount)} تحويل`, '#15803d')}
+    ${sBox('#f0fdf4', '#86efac', m.netWithSaleh >= 0 ? '#15803d' : '#b91c1c', m.netWithSaleh >= 0 ? 'المستحق لنا' : 'المستحق له', num(fmt(Math.abs(m.netWithSaleh))), m.netWithSaleh >= 0 ? `حتى ${num(dmy(todayIso()))}` : 'رصيد دائن', m.netWithSaleh >= 0 ? '#15803d' : '#b91c1c')}
+    ${sBox('#f8fafc', '#cbd5e1', vatCol, 'رصيد الضريبة', vatLbl, vatSub, vatCol)}
   </div>`;
   const purchNet = r2(vs.purchGross - vs.purchVat);
+  const pQty = x => [...String(x.notes || '').matchAll(/(\d+)\s*فسح/g)].reduce((t, z) => t + Number(z[1]), 0);
   const pRows = spVatChrono(vs.purch).map((x, i) => [
     i + 1, num(dmy(x.date)), `<bdi>${esc(x.inv_no || '')}</bdi>`,
-    `${esc(x.party || '')}${x.notes ? `<span class="sm">${esc(x.notes)}</span>` : ''}`,
+    `${esc(x.party || '')}`, pQty(x) ? num(pQty(x)) : '',
     num(fmt(r2(Number(x.gross || 0) - Number(x.vat || 0)))), num(fmt(x.vat)), `<b>${num(fmt(x.gross))}</b>`
   ]);
   const hSec = t => `<h3 style="margin:5mm 0 2mm;font-size:10.8pt;color:#142636;border-bottom:1.2pt solid #cbd5e1;padding-bottom:1.2mm;font-weight:800">${t}</h3>`;
-  const taxNote = vatDiff < -0.005
-    ? `ضريبة المشتريات المُسلّمة لـ ${esc(supName)} (${num(fmt(vs.purchVat))} ر.س) أعلى من ضريبة المبيعات التي أصدرها (${num(fmt(vs.salesVat))} ر.س) بفائض متاح قدره <b>${num(fmt(Math.abs(vatDiff)))} ر.س</b>.`
-    : vatDiff > 0.005
-      ? `ضريبة المبيعات التي أصدرها ${esc(supName)} (${num(fmt(vs.salesVat))} ر.س) أعلى من ضريبة المشتريات (${num(fmt(vs.purchVat))} ر.س) بفرق مستحق <b>${num(fmt(vatDiff))} ر.س</b>.`
-      : 'ضريبة المشتريات والمبيعات متعادلة تماماً.';
-  return rHead(`كشف حساب: ${supName}`, periodTxt(from, to, cur)) +
+  return rHead(`كشف حساب: ${supName}`, periodTxt(from, to, cur.concat(vs.docs))) +
     `<div class="r-meta" style="margin-top:-2mm"><div><span class="l">رقم الحساب:</span><b>${num(esc(code))}</b></div>${sd.vat_no ? `<div><span class="l">الرقم الضريبي:</span><b class="ltr">${num(esc(sd.vat_no))}</b></div>` : ''}${sd.iban ? `<div><span class="l">حساب الراجحي:</span><b class="ltr">${num(esc(sd.iban))}</b></div>` : ''}</div>` +
     strip +
-    hSec(`كشف حساب فواتير المبيعات والتحصيلات الواصلة لـ ${supName}`) +
+    hSec('فواتير المبيعات والتحويلات الواردة') +
     (rows.length ? rTable(
-      [{ h: 'م', c: 'c', w: '4.5%' }, { h: 'التاريخ', w: '10.5%' }, { h: 'المرجع', w: '10.5%' }, { h: 'البيان (العميل / مصدر التحويل)' }, { h: 'فواتير مبيعات', c: 'n', w: '12.5%' }, { h: 'تحصيلات وصلت له', c: 'n', w: '14%' }, { h: 'الرصيد', c: 'n', w: '12.5%' }],
-      rows, ['', '', '', 'الإجمالي (غير محصّل من العملاء)', num(fmt(m.totSales)), num(fmt(m.totIn)), num(fmt(run))], 'ledger'
+      [{ h: 'م', c: 'c', w: '4.5%' }, { h: 'التاريخ', w: '10.5%' }, { h: 'المرجع', w: '10.5%' }, { h: 'البيان' }, { h: 'الفسوح', c: 'c', w: '8%' }, { h: 'فواتير', c: 'n', w: '13%' }, { h: 'تحويلات', c: 'n', w: '13%' }],
+      rows, ['', '', '', 'الإجمالي', num(vs.sales.reduce((t, x) => t + Number((shortQty(x.notes).match(/^\d+/) || [0])[0]), 0)), num(fmt(m.totSales)), num(fmt(m.totIn))], 'ledger'
     ) : '<p>لا توجد فواتير أو تحصيلات بعد.</p>') +
-    salehDirectCashNoteHtml(m, supName, from, to, true) +
-    `<div class="keep" style="break-inside:avoid">${hSec(`تفصيل الصافي المتبقي من تحصيلات العملاء عند ${supName}`)}${salehSettleBreakdownHtml(m, supName, true)}</div>` +
     `<div class="keep" style="break-inside:avoid">${hSec(`ملخص المستحقات`)}${salehDueSummaryHtml(m, supName, true)}</div>` +
-    rNet(m.netWithSaleh >= 0 ? `إجمالي المستحق لنا عند ${supName} الآن` : `المستحق لـ ${supName}`, Math.abs(m.netWithSaleh)) +
-    hSec(`فواتير المشتريات المُسلّمة لـ ${esc(supName)} (${num(vs.purch.length)} فاتورة)`) +
+    rNet(m.netWithSaleh >= 0 ? `إجمالي المستحق على ${supName}` : `المستحق لـ ${supName}`, Math.abs(m.netWithSaleh)) +
+    `<div class="keep" style="break-inside:avoid">${hSec('التحويلات الصادرة للمورد')}${salehSettleBreakdownHtml(m, supName, true)}</div>` +
+    hSec('فواتير المشتريات') +
     (pRows.length ? rTable(
-      [{ h: 'م', c: 'c', w: '4.5%' }, { h: 'التاريخ', w: '10.5%' }, { h: 'رقم الفاتورة', w: '11%' }, { h: 'المورد والتفاصيل' }, { h: 'قبل الضريبة', c: 'n', w: '12.5%' }, { h: 'ضريبة 15%', c: 'n', w: '12%' }, { h: 'الإجمالي شامل', c: 'n', w: '13%' }],
-      pRows, ['', '', '', 'إجمالي المشتريات المُسلّمة', num(fmt(purchNet)), num(fmt(vs.purchVat)), num(fmt(vs.purchGross))], 'ledger'
+      [{ h: 'م', c: 'c', w: '4.5%' }, { h: 'التاريخ', w: '10.5%' }, { h: 'رقم الفاتورة', w: '11%' }, { h: 'المورد' }, { h: 'الفسوح', c: 'c', w: '8%' }, { h: 'قبل الضريبة', c: 'n', w: '12.5%' }, { h: 'ضريبة 15%', c: 'n', w: '12%' }, { h: 'الإجمالي', c: 'n', w: '13%' }],
+      pRows, ['', '', '', 'الإجمالي', num(vs.purch.reduce((t, x) => t + pQty(x), 0)), num(fmt(purchNet)), num(fmt(vs.purchVat)), num(fmt(vs.purchGross))], 'ledger'
     ) : '<p>لا توجد فواتير مشتريات مسجلة.</p>') +
-    `<div class="keep" style="break-inside:avoid">${hSec('الخلاصة الضريبية')}${spVatBoxHtml(vs, true)}<p class="r-note" style="font-size:8.8pt;color:#334155;margin:2mm 0 0;line-height:1.6">${taxNote}</p></div>` +
+    `<div class="keep" style="break-inside:avoid">${hSec('الخلاصة الضريبية')}${spVatBoxHtml(vs, true)}</div>` +
     rSigns(['المحاسب', 'المراجع', 'المدير العام']);
 }
 function ledgerReport(code, from, to, prj) {
@@ -5640,15 +5647,16 @@ function spVatBoxHtml(vs, forPrint) {
   const diffColor = vs.diff > 0.005 ? '#b91c1c' : vs.diff < -0.005 ? '#15803d' : '#1e293b';
   const diffLabel = vs.diff > 0.005 ? 'ضريبة مستحقة (دائن زيادة)' : vs.diff < -0.005 ? 'فائض مشتريات متاح (مدين)' : 'الضريبة متعادلة';
   const diffVal = (vs.diff > 0.005 ? '+' : '') + num(fmt(vs.diff < -0.005 ? Math.abs(vs.diff) : vs.diff));
+  const T = forPrint ? ['ضريبة المشتريات', 'ضريبة المبيعات', 'رصيد الضريبة'] : ['مدين – ضريبة المشتريات (أعطيتها له)', 'دائن – ضريبة المبيعات (طلّعها للعملاء)', 'رصيد الضريبة (مدين − دائن)'];
   const box = (bg, brd, title, val, sub, col) => `<div style="background:${bg};border:1px solid ${brd};border-radius:10px;padding:${pad}">
     <div style="font-size:11px;color:#475569;font-weight:700;margin-bottom:4px">${title}</div>
     <div style="font-size:${fz};font-weight:800;color:${col}">${val} <small style="font-size:11px;font-weight:600">ر.س</small></div>
     <div style="font-size:11px;color:#64748b;margin-top:3px">${sub}</div>
   </div>`;
   return `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 10px;break-inside:avoid">
-    ${box('#f0f9ff', '#bae6fd', 'مدين – ضريبة المشتريات (أعطيتها له)', num(fmt(vs.purchVat)), `فواتير: ${num(fmt(vs.purchGross))} ر.س (${num(vs.purch.length)})`, '#0369a1')}
-    ${box('#fefce8', '#fde68a', 'دائن – ضريبة المبيعات (طلّعها للعملاء)', num(fmt(vs.salesVat)), `فواتير: ${num(fmt(vs.salesGross))} ر.س (${num(vs.sales.length)})`, '#b45309')}
-    ${box('#f8fafc', '#cbd5e1', 'رصيد الضريبة (مدين − دائن)', diffVal, diffLabel, diffColor)}
+    ${box('#f0f9ff', '#bae6fd', T[0], num(fmt(vs.purchVat)), `فواتير: ${num(fmt(vs.purchGross))} ر.س (${num(vs.purch.length)})`, '#0369a1')}
+    ${box('#fefce8', '#fde68a', T[1], num(fmt(vs.salesVat)), `فواتير: ${num(fmt(vs.salesGross))} ر.س (${num(vs.sales.length)})`, '#b45309')}
+    ${box('#f8fafc', '#cbd5e1', T[2], diffVal, forPrint ? (vs.diff < -0.005 ? 'فائض متاح' : vs.diff > 0.005 ? 'مستحق السداد' : 'متعادل') : diffLabel, diffColor)}
   </div>`;
 }
 function openSpVatForm(name, kind) {
