@@ -435,7 +435,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.85;str
 .cat-chip b{font-size:15px;color:#14161a}
 .cat-chip small{font-size:10px;font-weight:600;color:var(--muted);background:#f3f4f6;border-radius:999px;padding:0 7px;margin-inline-start:4px}
 .cat-chip:hover{border-color:#f26b2a}
-.cat-chip.on{background:#14161a;border-color:#14161a}.cat-chip.on span,.cat-chip.on b{color:#fff}.cat-chip.on small{background:rgba(255,255,255,.15);color:#fff}
+.cat-chip.on{background:#14161a;border-color:#14161a}.cat-chip.on span,.cat-chip.on b{color:var(--g-cta-ink)}.cat-chip.on small{background:rgba(255,255,255,.15);color:#fff}
 .gate-alt{text-align:center;margin-top:14px}.gate-alt .otp-chg{font-size:13px}
 @media(max-width:640px){.cl-kvs{grid-template-columns:1fr}.cl-hb>div{width:100%}.cl-hb #cl-q{flex:1;min-width:0!important}}
 .item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.84);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;min-width:0}
@@ -819,60 +819,60 @@ button.tg:hover{background:rgba(0,0,0,.06)}
   .fdl{grid-template-columns:1fr}
   .fprod .big{font-size:28px}
 }
-/* ---------- Apple Liquid Glass (Light default + Dark toggle) ---------- */
+/* ---------- Apple Liquid Glass Platinum White & Gray (#4 — Light default + Graphite Dark toggle) ---------- */
 :root,
 :root[data-theme="light"]{
   color-scheme:light;
-  --g-bg:#e6effa;
-  --g-bg-2:#f0f6ff;
-  --g-bg-grad:linear-gradient(145deg,#f0f6ff 0%,#dce9fa 52%,#e6eef9 100%);
-  --g-orb-1:rgba(56,189,248,.38);
-  --g-orb-2:rgba(129,140,248,.28);
-  --g-orb-3:rgba(52,211,153,.24);
+  --g-bg:#f4f5f7;
+  --g-bg-2:#ffffff;
+  --g-bg-grad:linear-gradient(155deg,#ffffff 0%,#f3f4f6 52%,#eceef2 100%);
+  --g-orb-1:rgba(148,163,184,.18);
+  --g-orb-2:rgba(203,213,225,.24);
+  --g-orb-3:rgba(229,231,235,.22);
   --g-orb-blend:normal;
-  --g-surface:rgba(255,255,255,.54);
-  --g-surface-strong:rgba(255,255,255,.78);
-  --g-surface-soft:rgba(255,255,255,.40);
-  --g-surface-hover:rgba(255,255,255,.72);
-  --g-border:rgba(255,255,255,.84);
-  --g-border-strong:rgba(15,40,75,.12);
-  --g-edge-top:rgba(255,255,255,.95);
-  --g-rim:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.42);
-  --g-shadow:0 16px 40px -16px rgba(15,45,92,.16),0 4px 12px -4px rgba(15,45,92,.07);
-  --g-shadow-lift:0 22px 48px -14px rgba(2,132,199,.22),0 6px 16px -4px rgba(15,45,92,.10);
-  --g-shadow-sheet:0 28px 68px -14px rgba(12,35,70,.24),0 6px 18px rgba(15,45,92,.10);
-  --g-ink:#0c1d36;
-  --g-ink-2:#243b5a;
-  --g-muted:#526a8a;
-  --g-soft:#7b92b0;
-  --g-accent:#0284c7;
-  --g-accent-2:#0369a1;
-  --g-accent-soft:rgba(2,132,199,.12);
-  --g-accent-border:rgba(2,132,199,.32);
-  --g-cta-bg:linear-gradient(180deg,#38bdf8 0%,#0284c7 100%);
-  --g-cta-hover:linear-gradient(180deg,#56c7fa 0%,#0369a1 100%);
+  --g-surface:rgba(255,255,255,.88);
+  --g-surface-strong:rgba(255,255,255,.97);
+  --g-surface-soft:rgba(248,249,251,.88);
+  --g-surface-hover:rgba(241,243,246,.96);
+  --g-border:rgba(255,255,255,.96);
+  --g-border-strong:rgba(17,24,39,.10);
+  --g-edge-top:rgba(255,255,255,.98);
+  --g-rim:inset 0 1px 1px rgba(255,255,255,.98),inset 0 -1px 0 rgba(17,24,39,.03);
+  --g-shadow:0 10px 28px -12px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.04);
+  --g-shadow-lift:0 18px 38px -12px rgba(15,23,42,.13),0 4px 12px rgba(15,23,42,.06);
+  --g-shadow-sheet:0 28px 66px -14px rgba(15,23,42,.18),0 6px 18px rgba(15,23,42,.08);
+  --g-ink:#111827;
+  --g-ink-2:#374151;
+  --g-muted:#6b7280;
+  --g-soft:#9ca3af;
+  --g-accent:#4b5563;
+  --g-accent-2:#374151;
+  --g-accent-soft:rgba(75,85,99,.10);
+  --g-accent-border:rgba(75,85,99,.24);
+  --g-cta-bg:linear-gradient(180deg,#6b7280 0%,#4b5563 100%);
+  --g-cta-hover:linear-gradient(180deg,#52525b 0%,#374151 100%);
   --g-cta-ink:#ffffff;
-  --g-cta-shadow:0 10px 24px -6px rgba(2,132,199,.46),inset 0 1px 0 rgba(255,255,255,.45);
-  --g-feat-bg:linear-gradient(140deg,rgba(56,189,248,.26) 0%,rgba(255,255,255,.70) 64%,rgba(129,140,248,.14) 100%);
-  --g-feat-border:rgba(255,255,255,.92);
-  --g-focus:#0284c7;
+  --g-cta-shadow:0 8px 20px -6px rgba(55,65,81,.36),inset 0 1px 0 rgba(255,255,255,.28);
+  --g-feat-bg:linear-gradient(140deg,#ffffff 0%,#f3f4f6 100%);
+  --g-feat-border:rgba(209,213,219,.85);
+  --g-focus:#4b5563;
   --g-ok:#059669;
-  --g-ok-soft:rgba(16,185,129,.14);
-  --g-ok-border:rgba(16,185,129,.30);
+  --g-ok-soft:rgba(16,185,129,.12);
+  --g-ok-border:rgba(16,185,129,.28);
   --g-err:#dc2626;
-  --g-err-soft:rgba(220,38,38,.12);
-  --g-err-border:rgba(220,38,38,.28);
+  --g-err-soft:rgba(220,38,38,.10);
+  --g-err-border:rgba(220,38,38,.26);
   --g-warn:#b45309;
-  --g-warn-soft:rgba(245,158,11,.14);
-  --g-warn-border:rgba(245,158,11,.32);
-  --g-info:#0284c7;
-  --g-info-soft:rgba(2,132,199,.12);
-  --g-input-bg:rgba(255,255,255,.64);
-  --g-modal-bg:rgba(12,29,54,.30);
-  --g-dock-bg:rgba(12,29,54,.84);
-  --g-dock-ink:#f8fafc;
-  --g-scroll:rgba(15,45,92,.20);
-  --g-blur:blur(26px) saturate(185%);
+  --g-warn-soft:rgba(245,158,11,.13);
+  --g-warn-border:rgba(245,158,11,.30);
+  --g-info:#475569;
+  --g-info-soft:rgba(71,85,105,.10);
+  --g-input-bg:rgba(255,255,255,.92);
+  --g-modal-bg:rgba(17,24,39,.34);
+  --g-dock-bg:rgba(31,41,55,.92);
+  --g-dock-ink:#f9fafb;
+  --g-scroll:rgba(75,85,99,.22);
+  --g-blur:blur(24px) saturate(150%);
   --font-display:'IBM Plex Sans Arabic',system-ui,sans-serif;
   --font-body:'IBM Plex Sans Arabic',system-ui,sans-serif;
   --font-mono:'IBM Plex Mono','IBM Plex Sans Arabic',ui-monospace,monospace;
@@ -886,7 +886,7 @@ button.tg:hover{background:rgba(0,0,0,.06)}
   --ease-out:cubic-bezier(.22,1,.36,1);
   /* legacy aliases */
   --ink:var(--g-ink);--ink-2:var(--g-ink-2);--muted:var(--g-muted);--soft:var(--g-soft);
-  --obsidian:#10243d;--obsidian-2:#173356;
+  --obsidian:#1f2937;--obsidian-2:#374151;
   --glass:var(--g-surface);--glass-soft:var(--g-surface-soft);--glass-strong:var(--g-surface-strong);
   --edge:var(--g-border);--line:var(--g-border-strong);
   --lime:var(--g-accent);--lime-soft:var(--g-accent-soft);--lime-deep:var(--g-accent);
@@ -894,7 +894,7 @@ button.tg:hover{background:rgba(0,0,0,.06)}
   --green:var(--g-ok);--green-soft:var(--g-ok-soft);
   --orange:var(--g-warn);--orange-soft:var(--g-warn-soft);
   --amber:var(--g-warn);--red:var(--g-err);--red-soft:var(--g-err-soft);
-  --navy:#14161a;
+  --navy:#18181b;
   --em-bg:var(--g-bg);--em-card:var(--g-surface);--em-soft:var(--g-surface-soft);
   --r:var(--r-card);--shadow-card:var(--g-shadow);
   --color-rule:var(--g-border);--color-rule-2:var(--g-border-strong);
@@ -906,39 +906,39 @@ button.tg:hover{background:rgba(0,0,0,.06)}
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --g-bg:#060e1a;
-  --g-bg-2:#0a1628;
-  --g-bg-grad:linear-gradient(145deg,#071224 0%,#050b16 55%,#081529 100%);
-  --g-orb-1:rgba(56,189,248,.34);
-  --g-orb-2:rgba(99,102,241,.28);
-  --g-orb-3:rgba(16,185,129,.20);
+  --g-bg:#0b0c0f;
+  --g-bg-2:#13151a;
+  --g-bg-grad:linear-gradient(145deg,#12141a 0%,#090a0d 55%,#151820 100%);
+  --g-orb-1:rgba(161,161,170,.16);
+  --g-orb-2:rgba(113,113,122,.14);
+  --g-orb-3:rgba(212,212,216,.10);
   --g-orb-blend:screen;
-  --g-surface:rgba(16,28,48,.56);
-  --g-surface-strong:rgba(20,36,62,.78);
+  --g-surface:rgba(24,26,32,.74);
+  --g-surface-strong:rgba(31,34,42,.90);
   --g-surface-soft:rgba(255,255,255,.05);
-  --g-surface-hover:rgba(255,255,255,.10);
-  --g-border:rgba(255,255,255,.16);
-  --g-border-strong:rgba(186,220,255,.22);
-  --g-edge-top:rgba(255,255,255,.20);
-  --g-rim:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04);
-  --g-shadow:0 18px 44px -16px rgba(0,0,0,.65),0 4px 12px rgba(0,0,0,.35);
-  --g-shadow-lift:0 24px 52px -14px rgba(56,189,248,.24),0 8px 18px rgba(0,0,0,.45);
-  --g-shadow-sheet:0 30px 72px -14px rgba(0,0,0,.78),0 6px 18px rgba(0,0,0,.45);
-  --g-ink:#eef6ff;
-  --g-ink-2:#c9dcef;
-  --g-muted:#84a0c0;
-  --g-soft:#5c789a;
-  --g-accent:#38bdf8;
-  --g-accent-2:#0284c7;
-  --g-accent-soft:rgba(56,189,248,.16);
-  --g-accent-border:rgba(56,189,248,.38);
-  --g-cta-bg:linear-gradient(180deg,#38bdf8 0%,#0284c7 100%);
-  --g-cta-hover:linear-gradient(180deg,#60ccfa 0%,#0ea5e9 100%);
+  --g-surface-hover:rgba(255,255,255,.09);
+  --g-border:rgba(255,255,255,.12);
+  --g-border-strong:rgba(228,228,231,.20);
+  --g-edge-top:rgba(255,255,255,.16);
+  --g-rim:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.03);
+  --g-shadow:0 18px 44px -16px rgba(0,0,0,.68),0 4px 12px rgba(0,0,0,.38);
+  --g-shadow-lift:0 24px 52px -14px rgba(0,0,0,.78),0 8px 18px rgba(0,0,0,.48);
+  --g-shadow-sheet:0 30px 72px -14px rgba(0,0,0,.82),0 6px 18px rgba(0,0,0,.48);
+  --g-ink:#f4f4f5;
+  --g-ink-2:#d4d4d8;
+  --g-muted:#9ca3af;
+  --g-soft:#6b7280;
+  --g-accent:#d4d4d8;
+  --g-accent-2:#a1a1aa;
+  --g-accent-soft:rgba(212,212,216,.14);
+  --g-accent-border:rgba(212,212,216,.28);
+  --g-cta-bg:linear-gradient(180deg,#71717a 0%,#52525b 100%);
+  --g-cta-hover:linear-gradient(180deg,#8c8c96 0%,#63636e 100%);
   --g-cta-ink:#ffffff;
-  --g-cta-shadow:0 10px 26px -6px rgba(56,189,248,.46),inset 0 1px 0 rgba(255,255,255,.40);
-  --g-feat-bg:linear-gradient(140deg,rgba(56,189,248,.30) 0%,rgba(16,30,56,.74) 68%,rgba(99,102,241,.18) 100%);
-  --g-feat-border:rgba(125,211,252,.36);
-  --g-focus:#38bdf8;
+  --g-cta-shadow:0 8px 22px -6px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.22);
+  --g-feat-bg:linear-gradient(140deg,rgba(63,63,70,.44) 0%,rgba(24,26,32,.86) 72%,rgba(82,82,91,.22) 100%);
+  --g-feat-border:rgba(212,212,216,.24);
+  --g-focus:#d4d4d8;
   --g-ok:#34d399;
   --g-ok-soft:rgba(52,211,153,.16);
   --g-ok-border:rgba(52,211,153,.34);
@@ -948,14 +948,14 @@ button.tg:hover{background:rgba(0,0,0,.06)}
   --g-warn:#fbbf24;
   --g-warn-soft:rgba(251,191,36,.15);
   --g-warn-border:rgba(251,191,36,.32);
-  --g-info:#38bdf8;
-  --g-info-soft:rgba(56,189,248,.15);
-  --g-input-bg:rgba(6,14,28,.58);
-  --g-modal-bg:rgba(4,9,18,.68);
-  --g-dock-bg:rgba(10,20,38,.84);
-  --g-dock-ink:#eef6ff;
-  --g-scroll:rgba(186,218,248,.22);
-  --obsidian:#10243d;--obsidian-2:#173356;
+  --g-info:#cbd5e1;
+  --g-info-soft:rgba(203,213,225,.14);
+  --g-input-bg:rgba(15,17,22,.72);
+  --g-modal-bg:rgba(4,5,8,.72);
+  --g-dock-bg:rgba(18,20,25,.92);
+  --g-dock-ink:#f4f4f5;
+  --g-scroll:rgba(212,212,216,.22);
+  --obsidian:#181a20;--obsidian-2:#272a34;
 }
 
 html,body{overflow-x:clip}
@@ -1091,7 +1091,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .es-item.on svg.i{color:var(--g-accent)}
 .es-item i{
   font-style:normal;min-width:20px;height:19px;padding:0 6px;border-radius:999px;
-  background:var(--g-accent);color:var(--g-cta-ink);
+  background:var(--g-cta-bg);color:var(--g-cta-ink);
   font-family:var(--font-mono);font-size:10px;font-weight:600;display:grid;place-items:center;
 }
 .es .spacer{flex:1;min-height:8px}
@@ -1157,7 +1157,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 .em-nav button:hover{color:var(--g-ink);background:var(--g-surface-soft)}
 .em-nav button.on{background:var(--g-accent-soft);color:var(--g-ink);font-weight:600}
-.em-nav button i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--g-accent);color:var(--g-cta-ink);font-family:var(--font-mono);font-size:10px;font-weight:600;display:grid;place-items:center}
+.em-nav button i{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--g-cta-bg);color:var(--g-cta-ink);font-family:var(--font-mono);font-size:10px;font-weight:600;display:grid;place-items:center}
 .em-tools{display:flex;align-items:center;gap:8px;flex:none}
 .em-ic{
   width:38px;height:38px;border-radius:999px;border:1px solid var(--g-border);
@@ -1171,7 +1171,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .em-ic.on{background:var(--g-accent-soft);border-color:var(--g-accent-border);color:var(--g-accent)}
 .em-badge{
   position:absolute;top:-2px;left:-2px;min-width:17px;height:17px;border-radius:999px;
-  background:var(--g-accent);color:var(--g-cta-ink);font-family:var(--font-mono);
+  background:var(--g-cta-bg);color:var(--g-cta-ink);font-family:var(--font-mono);
   font-size:10px;font-weight:600;display:grid;place-items:center;padding:0 4px;border:1.5px solid var(--g-bg);
 }
 .em-head{
@@ -1346,7 +1346,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .cat-chip span{color:var(--g-muted)}.cat-chip b{color:var(--g-ink)}.cat-chip small{background:var(--g-surface-soft);color:var(--g-muted)}
 .cat-chip:hover{border-color:var(--g-accent-border)}
 .cat-chip.on{background:var(--g-cta-bg);border-color:transparent}
-.cat-chip.on span,.cat-chip.on b{color:#fff}
+.cat-chip.on span,.cat-chip.on b{color:var(--g-cta-ink)}
 .chip-pill{border-radius:999px;background:var(--g-surface-soft);border-color:var(--g-border);color:var(--g-ink-2)}
 .chip-add input{border-radius:999px;border-color:var(--g-border-strong);background:var(--g-input-bg);color:var(--g-ink)}
 .bnet-node{background:var(--g-surface)!important;border-color:var(--g-border)!important;border-radius:var(--r-card)!important}
@@ -1372,7 +1372,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .mtab.on{background:var(--g-accent-soft);border-color:var(--g-accent-border);color:var(--g-ink);font-weight:600}
 .mtab.on svg.i{color:var(--g-accent)}
 .tree .mini{border-radius:7px;border-color:var(--g-border-strong);background:var(--g-surface-soft);color:var(--g-ink)}
-.tree .mini:hover{background:var(--g-accent);border-color:var(--g-accent);color:#fff}
+.tree .mini:hover{background:var(--g-cta-bg);border-color:transparent;color:var(--g-cta-ink)}
 .tree tr.lv1 td{background:var(--g-surface-soft)}
 .tbl.trial-ui{min-width:920px;border-collapse:collapse}
 .tbl.trial-ui thead tr.th-grp th{text-align:center;background:var(--g-surface-strong);color:var(--g-ink);font-size:12px;font-weight:800;padding:8px 8px;border-bottom:1px solid var(--g-border-strong)}
@@ -1403,7 +1403,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .newacct{background:var(--g-surface-soft);border:1px solid var(--g-border)}
 .tmpl button{border-radius:999px;border-color:var(--g-border);background:var(--g-surface-soft);color:var(--g-ink-2);font-weight:500}
 .tmpl button:hover{background:var(--g-surface-hover);color:var(--g-ink)}
-.tmpl button.on{background:var(--g-cta-bg);color:#fff;border-color:transparent}
+.tmpl button.on{background:var(--g-cta-bg);color:var(--g-cta-ink);border-color:transparent}
 .toast{
   background:var(--g-dock-bg);color:var(--g-dock-ink);
   border-radius:var(--r-ctrl);border:1px solid var(--g-border-strong);
@@ -1483,7 +1483,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .otp-spark{fill:var(--g-accent);filter:none}
 .otp-check-wrap{border-color:var(--g-accent-border);background:var(--g-accent-soft);border-radius:14px}
 .otp-check-box{background:var(--g-cta-bg);border:0;border-radius:10px;box-shadow:var(--g-shadow)}
-.otp-check-box svg{stroke:#fff}
+.otp-check-box svg{stroke:var(--g-cta-ink)}
 .otp-btn{
   height:44px;border:1px solid var(--g-border);border-radius:999px;font-weight:600;font-size:14.5px;
   background:var(--g-surface-soft);color:var(--g-muted);
@@ -1491,7 +1491,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 .otp-btn.ready,.otp-btn.verified{
   background:var(--g-cta-bg);border-color:rgba(255,255,255,.18);color:var(--g-cta-ink);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 22px -6px rgba(49,121,155,.55);
+  box-shadow:var(--g-cta-shadow);
 }
 .otp-btn.ready:hover:not(:disabled){background:var(--g-cta-hover);transform:translateY(-1px)}
 .otp-err{color:var(--g-err);font-size:13px}
@@ -1510,11 +1510,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .co-pill-orb{
   width:32px;height:32px;border-radius:999px!important;
   background:var(--g-cta-bg)!important;border:0!important;
-  color:#fff!important;box-shadow:none!important;
+  color:var(--g-cta-ink)!important;box-shadow:none!important;
 }
 .co-pill-dot{display:none}
 .co-pill-nm{font-size:12.5px;font-weight:600;color:var(--g-dock-ink)}
-.co-pill-sub{font-size:10.5px;color:rgba(220,235,244,.68)!important;font-weight:500}
+.co-pill-sub{font-size:10.5px;color:rgba(229,231,235,.72)!important;font-weight:500}
 .co-bar-panel{max-width:100%}
 .co-bar{
   min-width:0;max-width:100%;
@@ -1531,7 +1531,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .co-v5-tab.on .v5-ic{color:var(--g-accent)!important;transform:none}
 .co-v5-add{
   border-radius:999px!important;background:var(--g-cta-bg)!important;
-  border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;height:40px;
+  border:1px solid rgba(255,255,255,.18)!important;color:var(--g-cta-ink)!important;height:40px;
   box-shadow:var(--g-shadow)!important;flex:none;
 }
 .co-v5-add:hover{background:var(--g-cta-hover)!important}
@@ -1566,6 +1566,71 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media (prefers-reduced-motion:reduce){
   .oc-orb{animation:none!important}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+
+/* ---------- Fleet & Containers Module (White Cards & Neutral Gray Controls) ---------- */
+.flt-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin-bottom:14px}
+.flt-kpi{
+  background:var(--g-surface-strong);border:1px solid var(--g-border-strong);border-radius:16px;
+  padding:12px 14px;box-shadow:var(--g-rim),var(--g-shadow);
+  transition:transform var(--dur-short) var(--ease-out),box-shadow var(--dur-short) var(--ease-out);
+}
+.flt-kpi:hover{transform:translateY(-2px);box-shadow:var(--g-rim),var(--g-shadow-lift)}
+.flt-kpi .k{font-size:11px;font-weight:600;color:var(--g-muted);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flt-kpi .v{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.flt-kpi .v b{font-family:var(--font-mono);font-size:20px;font-weight:700;color:var(--g-ink);letter-spacing:-.02em}
+.flt-kpi .s{font-size:11px;color:var(--g-muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flt-hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:14px;margin-bottom:14px}
+.flt-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px}
+.flt-card{
+  background:var(--g-surface-strong)!important;border:1px solid var(--g-border-strong)!important;
+  border-radius:18px!important;padding:16px 18px!important;box-shadow:var(--g-rim),var(--g-shadow)!important;
+}
+.flt-stage{
+  margin:12px 0;padding:14px;border-radius:16px;background:var(--g-surface-soft);
+  border:1px solid var(--g-border-strong);display:grid;
+  grid-template-columns:160px minmax(0,1fr) 160px;gap:12px;align-items:center;
+}
+.flt-specs{display:flex;flex-direction:column;gap:10px}
+.flt-spec{padding:8px 10px;border-radius:11px;background:var(--g-surface-strong);border:1px solid var(--g-border-strong)}
+.flt-spec small{display:block;font-size:10.5px;font-weight:600;color:var(--g-muted);margin-bottom:2px}
+.flt-spec b{display:block;font-size:12.5px;font-weight:700;color:var(--g-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flt-vehicle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:134px}
+.flt-vehicle svg{width:100%;max-width:290px;height:auto;display:block}
+.flt-route{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-top:10px;
+  border-top:1px solid var(--g-border-strong);position:relative;
+}
+.flt-step{display:flex;flex-direction:column;gap:3px;min-width:0}
+.flt-step-dot{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--g-muted)}
+.flt-step-dot i{width:10px;height:10px;border-radius:50%;background:var(--g-border-strong);display:inline-block;flex:none}
+.flt-step.done .flt-step-dot,.flt-step.on .flt-step-dot{color:var(--g-ink)}
+.flt-step.done .flt-step-dot i{background:var(--g-accent)}
+.flt-step.on .flt-step-dot i{background:var(--g-cta-bg);box-shadow:0 0 0 3px var(--g-accent-soft)}
+.flt-step small{font-size:11px;color:var(--g-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flt-brief-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 11px;border-radius:12px;background:var(--g-surface-soft);
+  border:1px solid var(--g-border-strong);font-size:12.5px;
+}
+.flt-u{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;
+  border:1px solid var(--g-border-strong);background:var(--g-surface-soft);
+  cursor:pointer;transition:background-color .15s ease,border-color .15s ease,transform .15s ease;
+}
+.flt-u:hover{background:var(--g-surface-hover);transform:translateY(-1px)}
+.flt-u.on{background:var(--g-surface-strong);border-color:var(--g-accent);box-shadow:0 0 0 2px var(--g-accent-soft)}
+.flt-u-ic{
+  width:38px;height:38px;border-radius:11px;background:var(--g-surface-strong);
+  border:1px solid var(--g-border-strong);color:var(--g-ink);display:grid;place-items:center;flex:none;
+}
+.flt-u.on .flt-u-ic{background:var(--g-cta-bg);color:var(--g-cta-ink);border-color:transparent}
+@media (max-width:1240px){.flt-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1040px){.flt-hero,.flt-bottom{grid-template-columns:1fr}}
+@media (max-width:720px){
+  .flt-stage{grid-template-columns:1fr}
+  .flt-route{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 #print-root{display:none}
@@ -1964,6 +2029,7 @@ function mapWorkspace(w) {
     myTabs: Array.isArray(w.myTabs) ? w.myTabs : null,
     factory: w.factory ? normFactory(w.factory) : null,
     broker: w.broker ? normBroker(w.broker) : null,
+    fleet: w.fleet ? normFleet(w.fleet) : null,
     clientCards: Array.isArray(w.clientCards) ? w.clientCards : [],
     supplierCards: Array.isArray(w.supplierCards) ? w.supplierCards : [],
     company: Object.assign({}, COMPANY_DEFAULT, w.company || {}),
@@ -2609,6 +2675,7 @@ function viewCount(k) {
   if (k === 'vouchers') return allVouchers().length || '';
   if (k === 'journal') return allEntries().length || '';
   if (k === 'accounts') return (S.db.accounts || []).length || '';
+  if (k === 'fleet' && S.db.fleet) return (S.db.fleet.units || []).length || '';
   if (isFactory()) { const c = fCounts(); if (k === 'fpay') return (c.payPending + c.taxReq) || ''; if (k === 'fsales') return c.custPending || ''; if (k === 'fload') return FD().bookings.filter(b => b.status === 'active' && b.booking_date <= todayIso()).length || ''; }
   return '';
 }
@@ -2825,7 +2892,7 @@ function renderShell(keepBar) {
         <button type="button" class="em-ic oc-tbtn" id="btn-theme" title="تبديل المظهر (داكن / فاتح)"></button>
         <button class="em-ic" id="btn-refresh" title="تحديث من الخادم">${ic('refresh')}</button>
         <button class="em-ic" id="btn-due" title="المطلوب">${ic('bell')}${owed ? `<span class="em-badge">${owed}</span>` : ''}</button>
-        ${fcta ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${fcta[0]}</button>` : (isAdmin() && !(isFactory() && S.view[0] === 'f')) || (!isAdmin() && isBroker() && S.view === 'expenses') ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${TABLES[S.view] ? TABLES[S.view].single + ' جديد' : S.view === 'journal' ? 'قيد جديد' : S.view === 'accounts' ? 'حساب جديد' : 'عملية جديدة'}</button>` : ''}
+        ${fcta ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${fcta[0]}</button>` : (isAdmin() && !(isFactory() && S.view[0] === 'f')) || (!isAdmin() && isBroker() && S.view === 'expenses') ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${S.view === 'fleet' ? 'إضافة معدة' : TABLES[S.view] ? TABLES[S.view].single + ' جديد' : S.view === 'journal' ? 'قيد جديد' : S.view === 'accounts' ? 'حساب جديد' : 'عملية جديدة'}</button>` : ''}
       </div>
     </div>`;
 
@@ -2853,7 +2920,7 @@ function renderShell(keepBar) {
     if ($('#btn-cta')) $('#btn-cta').onclick = fcta[1];
     if ($('#dock-plus')) $('#dock-plus').onclick = fcta[1];
   } else if (isAdmin()) {
-    const triggerAdd = () => (TABLES[S.view] ? openForm(S.view) : S.view === 'journal' ? openEntry() : S.view === 'accounts' ? openAccount() : quickAdd());
+    const triggerAdd = () => (S.view === 'fleet' ? openFleetUnit() : TABLES[S.view] ? openForm(S.view) : S.view === 'journal' ? openEntry() : S.view === 'accounts' ? openAccount() : quickAdd());
     if ($('#btn-cta')) $('#btn-cta').onclick = triggerAdd;
     if ($('#dock-plus')) $('#dock-plus').onclick = triggerAdd;
   } else if (isBroker() && S.view === 'expenses') {
@@ -2869,7 +2936,7 @@ function wireSideSearch() {
   if (!sq || !qd) return;
   sq.oninput = () => {
     const val = sq.value;
-    if (TABLES[S.view] || S.view === 'journal' || S.view === 'vouchers' || S.view === 'accounts') {
+    if (TABLES[S.view] || S.view === 'journal' || S.view === 'vouchers' || S.view === 'accounts' || S.view === 'fleet') {
       qd.hidden = true;
       S.filters[S.view] = S.filters[S.view] || { q: '', m: '', p: '', k: '', src: 'all' };
       S.filters[S.view].q = val;
@@ -2912,6 +2979,7 @@ function renderView() {
   else if (v === 'vouchers') renderVouchers();
   else if (v === 'clients') renderClients();
   else if (v === 'suppliers') renderSuppliers();
+  else if (v === 'fleet') renderFleet();
   else if (FRENDER[v] && isFactory()) FRENDER[v]();
   else if (v === 'bdash' && isBroker()) renderBDash();
 }
@@ -6192,7 +6260,7 @@ function renderSettings() {
     </section>`;
   } else if (tab === 'audit') {
     const af = S.filters.audit = S.filters.audit || { table: '', action: '', pg: 0 };
-    const tblOpts = [['', 'كل الجداول'], ['expenses', 'المصروفات'], ['custody', 'العهد'], ['workers', 'العمال'], ['invoices', 'الفواتير'], ['journal_lines', 'قيود اليومية'], ['accounts', 'شجرة الحسابات'], ['company_members', 'الأعضاء'], ['factory_loadings', 'تحميلات المصنع'], ['factory_payments', 'تحويلات المصنع'], ['broker_batches', 'مشتريات الفسوح'], ['broker_sales', 'مبيعات الفسوح'], ['broker_collections', 'تحصيلات الوساطة'], ['broker_payments', 'سدادات الوساطة']];
+    const tblOpts = [['', 'كل الجداول'], ['expenses', 'المصروفات'], ['custody', 'العهد'], ['workers', 'العمال'], ['invoices', 'الفواتير'], ['journal_lines', 'قيود اليومية'], ['accounts', 'شجرة الحسابات'], ['company_members', 'الأعضاء'], ['fleet_units', 'المعدات والحاويات'], ['fleet_events', 'حركات المعدات'], ['factory_loadings', 'تحميلات المصنع'], ['factory_payments', 'تحويلات المصنع'], ['broker_batches', 'مشتريات الفسوح'], ['broker_sales', 'مبيعات الفسوح'], ['broker_collections', 'تحصيلات الوساطة'], ['broker_payments', 'سدادات الوساطة']];
     const actOpts = [['', 'كل العمليات'], ['INSERT', 'إضافة'], ['UPDATE', 'تعديل'], ['DELETE', 'حذف']];
     body = `<section class="card s12">
       <div class="card-head"><div><h3>سجل التدقيق المحاسبي والأمني – ${esc(CO())}</h3><div class="sub">كل إضافة وتعديل وحذف على بيانات هذه الشركة موثقة بالمستخدم والتاريخ والوقت</div></div></div>
@@ -6423,7 +6491,7 @@ const FVIEWS = [
 const FACTORY_HIDDEN_STD = ['invoices', 'clients'];
 
 /* per-company tab layout from settings: hiddenTabs removes, extraTabs adds (الموردين goes where العهد was) */
-const EXTRA_VIEWS = { suppliers: ['suppliers', 'الموردين', 'building'] };
+const EXTRA_VIEWS = { suppliers: ['suppliers', 'الموردين', 'building'], fleet: ['fleet', 'المعدات والحاويات', 'truck'] };
 function coTabs(list) {
   const st = (S.db && S.db.settings) || {}, hid = st.hiddenTabs || [], ext = st.extraTabs || [];
   let out = list.filter(([k]) => !hid.includes(k));
@@ -7872,6 +7940,547 @@ function openBPayment() {
       } }, 'تم تسجيل سداد المورد وسند الصرف');
       closeSheet();
     } catch (e) { done(); fErr(e.message); }
+  };
+}
+
+/* =====================================================================
+   FLEET & CONTAINERS MODULE – إدارة المعدات والشاحنات ونقل الحاويات
+   ===================================================================== */
+const FLT_UNIT_KIND = { truck: 'شاحنة / قلاب', container: 'حاوية نفايات', equipment: 'معدة / رافعة' };
+const FLT_UNIT_STATUS = {
+  active: ['متاحة / نشطة', 'ok'],
+  on_site: ['بموقع العميل', 'td'],
+  in_transit: ['في الطريق', 'tc'],
+  maintenance: ['تحت الصيانة', 'no'],
+  inactive: ['متوقفة', '']
+};
+const FLT_EV_KIND = { dispatch: 'توصيل حاوية', pickup: 'سحب / تفريغ', maintenance: 'صيانة وإصلاح', fuel: 'وقود وديزل', inspection: 'فحص وتجديد' };
+const FLT_STAGE = { loading: 'تجهيز وتحميل', in_transit: 'في الطريق للعميل', on_site: 'بموقع العميل', completed: 'تم السحب والتفريغ', cancelled: 'ملغاة' };
+const FLT_ROUTE_STEPS = ['loading', 'in_transit', 'on_site', 'completed'];
+
+function normFleet(fl) {
+  const o = Object.assign({ units: [], events: [] }, fl || {});
+  o.units = (Array.isArray(o.units) ? o.units : []).map(u => Object.assign({}, u, {
+    purchase_cost: Number(u.purchase_cost || 0), version: Number(u.version || 1)
+  }));
+  o.events = (Array.isArray(o.events) ? o.events : []).map(e => Object.assign({}, e, {
+    amount: Number(e.amount || 0), version: Number(e.version || 1)
+  }));
+  return o;
+}
+
+const fleetData = () => (S.db && S.db.fleet) || { units: [], events: [] };
+
+async function fleetReload() {
+  if (!sb || !S.companyId) return;
+  const cid = S.companyId;
+  const [uRes, eRes] = await Promise.all([
+    sb.from('fleet_units').select('*').eq('company_id', cid).order('kind').order('code').order('created_at'),
+    sb.from('fleet_events').select('*').eq('company_id', cid).order('event_date', { ascending: false }).order('created_at', { ascending: false })
+  ]);
+  if (uRes.error) throw new Error(uRes.error.message);
+  if (eRes.error) throw new Error(eRes.error.message);
+  if (S.companyId !== cid || !S.workspaces[cid]) return;
+  S.workspaces[cid].fleet = S.db.fleet = normFleet({ units: uRes.data || [], events: eRes.data || [] });
+}
+
+async function fleetMutate(fn, okMsg) {
+  const cid = S.companyId;
+  _mutatingRequests++;
+  try {
+    await fn(cid);
+    await fleetReload();
+    if (S.companyId === cid) render(true);
+    if (okMsg) toast(okMsg);
+  } finally {
+    _mutatingRequests--;
+    LIVE.lastLocal = Date.now();
+  }
+}
+
+function fleetDaysUntil(iso) {
+  if (!iso) return null;
+  const d = new Date(String(iso).slice(0, 10) + 'T00:00:00'), t = new Date(todayIso() + 'T00:00:00');
+  return Math.round((d - t) / 86400000);
+}
+
+function fleetExpiryTag(iso, label) {
+  if (!iso) return `<span class="small muted">غير محدد</span>`;
+  const days = fleetDaysUntil(iso);
+  if (days < 0) return `<span class="tag no">${esc(label)} منتهي (${num(dmy(iso))})</span>`;
+  if (days <= 30) return `<span class="tag tc">باقي ${num(days)} يوم (${num(dmy(iso))})</span>`;
+  return `<span>${num(dmy(iso))}</span>`;
+}
+
+function fleetSvg(kind) {
+  if (kind === 'container') {
+    return `<svg viewBox="0 0 320 138" aria-hidden="true">
+      <ellipse cx="160" cy="126" rx="126" ry="7" fill="currentColor" opacity=".08"/>
+      <polygon points="48,40 272,40 256,114 64,114" fill="#ffffff" stroke="#4b5563" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon points="44,34 276,34 272,42 48,42" fill="#e5e7eb" stroke="#4b5563" stroke-width="1.8"/>
+      <path d="M98,42 L106,114 M138,42 L142,114 M182,42 L178,114 M222,42 L214,114" stroke="#9ca3af" stroke-width="2"/>
+      <rect x="34" y="66" width="14" height="22" rx="4" fill="#d1d5db" stroke="#4b5563" stroke-width="1.8"/>
+      <rect x="272" y="66" width="14" height="22" rx="4" fill="#d1d5db" stroke="#4b5563" stroke-width="1.8"/>
+      <circle cx="80" cy="117" r="7" fill="#374151"/><circle cx="240" cy="117" r="7" fill="#374151"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 360 148" aria-hidden="true">
+    <ellipse cx="182" cy="134" rx="154" ry="8" fill="currentColor" opacity=".08"/>
+    <path d="M36,36 L224,36 L224,104 L36,104 Z" fill="#ffffff" stroke="#4b5563" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M36,36 L224,36 L224,45 L36,45 Z" fill="#e5e7eb" stroke="#4b5563" stroke-width="1.6"/>
+    <path d="M72,45 L72,104 M110,45 L110,104 M148,45 L148,104 M186,45 L186,104" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="28" y="104" width="286" height="8" rx="3" fill="#4b5563"/>
+    <path d="M234,46 L290,46 Q306,46 312,62 L322,86 L322,104 L234,104 Z" fill="#f9fafb" stroke="#374151" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M248,54 L288,54 Q298,54 303,66 L308,78 L248,78 Z" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.6"/>
+    <line x1="262" y1="86" x2="278" y2="86" stroke="#4b5563" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="224" y="72" width="10" height="22" rx="2" fill="#9ca3af"/>
+    <rect x="315" y="92" width="8" height="9" rx="2" fill="#d1d5db" stroke="#4b5563" stroke-width="1.2"/>
+    <g fill="#374151" stroke="#f9fafb" stroke-width="2">
+      <circle cx="80" cy="118" r="16"/><circle cx="122" cy="118" r="16"/><circle cx="282" cy="118" r="16"/>
+    </g>
+    <g fill="#d1d5db">
+      <circle cx="80" cy="118" r="6"/><circle cx="122" cy="118" r="6"/><circle cx="282" cy="118" r="6"/>
+    </g>
+  </svg>`;
+}
+
+function fleetLedgerSnapshot() {
+  let assets12 = 0, maint512 = 0;
+  const maintEntries = [];
+  (S.db.journal || []).forEach(l => {
+    if (String(l.account || '').startsWith('12') && !/^129/.test(String(l.account))) assets12 = r2(assets12 + Number(l.debit || 0) - Number(l.credit || 0));
+    if (String(l.account || '') === '51204') {
+      const dr = Number(l.debit || 0), cr = Number(l.credit || 0);
+      maint512 = r2(maint512 + dr - cr);
+      if (dr > 0 && !/إقفال/.test(String(l.desc || ''))) maintEntries.push(l);
+    }
+  });
+  (S.db.expenses || []).forEach(e => {
+    if (/صيانة/.test(String(e.category || ''))) maint512 = r2(maint512 + Number(e.amount || 0) - Number(e.vat || 0));
+  });
+  maintEntries.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || Number(b.no || 0) - Number(a.no || 0));
+  const invs = S.db.invoices || [];
+  return {
+    assets12: Math.max(0, assets12),
+    maint512: Math.max(0, maint512),
+    maintEntries: maintEntries.slice(0, 5),
+    invCount: invs.length,
+    invTotal: r2(invs.reduce((s, r) => s + sign(r) * Number(r.total || 0), 0))
+  };
+}
+
+function renderFleet() {
+  const fl = fleetData(), units = fl.units || [], events = fl.events || [];
+  const f = S.filters.fleet = S.filters.fleet || { q: '', kind: '', evKind: '', selId: '' };
+  const q = (f.q || '').trim();
+  const ledger = fleetLedgerSnapshot();
+
+  const visUnits = units.filter(u => {
+    if (f.kind === 'maint') return u.status === 'maintenance' || (u.license_expiry && fleetDaysUntil(u.license_expiry) <= 30) || (u.insurance_expiry && fleetDaysUntil(u.insurance_expiry) <= 30);
+    if (f.kind && u.kind !== f.kind) return false;
+    if (q && ![u.code, u.name, u.plate_no, u.driver_name, u.current_client, u.current_location].join(' ').includes(q)) return false;
+    return true;
+  });
+
+  if (!visUnits.some(u => u.id === f.selId)) f.selId = (visUnits[0] || units[0] || {}).id || '';
+  const sel = visUnits.find(u => u.id === f.selId) || units.find(u => u.id === f.selId) || null;
+
+  const visEvents = events.filter(ev => {
+    if (f.evKind && ev.kind !== f.evKind) return false;
+    if (q) {
+      const u = units.find(x => x.id === ev.unit_id);
+      if (![u && u.name, u && u.code, ev.client_name, ev.driver_name, ev.container_code, ev.from_location, ev.to_location, ev.notes].join(' ').includes(q)) return false;
+    }
+    return true;
+  });
+
+  const activeCnt = units.filter(u => u.status === 'active').length;
+  const siteCnt = units.filter(u => u.status === 'on_site' || u.status === 'in_transit').length;
+  const alertUnits = units.filter(u => u.status === 'maintenance' || (u.license_expiry && fleetDaysUntil(u.license_expiry) <= 30) || (u.insurance_expiry && fleetDaysUntil(u.insurance_expiry) <= 30));
+
+  const unitEvents = sel ? events.filter(e => e.unit_id === sel.id) : [];
+  const lastMove = unitEvents.find(e => e.kind === 'dispatch' || e.kind === 'pickup') || unitEvents[0] || null;
+  const activeStage = lastMove ? lastMove.stage : (sel && sel.status === 'on_site' ? 'on_site' : sel && sel.status === 'in_transit' ? 'in_transit' : 'loading');
+  const stageIdx = Math.max(0, FLT_ROUTE_STEPS.indexOf(activeStage === 'cancelled' ? 'loading' : activeStage));
+  const [stLbl, stCls] = sel ? (FLT_UNIT_STATUS[sel.status] || [sel.status, '']) : ['', ''];
+
+  const kpiCards = [
+    ['إجمالي المعدات', num(units.length), `${num(units.filter(u => u.kind === 'truck').length)} شاحنة · ${num(units.filter(u => u.kind === 'container').length)} حاوية`, ''],
+    ['جاهزة للتشغيل', num(activeCnt), 'متاحة في المقر', 'ok'],
+    ['بمواقع العملاء / نقلة', num(siteCnt), 'حاويات وشاحنات عاملة', 'td'],
+    ['تنبيهات الصيانة والرخص', num(alertUnits.length), alertUnits.length ? 'تحتاج مراجعة' : 'كلها سليمة', alertUnits.length ? 'no' : 'ok'],
+    ['صيانة ومعدات (51204)', fmt0(ledger.maint512), `${num(ledger.maintEntries.length)}+ حركة مسجلة`, ''],
+    ['أصول السيارات (1221)', fmt0(ledger.assets12), `${num(ledger.invCount)} فاتورة عملاء`, '']
+  ];
+
+  $('#view').innerHTML = `
+    <div class="toolbar">
+      <div class="seg" id="flt-kind">
+        <button class="${!f.kind ? 'on' : ''}" data-fk="">الكل (${num(units.length)})</button>
+        <button class="${f.kind === 'truck' ? 'on' : ''}" data-fk="truck">الشاحنات (${num(units.filter(u => u.kind === 'truck').length)})</button>
+        <button class="${f.kind === 'container' ? 'on' : ''}" data-fk="container">الحاويات (${num(units.filter(u => u.kind === 'container').length)})</button>
+        <button class="${f.kind === 'equipment' ? 'on' : ''}" data-fk="equipment">أخرى (${num(units.filter(u => u.kind === 'equipment').length)})</button>
+        <button class="${f.kind === 'maint' ? 'on' : ''}" data-fk="maint">صيانة/تنبيه (${num(alertUnits.length)})</button>
+      </div>
+      <label class="field-inline">${ic('search')}<input id="flt-q" placeholder="بحث برقم الشاحنة، الحاوية، السائق، العميل…" value="${escA(f.q)}"></label>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="flt-csv">${ic('download')} تصدير Excel</button>
+      ${isAdmin() ? `<button class="btn ghost" id="flt-add-ev">${ic('plus')} تسجيل نقلة / صيانة</button><button class="btn primary" id="flt-add-u">${ic('plus')} إضافة معدة / حاوية</button>` : ''}
+    </div>
+
+    <div class="flt-kpis">${kpiCards.map(([k, v, s, tag]) => `<div class="flt-kpi">
+      <div class="k">${esc(k)}</div>
+      <div class="v"><b dir="ltr">${v}</b>${tag ? `<span class="tag ${tag}">${tag === 'ok' ? '✓' : tag === 'no' ? '!' : 'نشط'}</span>` : ''}</div>
+      <div class="s">${esc(s)}</div>
+    </div>`).join('')}</div>
+
+    <div class="flt-hero">
+      <section class="card flt-unit-card">
+        ${sel ? `<div class="card-head" style="margin-bottom:6px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="tag ${stCls}">${esc(stLbl)}</span>
+              ${sel.code ? `<span class="tag num">${esc(sel.code)}</span>` : ''}
+              <span class="tag">${esc(FLT_UNIT_KIND[sel.kind] || sel.kind)}</span>
+            </div>
+            <h3 style="margin-top:6px;font-size:18px">${esc(sel.name)}</h3>
+            <div class="sub">${esc(sel.current_location || 'جدة')} ${sel.current_client ? `← <b>${esc(sel.current_client)}</b>` : '· جاهزة للتحرك'}</div>
+          </div>
+          ${isAdmin() ? `<div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn ghost" id="flt-hero-edit">${ic('edit')} تعديل</button>
+            <button class="btn primary" id="flt-hero-ev">${ic('plus')} نقلة / صيانة</button>
+          </div>` : ''}
+        </div>
+        <div class="flt-stage">
+          <div class="flt-specs">
+            <div class="flt-spec"><small>السائق / المسؤول</small><b>${esc(sel.driver_name || 'غير محدد')}</b></div>
+            <div class="flt-spec"><small>رقم اللوحة</small><b dir="ltr">${esc(sel.plate_no || '—')}</b></div>
+            <div class="flt-spec"><small>المقاس / السعة</small><b>${esc(sel.capacity || (sel.kind === 'truck' ? 'رأس تريلا / قلاب' : '—'))}</b></div>
+          </div>
+          <div class="flt-vehicle">
+            ${fleetSvg(sel.kind)}
+            <span class="small muted">${sel.notes ? esc(sel.notes) : 'اضغط «تعديل» لتحديث اللوحة والسائق وتواريخ الاستمارة والتأمين'}</span>
+          </div>
+          <div class="flt-specs">
+            <div class="flt-spec"><small>القيمة الدفترية</small><b class="num">${sel.purchase_cost ? fmt(sel.purchase_cost) + ' ' + curShort() : '—'}</b></div>
+            <div class="flt-spec"><small>انتهاء الاستمارة / الفحص</small><b>${fleetExpiryTag(sel.license_expiry, 'الاستمارة')}</b></div>
+            <div class="flt-spec"><small>انتهاء التأمين</small><b>${fleetExpiryTag(sel.insurance_expiry, 'التأمين')}</b></div>
+          </div>
+        </div>
+        <div class="flt-route">
+          ${FLT_ROUTE_STEPS.map((st, idx) => `<div class="flt-step ${idx < stageIdx ? 'done' : idx === stageIdx ? 'on' : ''}">
+            <div class="flt-step-dot"><i></i><span>${esc(FLT_STAGE[st])}</span></div>
+            <small>${idx === 0 ? esc(lastMove && lastMove.from_location || 'المستودع / جدة') : idx === 2 ? esc(sel.current_client || (lastMove && lastMove.client_name) || 'موقع العميل') : idx === 3 && lastMove ? num(dmy(lastMove.event_date)) : '—'}</small>
+          </div>`).join('')}
+        </div>` : `<div class="empty">لا توجد معدات مسجلة بعد — اضغط <b>«إضافة معدة / حاوية»</b> للبدء</div>`}
+      </section>
+
+      <section class="card flt-brief-card">
+        <div class="card-head">
+          <div><h3>ملخص التشغيل والصيانة</h3><div class="sub">تنبيهات الأسطول + آخر قيود «صيانة ومعدات 51204»</div></div>
+          <span class="tag">${num(alertUnits.length + ledger.maintEntries.length)}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${alertUnits.slice(0, 3).map(u => `<div class="flt-brief-row">
+            <div style="min-width:0"><b>${esc(u.name)}</b><div class="small muted">${u.status === 'maintenance' ? 'متوقفة بالصيانة' : 'تاريخ الاستمارة/التأمين يحتاج متابعة'}</div></div>
+            <span class="tag no">تنبيه</span>
+          </div>`).join('')}
+          ${!alertUnits.length ? `<div class="flt-brief-row"><span>حالة التراخيص والتأمين</span><span class="tag ok">جميع الوحدات سليمة ✓</span></div>` : ''}
+          <div style="font-size:11.5px;font-weight:700;color:var(--g-muted);margin-top:4px">أحدث مصروفات الصيانة من الدفاتر (حساب 51204)</div>
+          ${ledger.maintEntries.map(l => `<div class="flt-brief-row">
+            <div style="min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(l.desc || l.memo)}</div><div class="small muted">${num(dmy(l.date))}</div></div>
+            <b class="num" style="flex:none">${fmt(l.debit)}</b>
+          </div>`).join('') || '<div class="empty" style="padding:14px">لا توجد حركات صيانة مسجلة</div>'}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn primary" style="flex:1" id="flt-open-51204">كشف صيانة ومعدات (51204)</button>
+          <button class="btn ghost" id="flt-open-1221">كشف السيارات (1221)</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="flt-bottom">
+      <section class="card flt-card">
+        <div class="card-head"><div><h3>قائمة الشاحنات والحاويات</h3><div class="sub">اختر أي معدة لعرض تفاصيلها وحالتها فوق</div></div></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${visUnits.map(u => {
+            const [lbl, cls] = FLT_UNIT_STATUS[u.status] || [u.status, ''];
+            return `<div class="flt-u ${sel && sel.id === u.id ? 'on' : ''}" data-fu="${escA(u.id)}">
+              <div class="flt-u-ic">${u.kind === 'container' ? ic('box') : ic('truck')}</div>
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;align-items:center;gap:6px"><b>${esc(u.name)}</b>${u.code ? `<span class="small ltr">${esc(u.code)}</span>` : ''}</div>
+                <div class="small muted">${esc(u.driver_name || 'بدون سائق')}${u.plate_no ? ' · ' + esc(u.plate_no) : ''}${u.current_client ? ' · ' + esc(u.current_client) : ''}</div>
+              </div>
+              <span class="tag ${cls}">${esc(lbl)}</span>
+              ${isAdmin() ? `<button type="button" class="btn ghost" data-fuedit="${escA(u.id)}" style="min-height:30px;padding:2px 10px;font-size:11.5px">تعديل</button>` : ''}
+            </div>`;
+          }).join('') || '<div class="empty">لا توجد وحدات مطابقة للبحث</div>'}
+        </div>
+      </section>
+
+      <section class="card flt-card">
+        <div class="card-head">
+          <div><h3>سجل النقلات والصيانة</h3><div class="sub">متابعة توصيل وسحب الحاويات وتكاليف الصيانة والوقود</div></div>
+          <div class="seg" id="flt-evk">
+            <button class="${!f.evKind ? 'on' : ''}" data-fek="">الكل</button>
+            <button class="${f.evKind === 'dispatch' ? 'on' : ''}" data-fek="dispatch">توصيل</button>
+            <button class="${f.evKind === 'pickup' ? 'on' : ''}" data-fek="pickup">سحب</button>
+            <button class="${f.evKind === 'maintenance' ? 'on' : ''}" data-fek="maintenance">صيانة</button>
+            <button class="${f.evKind === 'fuel' ? 'on' : ''}" data-fek="fuel">وقود</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">${visEvents.length ? `<table class="tbl" style="min-width:520px">
+          <thead><tr><th>التاريخ</th><th>العملية</th><th>المعدة / الحاوية</th><th>العميل / الجهة</th><th>الحالة</th><th class="n">المبلغ</th></tr></thead>
+          <tbody>${visEvents.slice(0, 80).map(ev => {
+            const u = units.find(x => x.id === ev.unit_id);
+            return `<tr data-fevid="${escA(ev.id)}">
+              <td class="num">${num(dmy(ev.event_date))}</td>
+              <td><b>${esc(FLT_EV_KIND[ev.kind] || ev.kind)}</b>${ev.linked_invoice_id ? ' <span class="tag ok">فاتورة</span>' : ''}${ev.linked_expense_id ? ' <span class="tag td">مصروف</span>' : ''}</td>
+              <td>${esc((u && u.name) || '—')}${ev.container_code ? `<span class="small">${esc(ev.container_code)}</span>` : ''}</td>
+              <td>${esc(ev.client_name || '—')}${ev.to_location ? `<span class="small">${esc(ev.from_location ? ev.from_location + ' ← ' + ev.to_location : ev.to_location)}</span>` : ''}</td>
+              <td><span class="tag">${esc(FLT_STAGE[ev.stage] || ev.stage)}</span></td>
+              <td class="n">${ev.amount ? `<b>${num(fmt(ev.amount))}</b>` : '–'}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>` : '<div class="empty">لا توجد عمليات مسجلة بعد — اضغط <b>«تسجيل نقلة / صيانة»</b> لإضافة أول حركة</div>'}</div>
+      </section>
+    </div>`;
+
+  $('#flt-kind').querySelectorAll('[data-fk]').forEach(b => (b.onclick = () => { f.kind = b.dataset.fk; renderFleet(); }));
+  $('#flt-evk').querySelectorAll('[data-fek]').forEach(b => (b.onclick = () => { f.evKind = b.dataset.fek; renderFleet(); }));
+  $('#flt-q').oninput = e => { f.q = e.target.value; clearTimeout(renderFleet._t); renderFleet._t = setTimeout(() => { renderFleet(); const n = $('#flt-q'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 180); };
+  if ($('#flt-add-u')) $('#flt-add-u').onclick = () => openFleetUnit();
+  if ($('#flt-add-ev')) $('#flt-add-ev').onclick = () => openFleetEvent(null, sel && sel.id);
+  if ($('#flt-hero-edit')) $('#flt-hero-edit').onclick = () => openFleetUnit(sel);
+  if ($('#flt-hero-ev')) $('#flt-hero-ev').onclick = () => openFleetEvent(null, sel && sel.id);
+  if ($('#flt-open-51204')) $('#flt-open-51204').onclick = () => openLedger('51204');
+  if ($('#flt-open-1221')) $('#flt-open-1221').onclick = () => openLedger('1221');
+  if ($('#flt-csv')) $('#flt-csv').onclick = () => {
+    downloadCsv(`${CO()} - المعدات والحاويات - ${todayIso()}`,
+      ['الكود', 'الاسم', 'النوع', 'اللوحة', 'المقاس', 'السائق', 'الجوال', 'الحالة', 'العميل الحالي', 'الموقع', 'التكلفة', 'انتهاء الاستمارة', 'انتهاء التأمين'],
+      units.map(u => [u.code, u.name, FLT_UNIT_KIND[u.kind] || u.kind, u.plate_no, u.capacity, u.driver_name, u.driver_phone, (FLT_UNIT_STATUS[u.status] || [u.status])[0], u.current_client, u.current_location, u.purchase_cost, u.license_expiry || '', u.insurance_expiry || ''])
+    );
+    toast('تم تصدير جدول المعدات والحاويات (CSV)');
+  };
+  $('#view').querySelectorAll('[data-fu]').forEach(el => (el.onclick = () => { f.selId = el.dataset.fu; renderFleet(); }));
+  $('#view').querySelectorAll('[data-fuedit]').forEach(el => (el.onclick = ev => {
+    ev.stopPropagation();
+    const u = units.find(x => x.id === el.dataset.fuedit);
+    if (u) openFleetUnit(u);
+  }));
+  $('#view').querySelectorAll('[data-fevid]').forEach(tr => (tr.onclick = () => {
+    const ev = events.find(x => x.id === tr.dataset.fevid);
+    if (ev && isAdmin()) openFleetEvent(ev);
+  }));
+}
+
+function openFleetUnit(u) {
+  if (!isAdmin()) return;
+  const isNew = !u, r = Object.assign({ code: '', name: '', kind: 'truck', plate_no: '', capacity: '', driver_name: '', driver_phone: '', status: 'active', current_client: '', current_location: 'جدة', purchase_cost: '', license_expiry: '', insurance_expiry: '', notes: '' }, u || {});
+  const clients = clNames();
+  openSheet(`<h3>${isNew ? 'إضافة معدة أو حاوية جديدة' : 'تعديل: ' + esc(r.name)}</h3>
+    <form class="form" id="fu-f">
+      <label>النوع *<select name="kind">${Object.entries(FLT_UNIT_KIND).map(([k, l]) => `<option value="${k}" ${r.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>الرمز / الكود<input name="code" dir="ltr" value="${escA(r.code)}" placeholder="TRK-03 أو CNT-01"></label>
+      <label class="wide">اسم المعدة / الوصف *<input name="name" value="${escA(r.name)}" placeholder="شاحنة مرسيدس / حاوية ٢٠ ياردة" required></label>
+      <label>رقم اللوحة<input name="plate_no" dir="ltr" value="${escA(r.plate_no)}"></label>
+      <label>السعة / المقاس<input name="capacity" value="${escA(r.capacity)}" placeholder="٢٠ ياردة / ١٢ ياردة"></label>
+      <label>السائق المسؤول<input name="driver_name" value="${escA(r.driver_name)}"></label>
+      <label>جوال السائق<input name="driver_phone" dir="ltr" value="${escA(r.driver_phone)}"></label>
+      <label>الحالة *<select name="status">${Object.entries(FLT_UNIT_STATUS).map(([k, [l]]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>العميل الحالي<input name="current_client" list="flt-cl-dl" value="${escA(r.current_client)}"><datalist id="flt-cl-dl">${clients.map(c => `<option value="${escA(c)}">`).join('')}</datalist></label>
+      <label>الموقع الحالي<input name="current_location" value="${escA(r.current_location)}"></label>
+      <label>القيمة الدفترية / التكلفة<input name="purchase_cost" type="number" min="0" step="0.01" value="${escA(r.purchase_cost || '')}"></label>
+      <label>انتهاء الاستمارة / الفحص<input name="license_expiry" type="date" value="${escA(r.license_expiry || '')}"></label>
+      <label>انتهاء التأمين<input name="insurance_expiry" type="date" value="${escA(r.insurance_expiry || '')}"></label>
+      <label class="wide">ملاحظات<input name="notes" value="${escA(r.notes)}"></label>
+    </form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="fu-save">حفظ</button><div class="spacer"></div>${!isNew && isOwnerAdmin() ? '<button class="btn danger" id="fu-del">حذف</button>' : ''}<button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
+
+  $('#fu-save').onclick = async () => {
+    const fm = $('#fu-f'); if (!fm.reportValidity()) return;
+    const e = fm.elements, patch = {
+      kind: e.kind.value, code: e.code.value.trim(), name: e.name.value.trim(),
+      plate_no: e.plate_no.value.trim(), capacity: e.capacity.value.trim(),
+      driver_name: e.driver_name.value.trim(), driver_phone: e.driver_phone.value.trim(),
+      status: e.status.value, current_client: e.current_client.value.trim(),
+      current_location: e.current_location.value.trim(),
+      purchase_cost: Math.max(0, r2(e.purchase_cost.value || 0)),
+      license_expiry: e.license_expiry.value || null,
+      insurance_expiry: e.insurance_expiry.value || null,
+      notes: e.notes.value.trim()
+    };
+    const done = fBusy($('#fu-save'), 'جاري الحفظ…');
+    try {
+      await fleetMutate(async cid => {
+        if (isNew) {
+          const { error } = await sb.from('fleet_units').insert(Object.assign({ company_id: cid }, patch));
+          if (error) throw new Error(error.message);
+        } else {
+          const { data, error } = await sb.from('fleet_units').update(patch).eq('company_id', cid).eq('id', u.id).eq('version', u.version).select('id').maybeSingle();
+          if (error) throw new Error(error.message);
+          if (!data) throw new Error('تم تعديل السجل من جلسة أخرى؛ حدّث البيانات');
+        }
+      }, isNew ? 'تمت إضافة المعدة بنجاح' : 'تم تحديث بيانات المعدة');
+      closeSheet();
+    } catch (err) { done(); fErr(err.message); }
+  };
+  if ($('#fu-del')) $('#fu-del').onclick = async () => {
+    if (!confirm(`حذف ${r.name}؟`)) return;
+    try {
+      await fleetMutate(async cid => {
+        const { error } = await sb.from('fleet_units').delete().eq('company_id', cid).eq('id', u.id);
+        if (error) throw new Error(error.message);
+      }, 'تم حذف المعدة');
+      closeSheet();
+    } catch (err) { fErr(err.message); }
+  };
+}
+
+function openFleetEvent(ev, defaultUnitId) {
+  if (!isAdmin()) return;
+  const fl = fleetData(), units = fl.units || [], isNew = !ev;
+  const r = Object.assign({ event_date: todayIso(), kind: 'dispatch', stage: 'on_site', unit_id: defaultUnitId || (units[0] && units[0].id) || '', client_name: '', from_location: 'جدة', to_location: '', driver_name: '', container_code: '', amount: '', notes: '', linked_invoice_id: '', linked_expense_id: '' }, ev || {});
+  const partyList = [...new Set(clNames().concat(spNames()))];
+  const methods = (S.db.settings && S.db.settings.methods) || ['كاش', 'تحويل بنكي'];
+
+  openSheet(`<h3>${isNew ? 'تسجيل نقلة حاوية / عملية صيانة' : 'تعديل حركة معدة'}</h3>
+    <form class="form" id="fe-f">
+      <label>التاريخ *<input name="event_date" type="date" value="${escA(r.event_date)}" required></label>
+      <label>نوع العملية *<select name="kind">${Object.entries(FLT_EV_KIND).map(([k, l]) => `<option value="${k}" ${r.kind === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>الشاحنة / المعدة<select name="unit_id"><option value="">— غير محدد —</option>${units.map(u => `<option value="${escA(u.id)}" ${r.unit_id === u.id ? 'selected' : ''}>${esc((u.code ? u.code + ' · ' : '') + u.name)}</option>`).join('')}</select></label>
+      <label>المرحلة / الحالة<select name="stage">${Object.entries(FLT_STAGE).map(([k, l]) => `<option value="${k}" ${r.stage === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>العميل / الورشة<input name="client_name" list="fe-party-dl" value="${escA(r.client_name)}"><datalist id="fe-party-dl">${partyList.map(c => `<option value="${escA(c)}">`).join('')}</datalist></label>
+      <label>رقم / مقاس الحاوية<input name="container_code" value="${escA(r.container_code)}" placeholder="مثلاً: حاوية ٢٠ ياردة #4"></label>
+      <label>من موقع<input name="from_location" value="${escA(r.from_location)}"></label>
+      <label>إلى موقع<input name="to_location" value="${escA(r.to_location)}"></label>
+      <label>السائق<input name="driver_name" value="${escA(r.driver_name)}"></label>
+      <label>المبلغ شامل الضريبة (ر.س)<input name="amount" type="number" min="0" step="0.01" value="${escA(r.amount || '')}"></label>
+      <label class="wide">ملاحظات<input name="notes" value="${escA(r.notes)}"></label>
+      ${isNew ? `<div class="wide newacct" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px">
+        <label style="flex-direction:row;align-items:center;gap:8px;font-size:12.5px;color:var(--g-ink);cursor:pointer">
+          <input type="checkbox" name="sync_unit" checked style="width:16px;height:16px;min-height:0">
+          <span>تحديث حالة وموقع الشاحنة/المعدة المختارة تلقائياً</span>
+        </label>
+        <label style="flex-direction:row;align-items:center;gap:8px;font-size:12.5px;color:var(--g-ink);cursor:pointer" id="fe-acc-wrap">
+          <input type="checkbox" name="link_acc" style="width:16px;height:16px;min-height:0">
+          <span id="fe-acc-lbl">ترحيل تلقائي في المحاسبة (فاتورة عميل للنقلة أو مصروف صيانة/وقود)</span>
+        </label>
+        <label id="fe-method-wrap" hidden>طريقة السداد (للمصروف)<select name="pay_method">${methods.map(m => `<option value="${escA(m)}">${esc(m)}</option>`).join('')}</select></label>
+      </div>` : ''}
+    </form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="fe-save">حفظ</button>${r.linked_invoice_id ? '<button type="button" class="btn ghost" id="fe-open-inv">فتح الفاتورة</button>' : ''}${r.linked_expense_id ? '<button type="button" class="btn ghost" id="fe-open-exp">فتح المصروف</button>' : ''}<div class="spacer"></div>${!isNew && isOwnerAdmin() ? '<button class="btn danger" id="fe-del">حذف</button>' : ''}<button class="btn ghost" data-close>إلغاء</button></div>`, 'wide');
+
+  if ($('#fe-open-inv')) $('#fe-open-inv').onclick = () => { const x = (S.db.invoices || []).find(i => i.id === r.linked_invoice_id); if (x) openForm('invoices', x); else toast('الفاتورة غير موجودة'); };
+  if ($('#fe-open-exp')) $('#fe-open-exp').onclick = () => { const x = (S.db.expenses || []).find(i => i.id === r.linked_expense_id); if (x) openForm('expenses', x); else toast('المصروف غير موجود'); };
+
+  const fm = $('#fe-f'), e = fm.elements;
+  const syncDefaultDriver = () => {
+    const u = units.find(x => x.id === e.unit_id.value);
+    if (u && isNew && !e.driver_name.value.trim()) e.driver_name.value = u.driver_name || '';
+  };
+  e.unit_id.onchange = syncDefaultDriver;
+  if (isNew) syncDefaultDriver();
+  if (e.link_acc && $('#fe-method-wrap')) {
+    const toggleMethod = () => {
+      const isExp = e.kind.value === 'maintenance' || e.kind.value === 'fuel';
+      $('#fe-method-wrap').hidden = !(e.link_acc.checked && isExp);
+      $('#fe-acc-lbl').textContent = isExp ? 'تسجيل كمصروف تلقائياً في تبويب المصروفات (' + (e.kind.value === 'fuel' ? 'وقود ومحروقات' : 'صيانة ومعدات') + ')' : 'إنشاء فاتورة عميل تلقائياً في تبويب الفواتير (غير محصّلة)';
+    };
+    e.link_acc.onchange = toggleMethod;
+    e.kind.onchange = toggleMethod;
+    toggleMethod();
+  }
+
+  $('#fe-save').onclick = async () => {
+    if (!fm.reportValidity()) return;
+    const amt = Math.max(0, r2(e.amount.value || 0)), k = e.kind.value;
+    const patch = {
+      event_date: e.event_date.value || todayIso(),
+      kind: k,
+      stage: e.stage.value,
+      unit_id: e.unit_id.value || null,
+      client_name: e.client_name.value.trim(),
+      container_code: e.container_code.value.trim(),
+      from_location: e.from_location.value.trim(),
+      to_location: e.to_location.value.trim(),
+      driver_name: e.driver_name.value.trim(),
+      amount: amt,
+      notes: e.notes.value.trim()
+    };
+    const done = fBusy($('#fe-save'), 'جاري الحفظ…');
+    try {
+      if (isNew && e.link_acc && e.link_acc.checked) {
+        if (amt <= 0) throw new Error('أدخل المبلغ أكبر من صفر للترحيل المحاسبي');
+        const vr = vatRatePct(), st = JSON.parse(JSON.stringify(S.db.settings || {}));
+        if (k === 'maintenance' || k === 'fuel') {
+          const cat = k === 'fuel' ? 'وقود ومحروقات' : 'صيانة ومعدات';
+          if (!(st.categories || []).includes(cat)) {
+            st.categories = (st.categories || []).concat(cat);
+            S.db.settings = await apiCall({ action: 'saveSettings', settings: st });
+            await syncAccounts();
+          }
+          const vat = r2(amt * vr / (100 + vr)), u = units.find(x => x.id === patch.unit_id);
+          const desc = `${FLT_EV_KIND[k]}${u ? ' – ' + u.name : ''}${patch.client_name ? ' (' + patch.client_name + ')' : ''}${patch.notes ? ' · ' + patch.notes : ''}`;
+          const savedExp = await apiCall({ action: 'save', table: 'expenses', record: {
+            date: patch.event_date, project: S.project || '', desc, category: cat,
+            amount: amt, vat, doc: patch.container_code || '', payer: CO(), method: e.pay_method ? e.pay_method.value : 'كاش'
+          } });
+          (S.db.expenses = S.db.expenses || []).push(savedExp);
+          patch.linked_expense_id = savedExp.id;
+        } else {
+          if (!patch.client_name) throw new Error('اكتب اسم العميل لإنشاء الفاتورة');
+          if (!(st.clients || []).includes(patch.client_name)) {
+            st.clients = (st.clients || []).concat(patch.client_name);
+            S.db.settings = await apiCall({ action: 'saveSettings', settings: st });
+            await syncAccounts();
+          }
+          const net = r2(amt / (1 + vr / 100)), vat = r2(amt - net);
+          const u = units.find(x => x.id === patch.unit_id);
+          const invNo = 'FLT-' + String((S.db.invoices || []).length + 1).padStart(4, '0');
+          const items = `${FLT_EV_KIND[k]}${patch.container_code ? ' (' + patch.container_code + ')' : ''}${u ? ' – ' + u.name : ''}`;
+          const savedInv = await apiCall({ action: 'save', table: 'invoices', record: {
+            date: patch.event_date, project: S.project || '', kind: 'فاتورة', number: invNo,
+            client: patch.client_name, net, vat, total: amt, status: 'غير محصّلة', items
+          } });
+          (S.db.invoices = S.db.invoices || []).push(savedInv);
+          patch.linked_invoice_id = savedInv.id;
+        }
+      }
+      await fleetMutate(async cid => {
+        if (isNew) {
+          const { error } = await sb.from('fleet_events').insert(Object.assign({ company_id: cid }, patch));
+          if (error) throw new Error(error.message);
+        } else {
+          const { data, error } = await sb.from('fleet_events').update(patch).eq('company_id', cid).eq('id', ev.id).eq('version', ev.version).select('id').maybeSingle();
+          if (error) throw new Error(error.message);
+          if (!data) throw new Error('تم تعديل السجل من جلسة أخرى؛ حدّث البيانات');
+        }
+        if (isNew && e.sync_unit && e.sync_unit.checked && patch.unit_id) {
+          const u = units.find(x => x.id === patch.unit_id);
+          if (u) {
+            const nextStatus = k === 'maintenance' ? 'maintenance' : patch.stage === 'in_transit' ? 'in_transit' : patch.stage === 'on_site' ? 'on_site' : patch.stage === 'completed' ? 'active' : u.status;
+            const uPatch = { status: nextStatus };
+            if (patch.client_name && (k === 'dispatch' || k === 'pickup')) uPatch.current_client = patch.stage === 'completed' ? '' : patch.client_name;
+            if (patch.to_location) uPatch.current_location = patch.to_location;
+            await sb.from('fleet_units').update(uPatch).eq('company_id', cid).eq('id', u.id).eq('version', u.version);
+          }
+        }
+      }, isNew ? 'تم تسجيل الحركة بنجاح' : 'تم تحديث الحركة');
+      closeSheet();
+    } catch (err) { done(); fErr(err.message); }
+  };
+  if ($('#fe-del')) $('#fe-del').onclick = async () => {
+    if (!confirm('حذف سجل الحركة ده؟')) return;
+    try {
+      await fleetMutate(async cid => {
+        const { error } = await sb.from('fleet_events').delete().eq('company_id', cid).eq('id', ev.id);
+        if (error) throw new Error(error.message);
+      }, 'تم حذف الحركة');
+      closeSheet();
+    } catch (err) { fErr(err.message); }
   };
 }
 
