@@ -1567,6 +1567,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .oc-orb{animation:none!important}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+@keyframes ocViewIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes ocSheetIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes ocErrShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes ocRowFlash{0%{background:rgba(16,185,129,.22);box-shadow:inset 3px 0 0 var(--g-ok)}65%{background:rgba(16,185,129,.10)}100%{background:transparent;box-shadow:none}}
+@keyframes fltRouteFlow{to{stroke-dashoffset:-18}}
+@keyframes fltBeacon{0%{transform:scale(.85);opacity:.55}80%,100%{transform:scale(1.85);opacity:0}}
+@keyframes fltVehicleIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes fltNowPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.92)}}
+#view.oc-enter{animation:ocViewIn .18s var(--ease-out)}
+.sheet.oc-pop{animation:ocSheetIn .20s var(--ease-out)}
+.sheet.oc-shake{animation:ocErrShake .30s ease}
+.oc-flash,.oc-flash>td{animation:ocRowFlash 1.5s ease-out}
+.flt-route-flow{animation:fltRouteFlow 1.4s linear infinite}
+.flt-beacon{transform-box:fill-box;transform-origin:center;animation:fltBeacon 2.1s ease-out infinite}
+.flt-photo.flt-swap{animation:fltVehicleIn .22s var(--ease-out)}
+.flt-map-pill i,.flt-tl-now{animation:fltNowPulse 2.4s ease-in-out infinite}
+.flt-tl-bar{transition:transform .16s var(--ease-out),box-shadow .16s var(--ease-out)}
+.flt-tl-row:hover .flt-tl-bar{transform:translateY(-1px)}
 
 /* ---------- Fleet & Containers Module (Pure White Logistics Layout & Gray Controls) ---------- */
 .flt-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -3088,13 +3106,32 @@ function renderView() {
   else if (v === 'bdash' && isBroker()) renderBDash();
 }
 
+function applyRowFlash() {
+  const id = S._flash;
+  if (!id) return;
+  S._flash = '';
+  const safe = String(id).replace(/"/g, '\\"');
+  const el = $(`#view tr[data-id="${safe}"], #view tr[data-key="manual:${safe}"], #view .flt-tl-row[data-fu="${safe}"], #view .flt-u[data-fu="${safe}"], #view tr[data-fevid="${safe}"]`);
+  if (!el) return;
+  el.classList.remove('oc-flash');
+  void el.offsetWidth;
+  el.classList.add('oc-flash');
+  try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+}
+
 function render(keepBar) {
   bumpRev();
   AX = acctIndex();
   if (!allowedView(S.view) && !(S.view === 'reports' && S.report && S.report.k === 'ledger' && canLedgerOf(S.report.code))) S.view = defaultView();
   if (!isAdmin() && S.report && ADMIN_REPORTS.includes(S.report.k) && !(S.report.k === 'ledger' && canLedgerOf(S.report.code))) S.report = null;
+  const vk = `${S.companyId}:${S.view}:${S.report ? S.report.k : ''}`;
+  const viewChanged = render._vk !== vk;
+  render._vk = vk;
   renderShell(keepBar);
   renderView();
+  const vw = $('#view');
+  if (vw && viewChanged) { vw.classList.remove('oc-enter'); void vw.offsetWidth; vw.classList.add('oc-enter'); }
+  applyRowFlash();
 }
 
 function quickAdd() {
@@ -3488,11 +3525,21 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function openSheet(html, cls) {
-  $('#sheet').className = 'sheet' + (cls ? ' ' + cls : '');
-  $('#sheet').innerHTML = html; $('#modal').hidden = false;
-  $('#sheet').querySelectorAll('[data-close]').forEach(b => (b.onclick = closeSheet));
+  const sh = $('#sheet');
+  if (openSheet._obs) { openSheet._obs.disconnect(); openSheet._obs = null; }
+  sh.className = 'sheet' + (cls ? ' ' + cls : '');
+  sh.innerHTML = html; $('#modal').hidden = false;
+  void sh.offsetWidth; sh.classList.add('oc-pop');
+  sh.querySelectorAll('[data-close]').forEach(b => (b.onclick = closeSheet));
+  const errEl = $('#form-err');
+  if (errEl && window.MutationObserver) {
+    openSheet._obs = new MutationObserver(() => {
+      if (errEl.textContent.trim()) { sh.classList.remove('oc-shake'); void sh.offsetWidth; sh.classList.add('oc-shake'); }
+    });
+    openSheet._obs.observe(errEl, { childList: true, characterData: true, subtree: true });
+  }
 }
-function closeSheet() { $('#modal').hidden = true; $('#sheet').innerHTML = ''; if (LIVE.timer) { clearTimeout(LIVE.timer); LIVE.timer = 0; liveQueue(300); } }
+function closeSheet() { if (openSheet._obs) { openSheet._obs.disconnect(); openSheet._obs = null; } $('#modal').hidden = true; $('#sheet').innerHTML = ''; if (LIVE.timer) { clearTimeout(LIVE.timer); LIVE.timer = 0; liveQueue(300); } }
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeSheet(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
@@ -3640,6 +3687,7 @@ function openForm(name, rec) {
       const saved = await apiCall({ action: 'save', table: name, record: out });
       const arr = S.db[name]; const i = arr.findIndex(r => r.id === saved.id);
       if (i >= 0) arr[i] = saved; else arr.push(saved);
+      S._flash = saved.id;
       closeSheet(); render(true); toast('اتحفظ بنجاح');
     } catch (e) { $('#form-err').textContent = e.message; b.disabled = false; b.textContent = 'حفظ'; }
   };
@@ -4717,6 +4765,7 @@ function openEntryReversal(e) {
       const saved = await apiCall({ action: 'reverseEntry', id: e.id, date, reason });
       const eid = saved[0].entry;
       S.db.journal = (S.db.journal || []).filter(l => l.entry !== eid).concat(saved);
+      S._flash = eid;
       closeSheet(); render(true); toast(`تم إنشاء القيد العكسي ق-${pad4(saved[0].no)}`);
     } catch (x) { err.textContent = x.message; btn.disabled = false; }
   };
@@ -4855,6 +4904,7 @@ function openEntry(e, preset) {
       const saved = await apiCall({ action: 'saveEntry', entry: { id: isNew ? '' : e.id, date, project: form.elements.project.value, desc, ref: form.elements.ref.value.trim(), lines } });
       const eid = saved[0].entry;
       S.db.journal = (S.db.journal || []).filter(l => l.entry !== eid).concat(saved);
+      S._flash = eid;
       closeSheet(); render(true); toast(`اتحفظ القيد ق-${pad4(saved[0].no)}`);
     } catch (x) { err.textContent = x.message; b.disabled = false; b.textContent = 'حفظ القيد'; }
   };
@@ -8116,10 +8166,10 @@ function fleetExpiryTag(iso, label) {
   return `<span>${num(dmy(iso))}</span>`;
 }
 
-function fleetSvg(kind) {
+function fleetSvg(kind, swap) {
   const src = kind === 'container' ? 'brand/container-skip.jpg' : 'brand/truck-actros.jpg';
   const alt = kind === 'container' ? 'حاوية نقل مخلفات' : 'شاحنة مرسيدس أكتروس لنقل الحاويات';
-  return `<img class="flt-photo" src="${src}" alt="${alt}" loading="eager">`;
+  return `<img class="flt-photo${swap ? ' flt-swap' : ''}" src="${src}" alt="${alt}" loading="eager">`;
 }
 
 function fleetMapSvg(units, sel, zoom = 1) {
@@ -8155,9 +8205,9 @@ function fleetMapSvg(units, sel, zoom = 1) {
     <!-- HQ marker -->
     <circle cx="${hq[0]}" cy="${hq[1]}" r="5.5" fill="#111827" stroke="#ffffff" stroke-width="2"/>
     <text x="${hq[0] + 10}" y="${hq[1] + 4}" font-size="10.5" font-weight="700" fill="#1f2937">المقر · جدة</text>
-    ${act ? `<path d="M${hq[0]},${hq[1]} Q${Math.round((hq[0] + act.x) / 2)},${Math.min(hq[1], act.y) - 24} ${act.x},${act.y}" fill="none" stroke="${act.isMaint ? '#dc2626' : '#374151'}" stroke-width="2.4" stroke-dasharray="5 4"/>` : ''}
+    ${act ? `<path class="${act.isSite ? 'flt-route-flow' : ''}" d="M${hq[0]},${hq[1]} Q${Math.round((hq[0] + act.x) / 2)},${Math.min(hq[1], act.y) - 24} ${act.x},${act.y}" fill="none" stroke="${act.isMaint ? '#dc2626' : '#374151'}" stroke-width="2.4" stroke-dasharray="5 4"/>` : ''}
     ${pins.map(p => `<g data-fu="${escA(p.u.id)}" style="cursor:pointer">
-      ${p.isSel ? `<circle cx="${p.x}" cy="${p.y}" r="16" fill="${p.isMaint ? '#dc2626' : '#374151'}" opacity=".14"/>` : ''}
+      ${p.isSel || p.isMaint ? `<circle class="flt-beacon" cx="${p.x}" cy="${p.y}" r="11" fill="${p.isMaint ? '#dc2626' : '#374151'}"/>` : ''}
       <circle cx="${p.x}" cy="${p.y}" r="${p.isSel ? 7.5 : 5.5}" fill="${p.isMaint ? '#dc2626' : p.isSite ? '#111827' : '#4b5563'}" stroke="#ffffff" stroke-width="2"/>
       ${p.isSel ? `<g>
         <rect x="${Math.min(308, p.x + 12)}" y="${Math.max(14, p.y - 24)}" width="102" height="34" rx="7" fill="#ffffff" stroke="#e2e5ea" stroke-width="1"/>
@@ -8233,6 +8283,8 @@ function renderFleet() {
   const stageIdx = Math.max(0, FLT_ROUTE_STEPS.indexOf(activeStage === 'cancelled' ? 'loading' : activeStage));
   const [stLbl, stCls] = sel ? (FLT_UNIT_STATUS[sel.status] || [sel.status, '']) : ['', ''];
   const fillPct = sel ? Math.min(100, Math.round(((stageIdx + 0.5) / 4) * 100)) : 0;
+  const swapVehicle = !!(sel && renderFleet._lastUid && renderFleet._lastUid !== sel.id);
+  renderFleet._lastUid = sel ? sel.id : '';
 
   const kpiCols = [
     ['إجمالي المعدات', num(units.length), `${trucksCnt} شاحنة`, 'ok', `${num(trucksCnt)} شاحنة · ${num(contCnt)} حاوية`, ''],
@@ -8304,7 +8356,7 @@ function renderFleet() {
               <div class="flt-fstat"><small>انتهاء الاستمارة</small><b>${fleetExpiryTag(sel.license_expiry, 'الاستمارة')}</b><span>فحص دوري وترخيص</span></div>
               <div class="flt-fstat"><small>انتهاء التأمين</small><b>${fleetExpiryTag(sel.insurance_expiry, 'التأمين')}</b><span>التغطية التأمينية</span></div>
             </div>
-            <div class="flt-vehicle">${fleetSvg(sel.kind)}</div>
+            <div class="flt-vehicle">${fleetSvg(sel.kind, swapVehicle)}</div>
             <div class="flt-float-col">
               <div class="flt-fstat"><small>المقاس / السعة</small><b>${esc(sel.capacity || (sel.kind === 'truck' ? 'رأس تريلا مرسيدس' : '—'))}</b><span>${esc(FLT_UNIT_KIND[sel.kind] || '')}</span></div>
               <div class="flt-fstat"><small>العميل الحالي</small><b>${esc(sel.current_client || 'في مقر المؤسسة')}</b><span>${esc(lastMove ? FLT_EV_KIND[lastMove.kind] || '' : 'متاحة للطلب')}</span></div>
@@ -8520,12 +8572,14 @@ function openFleetUnit(u) {
     try {
       await fleetMutate(async cid => {
         if (isNew) {
-          const { error } = await sb.from('fleet_units').insert(Object.assign({ company_id: cid }, patch));
+          const { data, error } = await sb.from('fleet_units').insert(Object.assign({ company_id: cid }, patch)).select('id').single();
           if (error) throw new Error(error.message);
+          if (data) { S._flash = data.id; S.filters.fleet = Object.assign(S.filters.fleet || {}, { selId: data.id }); }
         } else {
           const { data, error } = await sb.from('fleet_units').update(patch).eq('company_id', cid).eq('id', u.id).eq('version', u.version).select('id').maybeSingle();
           if (error) throw new Error(error.message);
           if (!data) throw new Error('تم تعديل السجل من جلسة أخرى؛ حدّث البيانات');
+          S._flash = u.id;
         }
       }, isNew ? 'تمت إضافة المعدة بنجاح' : 'تم تحديث بيانات المعدة');
       closeSheet();
@@ -8656,12 +8710,14 @@ function openFleetEvent(ev, defaultUnitId) {
       }
       await fleetMutate(async cid => {
         if (isNew) {
-          const { error } = await sb.from('fleet_events').insert(Object.assign({ company_id: cid }, patch));
+          const { data, error } = await sb.from('fleet_events').insert(Object.assign({ company_id: cid }, patch)).select('id').single();
           if (error) throw new Error(error.message);
+          if (data) S._flash = data.id;
         } else {
           const { data, error } = await sb.from('fleet_events').update(patch).eq('company_id', cid).eq('id', ev.id).eq('version', ev.version).select('id').maybeSingle();
           if (error) throw new Error(error.message);
           if (!data) throw new Error('تم تعديل السجل من جلسة أخرى؛ حدّث البيانات');
+          S._flash = ev.id;
         }
         if (isNew && e.sync_unit && e.sync_unit.checked && patch.unit_id) {
           const u = units.find(x => x.id === patch.unit_id);
