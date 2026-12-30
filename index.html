@@ -2250,7 +2250,7 @@ let _mutatingRequests = 0;
 // تحديث لحظي: أي تعديل من أي حد على الشركة المفتوحة بيظهر خلال ثواني من غير رفرش
 const LIVE = { ch: null, cid: '', timer: 0, lastLocal: 0, uid: '', down: false, hiddenAt: 0 };
 const _requestKeys = new Map();
-const _readActions = new Set(['loadAll', 'reloadCompany', 'getAuditLog', 'driveStatus', 'driveDone']);
+const _readActions = new Set(['loadAll', 'reloadCompany', 'getAuditLog', 'driveStatus', 'driveDone', 'swapStatus']);
 function canonicalPayload(v) {
   if (Array.isArray(v)) return v.map(canonicalPayload);
   if (v && typeof v === 'object') return Object.fromEntries(Object.keys(v).sort().filter(k => k !== 'requestKey').map(k => [k, canonicalPayload(v[k])]));
@@ -2426,6 +2426,12 @@ async function _apiCall(req, companyId) {
     });
     if (error) throw dbError(error, 'تعذر تحميل سجل التدقيق');
     return data || { total: 0, rows: [] };
+  }
+
+  if (act === 'swapStatus' || act === 'swapApply') {
+    const { data, error } = act === 'swapStatus' ? await sb.rpc('oc_swap_status', { p_company_id: companyId }) : await sb.rpc('oc_swap_apply', { p_company_id: companyId, p_id: req.id });
+    if (error) throw dbError(error, 'تعذر تنفيذ الاستبدال');
+    return data;
   }
 
   if (act === 'reloadCompany') {
@@ -3282,6 +3288,22 @@ function driveCard() {
     ${ps.length ? `<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">اتسجل في آخر يومين: ${num(ps.length)}</summary><div class="due" style="margin-top:8px">${ps.map(r => row('green', 'wallet', r.x.b || r.x.p, `${nm(r.file)} · ${dmy(r.x.d)}${r.note ? ' · ' + r.note : ''}`, r.x.a)).join('')}</div></details>` : ''}`;
   box.querySelectorAll('[data-drv]').forEach(b => (b.onclick = async () => { b.disabled = true; try { await apiCall({ action: 'driveDone', companyId: cid, id: Number(b.dataset.drv) }); d.review = rv.filter(r => String(r.id) !== b.dataset.drv); driveCard(); } catch (e) { b.disabled = false; toast(e.message); } }));
 }
+/* استبدال قيود إجمالية بحركات تفصيلية: بيتجهز الأول، وصاحب المنصة بس اللي يعتمده */
+async function swapLoad() {
+  if (!isOwnerAdmin()) return;
+  const cid = S.companyId; let list = null;
+  try { list = await apiCall({ action: 'swapStatus', companyId: cid }); } catch (e) { return; }
+  const box = $('#swp'); if (!box || S.companyId !== cid || S.view !== 'home') return;
+  box.hidden = !(Array.isArray(list) && list.length); if (box.hidden) return;
+  box.innerHTML = list.map(x => `<div class="card-head"><div><h3>${esc(x.title)}</h3><div class="sub">جاهز ومستني اعتمادك</div></div><button class="btn primary" data-swp="${escA(x.id)}">اعتمد الاستبدال</button></div>
+    <ul style="margin:8px 0 0;padding-inline-start:18px;line-height:1.9">${(x.info || []).map(t => `<li>${num(esc(t))}</li>`).join('')}</ul>`).join('');
+  box.querySelectorAll('[data-swp]').forEach(b => (b.onclick = async () => {
+    if (!confirm('هيتشال الإجمالي من حساب المورد وتنزل مكانه الحركات التفصيلية. تعتمد؟')) return;
+    b.disabled = true; b.textContent = 'جاري التنفيذ…';
+    try { await apiCall({ action: 'swapApply', companyId: cid, id: Number(b.dataset.swp) }); box.hidden = true; toast('تم، كشف حساب المورد بقى بالحركات التفصيلية'); liveQueue(50); }
+    catch (e) { b.disabled = false; b.textContent = 'اعتمد الاستبدال'; toast(e.message); }
+  }));
+}
 async function driveLoad() {
   if (!isOwnerAdmin()) return;
   const cid = S.companyId; driveCard();
@@ -3320,7 +3342,7 @@ function renderHome() {
   const colPct = t.invGross > 0 ? Math.min(100, Math.round(t.collected / t.invGross * 100)) : 0;
 
   $('#view').innerHTML = `<div class="grid">
-    ${isOwnerAdmin() ? '<section class="card s12" id="drv" hidden></section>' : ''}
+    ${isOwnerAdmin() ? '<section class="card s12" id="drv" hidden></section><section class="card s12" id="swp" hidden></section>' : ''}
     <section class="card s6">
       <div class="card-head">
         <div><h3>صافي الربح</h3><div class="sub">${num(dmy(todayIso()))} · هامش ${num(Math.round(t.margin * 100) + '%')}</div></div>
@@ -3404,7 +3426,7 @@ function renderHome() {
   if ($('#home-vq')) $('#home-vq').onchange = e => { S.vatQ = e.target.value; render(true); };
   $('#liq-open').onclick = () => { S.view = 'reports'; S.report = { k: 'liq' }; render(true); window.scrollTo({ top: 0 }); };
   $('#view').querySelectorAll('[data-m]').forEach(b => (b.onclick = () => { S.home.metric = b.dataset.m; renderHome(); }));
-  driveLoad();
+  driveLoad(); swapLoad();
 }
 
 /* ---------- tables ---------- */
