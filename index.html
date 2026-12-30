@@ -2604,7 +2604,7 @@ const _glCache = { key: '', auto: {}, man: {}, all: {}, gl: {} };
 function bumpRev() { S._rev = (S._rev || 0) + 1; _glCache.key = ''; }
 function _ensureGlCache() {
   const k = (S.companyId || '') + ':' + (S._rev || 0);
-  if (_glCache.key !== k) { _glCache.key = k; _glCache.auto = {}; _glCache.man = {}; _glCache.all = {}; _glCache.gl = {}; }
+  if (_glCache.key !== k) { _glCache.key = k; _glCache.auto = {}; _glCache.man = {}; _glCache.all = {}; _glCache.gl = {}; _glCache.rev = null; }
 }
 function acctIndex() {
   const list = (S.db.accounts || []).slice().sort((a, b) => (a.code < b.code ? -1 : 1)), byCode = {}, byLink = {}, kids = {};
@@ -2743,6 +2743,21 @@ const glLines = (prj = S.project) => {
   const ck = prj || '__all__';
   return _glCache.gl[ck] || (_glCache.gl[ck] = allEntries(prj).flatMap(e => e.lines.map(l => Object.assign({ date: e.date, label: e.label, ref: e.ref || '', desc: e.desc, src: e.src, key: e.key }, l))));
 };
+// القيد اللي اتلغى بقيد عكسي كامل بنفس التاريخ: أثره صفر، فمش بيتعرض هو وعكسه في كشف الحساب
+function revHidden() {
+  _ensureGlCache();
+  if (_glCache.rev) return _glCache.rev;
+  const no = {}, ent = {}, out = new Set(), sums = e => { const m = {}; e.rows.forEach(r => (m[r.account] = r2((m[r.account] || 0) + Number(r.debit || 0) - Number(r.credit || 0)))); return m; };
+  ((S.db && S.db.journal) || []).forEach(r => { const e = ent[r.entry] = ent[r.entry] || { id: r.entry, no: Number(r.no), date: r.date, ref: r.ref || '', desc: r.desc || '', rows: [] }; e.rows.push(r); no[e.no] = e; });
+  Object.values(ent).forEach(e => {
+    const k = /^REV-(\d+)$/.exec(e.ref), o = k && e.desc.startsWith('قيد عكسي') ? no[Number(k[1])] : null;
+    if (!o || o === e || o.date !== e.date || out.has(o.id)) return;
+    const a = sums(o), b = sums(e), ks = new Set(Object.keys(a).concat(Object.keys(b)));
+    if ([...ks].every(c => Math.abs((a[c] || 0) + (b[c] || 0)) < 0.005)) { out.add(o.id); out.add(e.id); }
+  });
+  return (_glCache.rev = out);
+}
+const dropRev = lines => { const h = revHidden(); return h.size ? lines.filter(l => !(l.src === 'manual' && h.has(l.key))) : lines; };
 function rollup(lines, from, to) {
   const m = {}, z = () => ({ op: 0, dr: 0, cr: 0 });
   lines.forEach(l => {
@@ -5718,7 +5733,8 @@ function ledgerReport(code, from, to, prj) {
     if (sd.vat_tracker) return salehLedgerReport(a, code, supName, sd, vs, cur, op, dr, cr, cl, from, to, prj);
   }
   let run = op;
-  const rows = cur.map((l, i) => {
+  const shown = String(a.link || '').startsWith('supplier:') ? dropRev(cur) : cur, vis = new Set(shown.map(l => l.key)), hid = new Set(cur.filter(l => !vis.has(l.key)).map(l => l.key)).size, dr2 = sum(shown.filter(l => l.v > 0), 'v'), cr2 = sum(shown.filter(l => l.v < 0), l => -l.v);
+  const rows = shown.map((l, i) => {
     run = r2(run + l.v);
     return [i + 1, num(dmy(l.date)), `<bdi>${esc(l.label)}</bdi>`, `${esc(l.desc)}${l.memo && !String(l.desc).includes(l.memo) ? `<span class="sm">${esc(l.memo)}</span>` : ''}${multi ? `<span class="sm">${esc(acctLabel(l.a))}</span>` : ''}`,
       l.v > 0 ? num(fmt(l.v)) : '', l.v < 0 ? num(fmt(-l.v)) : '', balTxt(run)];
@@ -5727,7 +5743,8 @@ function ledgerReport(code, from, to, prj) {
   return rHead(`كشف حساب: ${a.name}`, periodTxt(from, to, cur)) +
     `<div class="r-meta" style="margin-top:-2mm"><div><span class="l">رقم الحساب:</span><b>${num(esc(code))}</b></div><div><span class="l">النوع:</span><b>${esc(a.type)}</b></div><div><span class="l">المشروع:</span><b>${esc(prjLabel(prj))}</b></div></div>` +
     (rows.length ? rTable([{ h: 'م', c: 'c', w: '5%' }, { h: 'التاريخ', w: '11%' }, { h: 'القيد', w: '9%' }, { h: 'البيان' }, { h: 'مدين', c: 'n', w: '12%' }, { h: 'دائن', c: 'n', w: '12%' }, { h: 'الرصيد', c: 'n', w: '17%' }],
-      rows, ['', '', '', 'الإجمالي', num(fmt(dr)), num(fmt(cr)), balTxt(cl)], 'ledger') : '<p>مفيش حركات على الحساب ده في الفترة دي.</p>') +
+      rows, ['', '', '', 'الإجمالي', num(fmt(dr2)), num(fmt(cr2)), balTxt(cl)], 'ledger') : '<p>مفيش حركات على الحساب ده في الفترة دي.</p>') +
+    (hid ? `<p style="font-size:8.5pt;color:#64748b">${num(hid)} قيد ملغي بقيد عكسي مش معروضين، وأثرهم على الرصيد صفر.</p>` : '') +
     rNet(ledgerNet(a, cl), Math.abs(cl)) + rSigns(['المحاسب', 'المراجع', 'المدير العام']);
 }
 function ledgerNet(a, cl) {
@@ -6132,7 +6149,7 @@ function openInvLink() {
 }
 
 function renderSuppliers() {
-  const gl = glLines(), bal = {}, cnt = {}, q = (S.spQ || '').trim().toLowerCase();
+  const gl = dropRev(glLines()), bal = {}, cnt = {}, q = (S.spQ || '').trim().toLowerCase();
   gl.forEach(l => { bal[l.a] = r2((bal[l.a] || 0) + l.v); cnt[l.a] = (cnt[l.a] || 0) + 1; });
   const due = n => -(bal[spAcct(n)] || 0), moves = n => cnt[spAcct(n)] || 0;
   const all = spNames(), names = all.filter(n => !q || (n + ' ' + JSON.stringify(spCard(n).data || {})).toLowerCase().includes(q))
@@ -6164,7 +6181,7 @@ async function spFiles(n) {
   return (data || []).filter(f => f.name && !f.name.startsWith('.')).map(f => ({ path: dir + '/' + f.name, name: f.name, size: (f.metadata || {}).size || 0, at: f.created_at }));
 }
 function openSupplierCard(n, tab = 'stmt') {
-  const d = spCard(n).data || {}, code = spAcct(n), gl = code ? glLines().filter(l => l.a === code) : [];
+  const d = spCard(n).data || {}, code = spAcct(n), gl = code ? dropRev(glLines().filter(l => l.a === code)) : [];
   const b = -sum(gl, 'v'), vs = spVatSummary(n), isHub = !!d.vat_tracker;
   let run = 0;
   const kv = (l, v, ltr) => v ? `<div class="cl-kv"><span>${l}</span><b${ltr ? ' class="ltr"' : ''}>${esc(v)}</b></div>` : '';
