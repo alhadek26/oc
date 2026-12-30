@@ -1760,57 +1760,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   background:var(--g-surface-strong)!important;border:1px solid var(--g-border-strong)!important;
   border-radius:18px!important;padding:18px 20px!important;box-shadow:var(--g-shadow)!important;
 }
-.brk-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.brk-title-wrap{display:flex;align-items:center;gap:12px;min-width:0}
-.brk-count-badge{
-  display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;
-  background:var(--g-cta-bg);color:var(--g-cta-ink);font-size:13px;font-weight:700;
-  box-shadow:var(--g-cta-shadow);white-space:nowrap;
-}
-.brk-count-badge.empty{background:var(--g-surface-soft);color:var(--g-muted);border:1px solid var(--g-border-strong);box-shadow:none}
-.brk-pulse{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.25);animation:fltNowPulse 2.2s ease-in-out infinite}
-.brk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(162px,1fr));gap:11px}
-.brk-permit{
-  position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:right;
-  padding:12px;border-radius:15px;border:1px solid var(--g-border-strong);
-  background:var(--g-surface);color:var(--g-ink);cursor:pointer;
-  box-shadow:var(--g-rim),var(--g-shadow);
-  transition:transform .16s var(--ease-out),box-shadow .18s var(--ease-out),border-color .16s ease,background-color .16s ease;
-  animation:ocViewIn .22s var(--ease-out) both;
-}
-.brk-permit:hover:not(:disabled){
-  transform:translateY(-3px);border-color:var(--g-accent-border);
-  background:var(--g-surface-strong);box-shadow:var(--g-rim),var(--g-shadow-lift);
-}
-.brk-permit:active:not(:disabled){transform:translateY(-1px) scale(.99)}
-.brk-permit:disabled{cursor:default;opacity:.88}
-.brk-permit-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.brk-slip-no{
-  font-family:var(--font-mono);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;
-  background:var(--g-surface-soft);border:1px solid var(--g-border-strong);color:var(--g-ink);
-}
-.brk-size-pill{
-  font-family:var(--font-mono);font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;
-  background:rgba(107,114,128,.11);color:var(--g-muted);
-}
-.brk-art{
-  height:74px;border-radius:11px;background:var(--g-surface-soft);border:1px dashed var(--g-border-strong);
-  display:grid;place-items:center;padding:6px;overflow:hidden;transition:background-color .16s ease;
-}
-.brk-permit:hover:not(:disabled) .brk-art{background:var(--g-bg-2)}
-.brk-art svg{width:100%;max-width:118px;height:60px;display:block}
-.brk-meta{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
-.brk-meta b{font-size:12.5px;font-weight:700;color:var(--g-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brk-meta span{font-family:var(--font-mono);font-size:11px;color:var(--g-muted);white-space:nowrap}
-.brk-sell-cta{
-  margin-top:2px;display:flex;align-items:center;justify-content:center;gap:5px;
-  padding:6px 10px;border-radius:999px;font-size:11.5px;font-weight:600;
-  background:var(--g-surface-soft);border:1px solid var(--g-border-strong);color:var(--g-ink-2);
-  transition:all .16s ease;
-}
-.brk-permit:hover:not(:disabled) .brk-sell-cta{
-  background:var(--g-cta-bg);color:var(--g-cta-ink);border-color:transparent;box-shadow:var(--g-cta-shadow);
-}
+/* ---------- كروت الفسوح على شكل ورقة الفسح ---------- */
+.bk-h{display:flex;justify-content:space-between;align-items:center;gap:12px}.bk-h h3{margin:0;font-size:17px;font-weight:700}
+.bk-n{display:flex;align-items:center;gap:8px;line-height:1.25;font-size:12.5px;color:var(--g-muted);white-space:nowrap}.bk-n b{font-size:38px;line-height:1;font-weight:800;color:var(--g-accent)}
+.bk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 14px;font-size:13px;color:var(--g-muted)}.bk-bar>span{flex:1 1 200px}.bk-bar b{color:var(--g-ink)}
+.pp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px 16px}
+.pp{font:inherit;text-align:right;cursor:pointer;border:0;position:relative;padding:0 24px;color:#23262d;border-radius:3px;background-color:#fbfaf6;
+  background-image:radial-gradient(circle at 50% 50%,#d5d0c5 0 4px,transparent 4.6px),radial-gradient(circle at 50% 50%,#d5d0c5 0 4px,transparent 4.6px);background-size:22px 21px;background-repeat:repeat-y;background-position:right 1px top 3px,left 1px top 3px;
+  box-shadow:0 1px 2px rgba(40,34,20,.25),0 9px 16px -8px rgba(40,34,20,.3);transition:transform .15s,background-color .15s}
+.pp:hover:not(:disabled){transform:translateY(-2px)}.pp:disabled{cursor:default}.pp:focus-visible{outline:2.5px solid #1f7ae0;outline-offset:2px}
+.pp-in{display:block;padding:14px 12px 13px;border-inline:1px dashed #cfcabd}
+.pp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.pp-top>span{display:block}
+.pp-k{display:block;font-size:11.5px;color:#6d6f76}.pp-no{display:block;font-size:26px;line-height:1.25;font-weight:800;font-variant-numeric:tabular-nums}.pp-no.na{font-size:18px;line-height:1.9;color:#8a8b90}
+.pp-no small{display:block;font-size:10.5px;line-height:1;font-weight:600;color:#8a8b90;letter-spacing:.4px}
+.pp-bar{width:104px;height:24px;fill:#33363d;margin:4px 0 0 26px}
+.pp-f{display:flex;flex-direction:column;justify-content:center;gap:2px;position:relative;margin-top:3px;padding-left:96px;min-height:52px;font-size:12px;color:#6d6f76}.pp-f b{color:#23262d;font-weight:600}
+.pp-blk{position:absolute;left:0;bottom:-6px;width:86px;height:76px}
+.pp-t{display:grid;grid-template-columns:1.4fr 1fr auto;gap:0 10px;margin-top:9px;font-size:13px}.pp-t span{font-size:11px;color:#6d6f76;padding-bottom:3px;border-bottom:1.5px solid #33363d;margin-inline-end:-10px}.pp-t span:nth-child(3){margin:0}
+.pp-t b{padding-top:5px;font-weight:700}.pp-t b[dir]{text-align:right}
+.pp-c{position:absolute;left:34px;top:14px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #b9b4a7;display:grid;place-items:center;color:transparent}.pp-c svg{width:14px;height:14px}
+.pp.on{background-color:#e6f0fd;outline:2.5px solid #1f7ae0;outline-offset:2px}.pp.on .pp-c{background:#1f7ae0;box-shadow:none;color:#fff}.pp.on .pp-no{color:#125ca8}
+.bs-nos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.bs-nos .brk-cl-chip{font-variant-numeric:tabular-nums;font-weight:700}
 .brk-empty{
   padding:22px 16px;border-radius:14px;border:1px dashed var(--g-border-strong);
   background:var(--g-surface-soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
@@ -1823,7 +1793,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 .brk-cl-chip:hover{background:var(--g-surface-hover);color:var(--g-ink);transform:translateY(-1px)}
 .brk-cl-chip.on{background:var(--g-cta-bg);color:var(--g-cta-ink);border-color:transparent;box-shadow:var(--g-cta-shadow)}
-@media (max-width:560px){.brk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
 
 #print-root{display:none}
 /* branded letterhead (e.g. SEAB): logo on top, footer band image, light grey grid tables */
@@ -6945,7 +6914,8 @@ const defaultView = () => (navViews()[0] || ['home'])[0];
 const viewMeta = v => VIEWS.concat(FVIEWS, BVIEWS, Object.values(EXTRA_VIEWS)).find(x => x[0] === v);
 
 function normBroker(b) {
-  const o = Object.assign({ batches: [], sales: [], collections: [], payments: [] }, b || {});
+  const o = Object.assign({ batches: [], sales: [], collections: [], payments: [], permits: [] }, b || {});
+  if (!Array.isArray(o.permits)) o.permits = [];
   const nk = ['no', 'permits_qty', 'unit_cost', 'total_cost', 'total_amount', 'cost_amount', 'profit_amount', 'amount'];
   ['batches', 'sales', 'collections', 'payments'].forEach(k => {
     o[k] = (Array.isArray(o[k]) ? o[k] : []).map(x => {
@@ -8060,17 +8030,21 @@ function brokerSizeTag(txt) {
 function brokerRemainingPermits(d) {
   const B = d.B, target = Math.max(0, Math.round(Number(d.remQty) || 0));
   if (!target) return [];
-  const defItem = brokerCfg().defaultItem || 'فسح مواد';
+  const defItem = brokerCfg().defaultItem || 'فسح مواد', all = B.permits || [], batchOf = id => (B.batches || []).find(b => b.id === id) || {};
+  const named = all.filter(p => !p.sale_id).sort((x, y) => Number(x.serial) - Number(y.serial)).slice(0, target).map((p, i) => {
+    const b = batchOf(p.batch_id);
+    return Object.assign({}, p, { slotNo: i + 1, batchNo: b.no, item_name: b.item_name || defItem, sizeTag: brokerSizeTag((b.item_name || '') + ' ' + (b.notes || '')), unit_cost: fN(b.unit_cost) || d.avgCost, date: b.date });
+  });
   const pool = (B.batches || []).slice().sort((a, b) => Number(a.no || 0) - Number(b.no || 0)).map(b => ({
     no: b.no,
     date: b.date,
     item_name: b.item_name || defItem,
     sizeTag: brokerSizeTag((b.item_name || '') + ' ' + (b.notes || '')),
     unit_cost: fN(b.unit_cost) || d.avgCost,
-    rem: Math.max(0, Math.round(fN(b.permits_qty)))
+    rem: Math.max(0, Math.round(fN(b.permits_qty)) - all.filter(p => p.batch_id === b.id).length)
   }));
   (B.sales || []).slice().sort((a, b) => Number(a.no || 0) - Number(b.no || 0)).forEach(s => {
-    let q = Math.max(0, Math.round(fN(s.permits_qty)));
+    let q = Math.max(0, Math.round(fN(s.permits_qty)) - all.filter(p => p.sale_id === s.id).length);
     const st = brokerSizeTag((s.item_name || '') + ' ' + (s.notes || ''));
     if (st) {
       for (const b of pool) {
@@ -8083,7 +8057,7 @@ function brokerRemainingPermits(d) {
       if (b.rem > 0) { const take = Math.min(b.rem, q); b.rem -= take; q -= take; }
     }
   });
-  const slots = [];
+  const slots = named;
   for (const b of pool) {
     for (let i = 0; i < b.rem && slots.length < target; i++) {
       slots.push({ slotNo: slots.length + 1, batchNo: b.no, item_name: b.item_name, sizeTag: b.sizeTag, unit_cost: b.unit_cost, date: b.date });
@@ -8095,37 +8069,60 @@ function brokerRemainingPermits(d) {
   }
   return slots;
 }
-function brokerBrickPermitSvg() {
-  return `<svg viewBox="0 0 130 66" fill="none" aria-hidden="true">
-    <rect x="10" y="54" width="110" height="7" rx="2" fill="#9ca3af" opacity=".42"/>
-    <rect x="15" y="57" width="14" height="5" rx="1" fill="#6b7280" opacity=".65"/>
-    <rect x="58" y="57" width="14" height="5" rx="1" fill="#6b7280" opacity=".65"/>
-    <rect x="101" y="57" width="14" height="5" rx="1" fill="#6b7280" opacity=".65"/>
-    <g stroke="#7c2d12" stroke-width="1" stroke-opacity=".45">
-      <rect x="16" y="38" width="31" height="15" rx="2.5" fill="#c2593f"/>
-      <rect x="50" y="38" width="31" height="15" rx="2.5" fill="#b44d34"/>
-      <rect x="84" y="38" width="30" height="15" rx="2.5" fill="#c2593f"/>
-      <rect x="16" y="21" width="31" height="15" rx="2.5" fill="#d0664b"/>
-      <rect x="50" y="21" width="31" height="15" rx="2.5" fill="#c2593f"/>
-      <rect x="84" y="21" width="30" height="15" rx="2.5" fill="#d0664b"/>
-      <rect x="26" y="6" width="32" height="13" rx="2.5" fill="#da7459"/>
-      <rect x="61" y="6" width="32" height="13" rx="2.5" fill="#c85c42"/>
-    </g>
-    <g fill="#7c2d12" opacity=".32">
-      <rect x="21" y="42" width="5" height="6" rx="1"/><rect x="29" y="42" width="5" height="6" rx="1"/><rect x="37" y="42" width="5" height="6" rx="1"/>
-      <rect x="55" y="42" width="5" height="6" rx="1"/><rect x="63" y="42" width="5" height="6" rx="1"/><rect x="71" y="42" width="5" height="6" rx="1"/>
-      <rect x="89" y="42" width="5" height="6" rx="1"/><rect x="97" y="42" width="5" height="6" rx="1"/><rect x="105" y="42" width="5" height="6" rx="1"/>
-      <rect x="21" y="25" width="5" height="6" rx="1"/><rect x="29" y="25" width="5" height="6" rx="1"/><rect x="37" y="25" width="5" height="6" rx="1"/>
-      <rect x="55" y="25" width="5" height="6" rx="1"/><rect x="63" y="25" width="5" height="6" rx="1"/><rect x="71" y="25" width="5" height="6" rx="1"/>
-      <rect x="89" y="25" width="5" height="6" rx="1"/><rect x="97" y="25" width="5" height="6" rx="1"/><rect x="105" y="25" width="5" height="6" rx="1"/>
-    </g>
-    <g transform="translate(88,4)">
-      <rect x="0" y="0" width="34" height="20" rx="4" fill="#ffffff" stroke="#6b7280" stroke-width="1.3"/>
-      <line x1="6" y1="7" x2="28" y2="7" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round"/>
-      <line x1="6" y1="13" x2="21" y2="13" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round"/>
-    </g>
-  </svg>`;
+/* ---------- أرقام الفسوح: كل فسح ورقة برقمها ---------- */
+const PERMIT_SIZES = { '20×40': ['40×20×20', 3360], '10×40': ['40×20×10', 6048] };
+function permitView(p) {
+  const B = BD(), b = (B.batches || []).find(x => x.id === p.batch_id) || (B.batches || []).find(x => x.no === p.batchNo) || {};
+  const size = brokerSizeTag(`${b.item_name || ''} ${b.notes || ''}`) || p.sizeTag || '', S_ = PERMIT_SIZES[size] || ['—', 0];
+  const jl = (S.db.journal || []).find(l => l.entry === b.journal_entry_id && l.ref && !/^B-/.test(l.ref));
+  const inv = (String(b.notes || '').match(/فاتورة\D{0,12}(\d{3,})/) || [])[1] || (jl ? jl.ref : '');
+  return { inv, batchNo: b.no, date: b.date, size: S_[0], pcs: S_[1], item: p.item || String(b.item_name || 'فسح').replace(/^فسح\s*/, '').replace(/\d+×\d+/, '').trim() || 'عمودي' };
 }
+function permitBars(n) {
+  let x = 0, s = '', h = (Number(n) || 7) * 7919 % 2147483648;
+  for (let i = 0; i < 26; i++) { h = (h * 48271) % 2147483647; const w = 1 + h % 3, g = 1 + (h >> 5) % 3; s += `<rect x="${x}" width="${w}" height="26"/>`; x += w + g; }
+  return `<svg class="pp-bar" viewBox="0 0 ${x} 26" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+}
+let _permitBlock = '';
+function permitBlockSvg() {
+  if (_permitBlock) return _permitBlock;
+  const C = Math.cos(Math.PI / 6), P = (x, y, z) => [22 + (x - y) * C, 26 + (x + y) * .5 - z].map(v => v.toFixed(1)).join(',');
+  const f = (pts, c) => `<polygon points="${pts.map(p => P(...p)).join(' ')}" fill="${c}"/>`, L = 46, W = 24, H = 24;
+  let s = f([[3, 3, -1.5], [L + 5, 3, -1.5], [L + 5, W + 5, -1.5], [3, W + 5, -1.5]], 'rgba(40,30,20,.13)');
+  s += f([[0, 0, H], [L, 0, H], [L, W, H], [0, W, H]], '#df8767') + f([[0, W, 0], [L, W, 0], [L, W, H], [0, W, H]], '#c8623f') + f([[L, 0, 0], [L, W, 0], [L, W, H], [L, 0, H]], '#b9553a');
+  for (let i = 0; i < 5; i++) s += f([[0, W, 2.6 + i * 4.4], [L, W, 2.6 + i * 4.4], [L, W, 3.7 + i * 4.4], [0, W, 3.7 + i * 4.4]], '#a94c2f') + f([[0, 2.6 + i * 4.4, H], [L, 2.6 + i * 4.4, H], [L, 3.5 + i * 4.4, H], [0, 3.5 + i * 4.4, H]], '#cd7353');
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const y = 2 + c * 7.1, z = 2 + r * 7.1; s += f([[L, y, z], [L, y + 5.6, z], [L, y + 5.6, z + 5.6], [L, y, z + 5.6]], '#5f2415') + f([[L, y, z], [L, y + 5.6, z], [L, y + 5.6, z + 1.3], [L, y, z + 1.3]], '#8d3c26'); }
+  return (_permitBlock = `<svg class="pp-blk" viewBox="0 0 64 64" aria-hidden="true">${s}</svg>`);
+}
+const permitRange = a => { const n = a.map(p => p.serial).sort((x, y) => Number(x) - Number(y)); return !n.length ? '' : n.length === 1 ? n[0] : Number(n[n.length - 1]) - Number(n[0]) === n.length - 1 ? `من ${num(n[0])} إلى ${num(n[n.length - 1])}` : `أرقام ${n.slice(0, 6).map(x => num(x)).join('، ')}${n.length > 6 ? '…' : ''}`; };
+function permitCard(p, on, canOp) {
+  const v = permitView(p), has = !!p.serial;
+  return `<button type="button" class="pp${on ? ' on' : ''}${has ? '' : ' none'}" ${has ? `data-pp="${escA(p.id)}" aria-pressed="${on}"` : 'data-ppnew="1"'} ${canOp ? '' : 'disabled'}><span class="pp-in">
+    <span class="pp-top"><span><span class="pp-k">فسح رقم</span>${has ? `<span class="pp-no"><small><bdo dir="ltr">WH/OUT/</bdo></small>${esc(p.serial)}</span>` : '<span class="pp-no na">من غير رقم</span>'}</span>${has ? permitBars(p.serial) : ''}</span>
+    <span class="pp-f"><span>${v.inv ? `فاتورة <b>${num(esc(v.inv))}</b>` : `دفعة <b>${num(v.batchNo || '—')}</b>`}</span><span>التاريخ <b>${num(dmy(v.date))}</b></span>${permitBlockSvg()}</span>
+    <span class="pp-t"><span>الصنف</span><span>المقاس</span><span>الكمية</span><b>${esc(v.item)}</b><b dir="ltr">${esc(v.size)}</b><b>${v.pcs ? num(fmt0(v.pcs)) : '—'}</b></span>
+  </span>${canOp && has ? `<span class="pp-c">${ic('check')}</span>` : ''}</button>`;
+}
+function openPermitSerials() {
+  const B = BD(), left = b => fN(b.permits_qty) - B.permits.filter(p => p.batch_id === b.id).length;
+  const bs = B.batches.filter(b => left(b) > 0).slice().sort((a, b) => b.no - a.no), free = brokerRemainingPermits(brokerCalc()).filter(p => !p.serial).length;
+  if (!bs.length) return toast('كل الدفعات أرقامها متسجلة');
+  const lastItem = (B.permits.slice(-1)[0] || {}).item || '';
+  openSheet(`<h3>تسجيل أرقام الفسوح</h3><div class="sub" style="margin:-6px 0 10px">اكتب أول رقم وعدد الفسوح، والباقي يتسجل بالترتيب.</div>
+    <form class="form" id="ps-f"><label class="wide">دفعة الشراء *<select name="batch">${bs.map(b => `<option value="${escA(b.id)}">دفعة ${b.no} – ${dmy(b.date)} – ${esc(b.item_name)} (${left(b)} من غير رقم)</option>`).join('')}</select></label>
+      <label>أول رقم *<input name="from" inputmode="numeric" dir="ltr" placeholder="129337" required></label><label>عدد الفسوح *<input name="qty" type="number" min="1" step="1" value="${Math.max(1, Math.min(free, left(bs[0])))}" required></label>
+      <label class="wide">الصنف المكتوب على الورقة<input name="paper" value="${escA(lastItem)}" placeholder="مثلاً: براق الخليج"></label></form>
+    <div class="fbox" id="ps-prev" style="margin-top:10px;font-size:13px"></div><div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="ps-save">تسجيل الأرقام</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  const fm = $('#ps-f'), upd = () => { $('#ps-prev').textContent = serialPreview(fm.elements.from.value, fm.elements.qty.value) || 'اكتب أول رقم'; };
+  fm.oninput = upd; upd();
+  $('#ps-save').onclick = async () => {
+    if (!fm.reportValidity()) return;
+    const done = fBusy($('#ps-save'), 'جاري الحفظ…');
+    try { await bMutate('save_broker_permits', { p_company_id: S.companyId, p_batch_id: fm.elements.batch.value, p_from: fm.elements.from.value.trim(), p_qty: Number(fm.elements.qty.value), p_item: fm.elements.paper.value.trim() }, 'تم تسجيل أرقام الفسوح'); closeSheet(); } catch (e) { done(); fErr(e.message); }
+  };
+}
+const serialPreview = (from, qty) => { const m = String(from || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim().match(/(\d{4,12})$/), n = Math.round(Number(qty) || 0); return m && n > 0 ? (n === 1 ? `الرقم: ${m[1]}` : `الأرقام من ${m[1]} إلى ${String(Number(m[1]) + n - 1).padStart(m[1].length, '0')} (${n} فسح)`) : ''; };
 function renderBDash() {
   const d = brokerCalc(), B = d.B, adm = isAdmin(), canOp = canBrokerOp(), net = brokerNetworkData();
   const f = S.filters.bdash = S.filters.bdash || { tab: 'recv', netOpen: true };
@@ -8138,34 +8135,17 @@ function renderBDash() {
   </div>` : '';
   const slots = brokerRemainingPermits(d);
   const countLabel = brokerPermitCountLabel(d.remQty);
-  const shownSlots = slots.slice(0, 24);
+  const shownSlots = slots.slice(0, 48), named = slots.filter(p => p.serial), noNo = slots.length - named.length;
+  f.sel = (f.sel || []).filter(id => named.some(p => p.id === id));
   const permitsShowcase = `<section class="card s12 brk-card">
-    <div class="brk-head">
-      <div class="brk-title-wrap">
-        <span class="brk-count-badge${d.remQty > 0 ? '' : ' empty'}">${d.remQty > 0 ? '<i class="brk-pulse"></i>' : ''}<span id="brk-rem-label">${esc(countLabel)}</span></span>
-        <div>
-          <h3 style="margin:0;font-size:15.5px">الفسوحات المتاحة للتسليم</h3>
-          <div class="sub">${d.remQty > 0 ? (canOp ? 'اضغط على أي فسح لاختيار العميل وتحديد «هتتباع لمين؟» مباشرة' : 'الرصيد الفعلي المتبقي من فسوحات الطوب الآن') : 'المخزون الحالي صفر — أضف دفعة فسوح جديدة لتظهر هنا'}</div>
-        </div>
-      </div>
-      ${canOp ? (d.remQty > 0 ? `<div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${d.remQty > 1 ? `<button type="button" class="btn ghost" id="brk-sell-all">بيع الكل (${num(d.remQty)})</button>` : ''}
-        <button type="button" class="btn primary" id="brk-quick-sell">${ic('cart')} بيع وتحديد العميل</button>
-      </div>` : `<button type="button" class="btn primary" id="brk-empty-buy">${ic('plus')} شراء دفعة فسوح</button>`) : ''}
-    </div>
-    ${shownSlots.length ? `<div class="brk-grid">${shownSlots.map((p, idx) => `<button type="button" class="brk-permit" style="animation-delay:${Math.min(idx * 25, 220)}ms" data-bpermit="${p.slotNo}" data-bitem="${escA(p.item_name)}" data-bcost="${Number(p.unit_cost || d.avgCost).toFixed(2)}" data-bsize="${escA(p.sizeTag)}" data-bbatch="${p.batchNo}" ${canOp ? '' : 'disabled'}>
-      <div class="brk-permit-top">
-        <span class="brk-slip-no">فسح #${num(p.slotNo)}</span>
-        ${p.sizeTag ? `<span class="brk-size-pill">${esc(p.sizeTag)}</span>` : `<span class="brk-size-pill">دفعة #${num(p.batchNo)}</span>`}
-      </div>
-      <div class="brk-art">${brokerBrickPermitSvg()}</div>
-      <div class="brk-meta">
-        <b>${esc(p.item_name)}</b>
-        <span>${num(fmt0(p.unit_cost))} ر.س</span>
-      </div>
-      ${canOp ? `<span class="brk-sell-cta">هتتباع لمين؟ ←</span>` : ''}
-    </button>`).join('')}</div>${slots.length > shownSlots.length ? `<div class="sub" style="margin-top:10px">يتم عرض أول ${num(shownSlots.length)} فسح من أصل ${esc(countLabel)}.</div>` : ''}` : `<div class="brk-empty">
-      <div><b>لا توجد فسوحات متاحة حالياً (0 فسحات)</b><div class="sub">اشترينا ${num(d.boughtQty)} وبعنا ${num(d.soldQty)} — سجّل دفعة جديدة لإتاحة فسوحات للبيع.</div></div>
+    <div class="bk-h"><div><h3>الفسوحات المتاحة للتسليم</h3><div class="sub">${d.remQty > 0 ? permitRange(named) || 'أرقام الفسوح لسه ما اتسجلتش' : 'مفيش فسوح متاحة دلوقتي'}</div></div>
+      <div class="bk-n"><b id="brk-rem-label">${num(d.remQty)}</b><span>فسوح<br>متاحة</span></div></div>
+    ${canOp && d.remQty > 0 ? `<div class="bk-bar"><span id="brk-seltxt"></span>
+      ${noNo ? `<button type="button" class="btn ghost" id="brk-serials">تسجيل الأرقام (${num(noNo)})</button>` : ''}
+      ${named.length > 1 ? '<button type="button" class="btn ghost" id="brk-all"></button>' : ''}
+      <button type="button" class="btn primary" id="brk-quick-sell">${ic('cart')} <span></span></button></div>` : '<div style="height:14px"></div>'}
+    ${shownSlots.length ? `<div class="pp-g">${shownSlots.map(p => permitCard(p, f.sel.includes(p.id), canOp)).join('')}</div>${slots.length > shownSlots.length ? `<div class="sub" style="margin-top:10px">ظاهر أول ${num(shownSlots.length)} فسح من ${num(slots.length)}.</div>` : ''}` : `<div class="brk-empty">
+      <div><b>مفيش فسوح متاحة</b><div class="sub">اشترينا ${num(d.boughtQty)} وبعنا ${num(d.soldQty)}. سجّل دفعة جديدة عشان تظهر هنا.</div></div>
       ${canOp ? `<button type="button" class="btn primary" id="brk-empty-buy-2">${ic('plus')} شراء فسوح</button>` : ''}
     </div>`}
   </section>`;
@@ -8284,21 +8264,23 @@ function renderBDash() {
   $('#view').querySelectorAll('[data-netcl]').forEach(b => (b.onclick = () => openNetClientStmt(b.dataset.netcl)));
   if ($('#b-add-batch')) $('#b-add-batch').onclick = openBBatch;
   if ($('#b-add-sale')) $('#b-add-sale').onclick = () => openBSale();
-  if ($('#brk-quick-sell')) $('#brk-quick-sell').onclick = () => openBSale(slots[0] ? { ...slots[0], fromPermit: true } : { fromPermit: true });
-  if ($('#brk-sell-all')) $('#brk-sell-all').onclick = () => openBSale({ ...(slots[0] || {}), permits_qty: d.remQty, unit_cost: d.avgCost, fromPermit: true });
-  if ($('#brk-empty-buy')) $('#brk-empty-buy').onclick = openBBatch;
   if ($('#brk-empty-buy-2')) $('#brk-empty-buy-2').onclick = openBBatch;
-  $('#view').querySelectorAll('[data-bpermit]').forEach(btn => (btn.onclick = () => {
-    openBSale({
-      slotNo: Number(btn.dataset.bpermit || 1),
-      batchNo: Number(btn.dataset.bbatch || 0),
-      item_name: btn.dataset.bitem || '',
-      sizeTag: btn.dataset.bsize || '',
-      unit_cost: Number(btn.dataset.bcost || d.avgCost),
-      permits_qty: 1,
-      fromPermit: true
-    });
-  }));
+  if ($('#brk-serials')) $('#brk-serials').onclick = openPermitSerials;
+  if ($('#brk-quick-sell')) {
+    const syncSel = () => {
+      const n = f.sel.length, nos = named.filter(p => f.sel.includes(p.id)).map(p => num(p.serial));
+      $('#view').querySelectorAll('[data-pp]').forEach(b => { const on = f.sel.includes(b.dataset.pp); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      $('#brk-seltxt').innerHTML = n ? `مختار: <b>${nos.slice(0, 5).join('، ')}${n > 5 ? ` و${num(n - 5)} كمان` : ''}</b>` : named.length ? 'اضغط على الفسح عشان تختاره. ممكن تختار أكتر من واحد لنفس العميل.' : 'اضغط على الفسح عشان تبيعه';
+      $('#brk-quick-sell span').textContent = n > 1 ? `بيع المختار (${n})` : n ? 'بيع المختار' : 'بيع فسح';
+      if ($('#brk-all')) $('#brk-all').textContent = n === named.length ? 'إلغاء الاختيار' : 'اختيار الكل';
+    };
+    syncSel();
+    const sell = () => openBSale({ permitIds: f.sel.slice(), permits_qty: Math.max(1, f.sel.length), fromPermit: true });
+    $('#brk-quick-sell').onclick = sell;
+    if ($('#brk-all')) $('#brk-all').onclick = () => { f.sel = f.sel.length === named.length ? [] : named.map(p => p.id); syncSel(); };
+    $('#view').querySelectorAll('[data-pp]').forEach(b => (b.onclick = () => { const id = b.dataset.pp; f.sel = f.sel.includes(id) ? f.sel.filter(x => x !== id) : f.sel.concat(id); syncSel(); }));
+    $('#view').querySelectorAll('[data-ppnew]').forEach(b => (b.onclick = () => openBSale({ permits_qty: 1, fromPermit: true, noSerial: true })));
+  }
   if ($('#b-add-col')) $('#b-add-col').onclick = openBCollection;
   if ($('#b-add-pay')) $('#b-add-pay').onclick = openBPayment;
   $('#view').querySelectorAll('[data-bdel]').forEach(btn => (btn.onclick = async () => {
@@ -8318,6 +8300,8 @@ function openBBatch() {
       <label>عدد الفسوح *<input name="permits_qty" type="number" min="1" step="1" value="10" required></label>
       <label>سعر الفسح (شامل) *<input name="unit_cost" type="number" min="0.01" step="0.01" value="${d.avgCost}" required></label>
       <label>رقم الفاتورة / المرجع<input name="ref" placeholder="مثلاً: 5400"></label>
+      <label>أول رقم في تسلسل الفسوح<input name="serial_from" inputmode="numeric" dir="ltr" placeholder="مثلاً: 129343"></label>
+      <label>الصنف المكتوب على الورقة<input name="paper_item" value="${escA((d.B.permits.slice(-1)[0] || {}).item || '')}" placeholder="مثلاً: براق الخليج"></label>
       <label class="wide">ملاحظات<input name="notes"></label>
     </form>
     <div class="fbox" id="bb-preview" style="margin-top:10px;font-size:13px"></div>
@@ -8325,8 +8309,9 @@ function openBBatch() {
     <div class="foot"><button class="btn primary" id="bb-save">حفظ الدفعة والقيد</button><button class="btn ghost" data-close>إلغاء</button></div>`);
   const bbUpd = () => {
     const fm = $('#bb-f'), qty = Math.max(0, Number(fm.elements.permits_qty.value || 0)), uc = Math.max(0, Number(fm.elements.unit_cost.value || 0));
-    $('#bb-preview').innerHTML = `إجمالي تكلفة الدفعة: <b>${num(fmt(r2(qty * uc)))} ر.س</b> (${num(qty)} × ${num(fmt(uc))})`;
+    $('#bb-preview').innerHTML = `<div>إجمالي تكلفة الدفعة: <b>${num(fmt(r2(qty * uc)))} ر.س</b> (${num(qty)} × ${num(fmt(uc))})${serialPreview(fm.elements.serial_from.value, qty) ? `<br>${esc(serialPreview(fm.elements.serial_from.value, qty))}` : ''}</div>`;
   };
+  $('#bb-f').elements.serial_from.oninput = bbUpd;
   $('#bb-f').elements.permits_qty.oninput = bbUpd;
   $('#bb-f').elements.unit_cost.oninput = bbUpd;
   bbUpd();
@@ -8337,7 +8322,8 @@ function openBBatch() {
       await bMutate('save_broker_batch', { p_company_id: S.companyId, p_record: {
         date: fm.elements.date.value, supplier_name: fm.elements.supplier_name.value.trim(),
         item_name: fm.elements.item_name.value.trim(), permits_qty: Number(fm.elements.permits_qty.value),
-        unit_cost: Number(fm.elements.unit_cost.value), ref: fm.elements.ref.value.trim(), notes: fm.elements.notes.value.trim()
+        unit_cost: Number(fm.elements.unit_cost.value), ref: fm.elements.ref.value.trim(), notes: fm.elements.notes.value.trim(),
+        serial_from: fm.elements.serial_from.value.trim(), paper_item: fm.elements.paper_item.value.trim()
       } }, 'تم تسجيل دفعة الفسوح والقيد المحاسبي');
       closeSheet();
     } catch (e) { done(); fErr(e.message); }
@@ -8345,9 +8331,13 @@ function openBBatch() {
 }
 function openBSale(arg) {
   const prefill = (arg && typeof arg === 'object' && !(arg instanceof Event) && !arg.preventDefault && !arg.target) ? arg : {};
-  const d = brokerCalc(), cfg = brokerCfg(), defItem = prefill.item_name || cfg.defaultItem || 'فسح مواد';
+  const d = brokerCalc(), cfg = brokerCfg(), slots = brokerRemainingPermits(d), named = slots.filter(p => p.serial), noNo = slots.length - named.length;
+  let sel = prefill.noSerial ? [] : (prefill.permitIds || []).filter(id => named.some(p => p.id === id));
+  const first = named.find(p => sel.includes(p.id)) || (prefill.noSerial ? slots.find(p => !p.serial) : slots[0]) || {};
+  const mixed = new Set(slots.map(p => p.sizeTag || '20×40')).size > 1;   // مقاسين في الرصيد: تكلفة الدفعة نفسها، غير كده متوسط الدفاتر
+  const defItem = prefill.item_name || first.item_name || cfg.defaultItem || 'فسح مواد';
   const initQty = Math.min(Math.max(1, Number(prefill.permits_qty || 1)), Math.max(1, d.remQty || 1));
-  const initCost = Number(prefill.unit_cost || 0) > 0 ? r2(prefill.unit_cost) : d.avgCost;
+  const initCost = Number(prefill.unit_cost || 0) > 0 ? r2(prefill.unit_cost) : mixed && fN(first.unit_cost) > 0 ? r2(first.unit_cost) : d.avgCost;
   const hasHub = (S.db.supplierCards || []).some(c => c.data && c.data.vat_tracker);
   const hubName = hasHub ? brokerSalehName() : '';
   const rawCls = [...new Set((hasHub ? brokerNetworkData().clients.map(c => c.name) : [])
@@ -8370,14 +8360,13 @@ function openBSale(arg) {
     seenPreset.add(key);
     costPresets.push({ label, cost: c, item: item || '' });
   };
-  if (Number(prefill.unit_cost || 0) > 0) addPreset(`فسح #${prefill.slotNo || ''}`, initCost, defItem);
   addPreset('متوسط الرصيد', d.avgCost, '');
   d.B.batches.slice().reverse().forEach(b => addPreset(`${b.item_name || 'فسح'} (#${b.no})`, fN(b.unit_cost), b.item_name || ''));
-  const titleText = prefill.fromPermit
-    ? (prefill.slotNo && initQty === 1 ? `فسح #${num(prefill.slotNo)}${prefill.sizeTag ? ` (${esc(prefill.sizeTag)})` : ''} — هتتباع لمين؟` : 'تخصيص وبيع فسوح — هتتباع لمين؟')
-    : 'بيع فسوح';
+  const titleText = 'بيع فسوح';
   openSheet(`<h3>${titleText}</h3>
     <div class="sub" style="margin:-6px 0 10px">المتاح في الرصيد الآن: <b>${esc(brokerPermitCountLabel(d.remQty))}</b> (تكلفة الفسح ${num(fmt(initCost))} ر.س)</div>
+    ${named.length ? `<div style="margin-bottom:4px;font-size:12px;font-weight:700;color:var(--g-ink-2)">أرقام الفسوح اللي هتتباع:</div>
+    <div class="bs-nos">${named.map(p => `<button type="button" class="brk-cl-chip" data-bsno="${escA(p.id)}">${num(esc(p.serial))}</button>`).join('')}</div>` : ''}
     ${quickCls.length ? `<div style="margin-bottom:4px;font-size:12px;font-weight:700;color:var(--g-ink-2)">هتتباع لمين؟ اختر العميل بضغطة واحدة:</div>
     <div class="brk-cl-picks" id="bs-cl-picks">${quickCls.map(c => `<button type="button" class="brk-cl-chip" data-bsclient="${escA(c)}">${esc(c)}</button>`).join('')}<button type="button" class="brk-cl-chip" id="bs-cl-other">+ عميل جديد</button></div>` : ''}
     <form class="form" id="bs-f">
@@ -8404,7 +8393,7 @@ function openBSale(arg) {
     const advWarn = advMatch && advMatch.bal > 0.005 && mode !== 'آجل'
       ? `<div style="margin-top:6px;color:#b45309;font-weight:700">⚠ تنبيه: العميل لديه دفعة مقدمة مفتوحة (${num(fmt(advMatch.bal))} ر.س) — اختر «آجل على عميل» لقفل الدفعة المقدمة تلقائياً بدون ازدواج على ${esc(mode)}.</div>`
       : '';
-    $('#bs-preview').innerHTML = `التكلفة المحتسبة: <b>${num(fmt(costTot))} ر.س</b> (${num(qty)} × ${num(fmt(uc))}) · الربح المتوقع: <b style="color:${estProfit >= 0 ? '#15803d' : '#b91c1c'}">${num(fmt(estProfit))} ر.س</b>${advWarn}`;
+    $('#bs-preview').innerHTML = `<div>التكلفة المحتسبة: <b>${num(fmt(costTot))} ر.س</b> (${num(qty)} × ${num(fmt(uc))}) · الربح المتوقع: <b style="color:${estProfit >= 0 ? '#15803d' : '#b91c1c'}">${num(fmt(estProfit))} ر.س</b>${advWarn}</div>`;
   };
   $('#sheet').querySelectorAll('[data-bsclient]').forEach(ch => (ch.onclick = () => {
     const fm = $('#bs-f');
@@ -8428,9 +8417,18 @@ function openBSale(arg) {
     if (bt.dataset.bsitem) fm.elements.item_name.value = bt.dataset.bsitem;
     bsUpd();
   }));
+  const noChips = () => $('#sheet').querySelectorAll('[data-bsno]').forEach(c => c.classList.toggle('on', sel.includes(c.dataset.bsno)));
+  $('#sheet').querySelectorAll('[data-bsno]').forEach(c => (c.onclick = () => {
+    const id = c.dataset.bsno; sel = sel.includes(id) ? sel.filter(x => x !== id) : sel.concat(id);
+    if (sel.length) $('#bs-f').elements.permits_qty.value = sel.length;
+    noChips(); bsUpd();
+  }));
+  noChips();
   bsUpd();
   $('#bs-save').onclick = async () => {
     const fm = $('#bs-f'); if (!fm.reportValidity()) return;
+    const q = Number(fm.elements.permits_qty.value);
+    if (sel.length ? sel.length !== q : named.length && q > noNo) return fErr(sel.length ? `مختار ${sel.length} رقم والعدد ${q}. خلّي الاتنين زي بعض.` : 'اختار أرقام الفسوح اللي هتتباع من فوق.');
     const done = fBusy($('#bs-save'), 'جاري الحفظ…');
     try {
       await bMutate('save_broker_sale', { p_company_id: S.companyId, p_record: {
@@ -8438,6 +8436,7 @@ function openBSale(arg) {
         client_name: fm.elements.client_name.value.trim(), permits_qty: Number(fm.elements.permits_qty.value),
         total_amount: Number(fm.elements.total_amount.value), unit_cost: Number(fm.elements.unit_cost.value),
         item_name: fm.elements.item_name.value.trim(),
+        permit_ids: sel,
         inv_no: fm.elements.inv_no ? fm.elements.inv_no.value.trim() : '',
         link_saleh: fm.elements.link_saleh ? fm.elements.link_saleh.checked : false,
         notes: fm.elements.notes.value.trim()
