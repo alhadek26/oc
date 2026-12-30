@@ -1897,6 +1897,75 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   #print-root tr,#print-root .net,#print-root .signs,#print-root .keep,#print-root .r-strip,#print-root .r-note{break-inside:avoid;page-break-inside:avoid}
   #print-root h2,#print-root h3{break-after:avoid;page-break-after:avoid}
 }
+@media screen{
+
+/* ================= شكل رفوف: زجاج فاتح على خلفية رملية، أزرق، وشريط تنقل تحت ================= */
+:root:not([data-theme="dark"]){
+  --g-bg:#e6e5e2;--g-bg-grad:radial-gradient(900px 500px at 85% -5%,rgba(255,255,255,.9),transparent 60%),radial-gradient(700px 420px at 10% 105%,rgba(196,170,128,.55),transparent 65%),linear-gradient(180deg,#e9ecef 0%,#e3e3e0 42%,#d9cdb7 78%,#cdb895 100%);
+  --g-orb-1:transparent;--g-orb-2:transparent;--g-orb-3:transparent;
+  --g-surface:rgba(255,255,255,.62);--g-surface-strong:rgba(255,255,255,.92);--g-surface-soft:rgba(255,255,255,.62);--g-surface-hover:rgba(255,255,255,.95);
+  --g-border:rgba(255,255,255,.8);--g-border-strong:rgba(28,36,51,.12);--g-ink:#1c2433;--g-ink-2:#333c4e;--g-muted:#6b7385;--g-soft:#98a0b0;
+  --g-accent:#1f7ae0;--g-accent-2:#1667c2;--g-accent-soft:rgba(31,122,224,.12);--g-accent-border:rgba(31,122,224,.32);--g-focus:#1f7ae0;
+  --g-cta-bg:#1f7ae0;--g-cta-hover:#1667c2;--g-cta-shadow:0 6px 16px -6px rgba(31,122,224,.45);
+  --g-shadow:0 10px 30px rgba(31,41,64,.07);--g-shadow-lift:0 14px 34px rgba(31,41,64,.14);
+  --lime:#1f7ae0;--lime-deep:#1667c2;--blue:#1f7ae0;--green:#16a571;--orange:#ee6a3c;--r-card:20px;--r-ctrl:14px;
+}
+body{font-family:'Cairo',system-ui,sans-serif!important;padding:18px 16px 110px!important}
+.num,.sum .v,.card .v,.bigval,.em-kpi b,.tbl td{font-family:'Cairo',system-ui,sans-serif!important}
+.oc-shell{grid-template-columns:minmax(0,1fr) 60px!important;max-width:1320px!important;align-items:start}
+.oc-main{order:1;padding:18px!important;border-radius:30px;background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.65);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);box-shadow:0 10px 30px rgba(31,41,64,.10)}
+.oc-side{display:none!important}.oc-head .em-mbar,.oc-head .em-mnav{display:none!important}
+.oc-rail{order:2;display:flex!important;position:sticky;top:90px;flex-direction:column;gap:8px;padding:8px;width:60px;height:auto;border-radius:30px;background:rgba(255,255,255,.55)!important;border:1px solid var(--g-border)!important;box-shadow:var(--g-shadow)!important;backdrop-filter:blur(18px)}
+.oc-rail button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.75);display:grid;place-items:center;cursor:pointer;color:#3b4456;padding:0}
+.oc-rail button:hover{background:#fff}.oc-rail button.on{background:var(--g-accent);color:#fff}.oc-rail .sep{height:1px;background:rgba(0,0,0,.08);margin:4px 6px}
+.co-bar-wrap{display:none!important}
+.dock{display:flex!important;bottom:16px!important;gap:3px;padding:6px;background:rgba(255,255,255,.78)!important;border:1px solid var(--g-border)!important;box-shadow:0 12px 30px rgba(31,41,64,.18)!important;backdrop-filter:blur(18px);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock button{color:#3b4456!important;padding:8px 10px;font-size:12.5px}.dock button.on{background:#fff!important;color:var(--g-accent)!important;box-shadow:0 2px 8px rgba(0,0,0,.08)}.dock .plus{background:var(--g-accent)!important;color:#fff!important;width:40px;height:40px}
+.rf-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rf-chip{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 14px;border-radius:18px;background:rgba(255,255,255,.72);border:1px solid var(--g-border);box-shadow:0 4px 14px rgba(31,41,64,.05);color:var(--g-ink)}
+.rf-chip .t1{font-weight:700;font-size:13.5px;line-height:1.35}.rf-chip .t2{font-size:11.5px;color:var(--g-muted)}.rf-chip.date .t2{font-size:20px;font-weight:700;color:var(--g-ink)}
+.rf-chip.co{cursor:pointer;border:1px solid var(--g-border);text-align:right}.rf-chip.co .em-logo{background:#1c2433!important}
+.rf-chip.sky{background:linear-gradient(135deg,#d9e9fb,#c4dcf6)}.rf-chip.sky select{border:0!important;background:transparent!important;box-shadow:none!important;font-weight:700;min-width:150px;outline:none;height:auto!important}
+.rf-ib{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;position:relative;background:rgba(255,255,255,.72);border:1px solid var(--g-border);cursor:pointer;color:#3b4456}.rf-ib:hover{background:#fff}
+.rf-ib .em-badge{background:#ee6a3c!important}.rf-ava{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font-weight:700;background:linear-gradient(135deg,#fdf0c4,#f0e2b8);color:#6b5a24}
+.rf-hello h1{margin:14px 0 2px;font-size:26px;font-weight:700}.rf-hello p{margin:0 0 12px;color:var(--g-muted);font-size:13px}.rf-title{margin:14px 2px 10px;font-size:20px;font-weight:700;display:flex;gap:10px;align-items:center}.rf-title .em-sub{font-size:12px;font-weight:500}
+.rf-search{flex:1 1 150px;max-width:230px;position:relative}.rf-search label{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 14px;border-radius:16px;background:rgba(255,255,255,.72);border:1px solid var(--g-border)}.rf-search input{border:0!important;background:transparent!important;box-shadow:none!important;outline:none;width:100%;min-width:0;height:auto!important;padding:0!important}
+.tbl th{background:rgba(43,49,64,.93)!important;color:#fff!important;border:0!important}.tbl th:first-child{border-start-start-radius:12px}.tbl th:last-child{border-start-end-radius:12px}
+:root:not([data-theme="dark"]) .tbl tbody tr{background:rgba(255,255,255,.5)}:root:not([data-theme="dark"]) .tbl tbody tr:nth-child(even){background:rgba(255,255,255,.28)}:root:not([data-theme="dark"]) .tbl tbody tr:hover{background:#fff}
+:root:not([data-theme="dark"]) .tbl td{border-top:0;border-bottom:1px solid rgba(0,0,0,.06)}
+.seg button.on{background:#2b3140!important;color:#fff!important}
+@media(max-width:900px){.oc-shell{grid-template-columns:minmax(0,1fr)!important}.oc-rail{display:none!important}.oc-main{padding:12px!important;border-radius:22px}.dock button span{display:none}.rf-chip{min-height:46px;padding:5px 11px}.rf-ib,.rf-ava{width:44px;height:44px}.rf-search{max-width:none;flex-basis:100%}.rf-search label{min-height:44px}.rf-chip.sky{flex:1 1 100%}.rf-hello h1{font-size:21px}}
+@media(max-width:1180px) and (min-width:901px){.dock button:not(.on) span{display:none}}
+.tbl .tag{white-space:nowrap}
+
+/* القايمة كلها على الشمال مقفولة: أيقونات بس، والاسم يظهر لما تقف عليها. الشريط اللي تحت للموبايل بس */
+@media(min-width:901px){
+  body{padding-bottom:24px!important}.dock{display:none!important}
+  .oc-shell{grid-template-columns:minmax(0,1fr) 60px!important;gap:16px}
+  .oc-rail{top:18px;width:60px;gap:5px;padding:8px;border-radius:30px;overflow:visible!important;z-index:30;align-items:center}
+  .oc-rail button{--s:clamp(28px,calc((100vh - 72px)/var(--n,14) - 5px),42px);position:relative;width:var(--s);height:var(--s);flex:none}
+  .oc-rail button.add{background:#2b3140;color:#fff}.oc-rail button.add:hover{background:#1c2433}.oc-rail .sep{width:30px;margin:3px 0}
+  .oc-rail button span{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);padding:5px 12px;border-radius:10px;background:#2b3140;color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 6px 18px rgba(31,41,64,.22)}
+  .oc-rail button:hover span,.oc-rail button:focus-visible span{opacity:1}
+}
+@media(min-width:901px){.rf-top{gap:8px;flex-wrap:nowrap}.rf-top>*{flex:none}.rf-chip{padding:6px 12px;min-height:50px}.rf-ib,.rf-ava{width:44px;height:44px;border-radius:14px}.rf-chip.sky{flex:0 1 190px!important;min-width:120px}.rf-chip.sky select{min-width:0;width:100%}.rf-search{flex:1 1 90px!important;min-width:86px}.rf-search label{min-height:44px}.rf-chip.co .t1{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rf-top .spacer{display:none}}
+@media(min-width:901px) and (max-width:1280px){.rf-ava{display:none}.rf-chip.date .t1{display:none}.rf-chip{padding:6px 10px}}
+@media(min-width:901px) and (max-width:1080px){.rf-chip.date{display:none}}
+/* الوضع الغامق: نفس الشكل بس على زجاج غامق */
+:root[data-theme="dark"] .oc-main{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.08);box-shadow:none}
+:root[data-theme="dark"] .oc-rail,:root[data-theme="dark"] .dock{background:rgba(30,33,41,.88)!important;border-color:rgba(255,255,255,.1)!important}
+:root[data-theme="dark"] .rf-chip,:root[data-theme="dark"] .rf-ib,:root[data-theme="dark"] .rf-search label,:root[data-theme="dark"] .oc-rail button{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);color:#e9ebf0;box-shadow:none}
+:root[data-theme="dark"] .rf-ib:hover,:root[data-theme="dark"] .oc-rail button:hover{background:rgba(255,255,255,.15)}
+:root[data-theme="dark"] .rf-chip .t2{color:#a9b0be}:root[data-theme="dark"] .rf-chip.date .t2{color:#fff}
+:root[data-theme="dark"] .rf-chip.co .em-logo{background:#1f7ae0!important}
+:root[data-theme="dark"] .rf-chip.sky{background:rgba(31,122,224,.24);border-color:rgba(31,122,224,.45)}:root[data-theme="dark"] .rf-chip.sky select{color:#fff!important}:root[data-theme="dark"] .rf-chip.sky select option{background:#1e2129;color:#fff}
+:root[data-theme="dark"] .rf-search input{color:#fff!important}:root[data-theme="dark"] .rf-ava{background:#3a3420;color:#f0dfa5}
+:root[data-theme="dark"] .oc-rail .sep{background:rgba(255,255,255,.14)}
+:root[data-theme="dark"] .oc-rail button.on,:root[data-theme="dark"] .oc-rail button.add{background:#1f7ae0;color:#fff}
+:root[data-theme="dark"] .dock button{color:#d5d9e2!important}:root[data-theme="dark"] .dock button.on{background:rgba(255,255,255,.14)!important;color:#fff!important}
+#em-cos{background:#fff!important;backdrop-filter:none!important;z-index:60}:root[data-theme="dark"] #em-cos{background:#23262f!important}
+}
 </style>
 </head>
 <body>
@@ -2874,7 +2943,7 @@ const VIEWS = [
   ['custody', 'العهد', 'swap'],
   ['workers', 'العمال', 'users'],
   ['invoices', 'الفواتير', 'file'],
-  ['clients', 'العملاء', 'users'],
+  ['clients', 'العملاء', 'user'],
   ['vouchers', 'السندات', 'receipt'],
   ['journal', 'القيود', 'book'],
   ['accounts', 'الحسابات', 'tree'],
@@ -3077,39 +3146,25 @@ function renderShell(keepBar) {
   const crumb = (isFactory() && (S.view[0] === 'f' || S.role === 'staff') ? fTopSub() : `${S.project ? esc(S.project) : 'كل المشاريع'} · ${esc(CO())}`) + lockTag;
   const showPrj = !(S.role === 'staff' || (isFactory() && S.view[0] === 'f'));
   const navBtn = ([k, l, i]) => { const cnt = viewCount(k); return `<button class="es-item ${S.view === k ? 'on' : ''}" data-v="${k}">${ic(i)}<span>${l}</span>${cnt !== '' && !['journal', 'accounts', 'expenses', 'custody', 'workers', 'invoices', 'vouchers'].includes(k) ? `<i>${num(cnt)}</i>` : ''}</button>`; };
-  const brand = `<div class="em-pop-wrap">
-      <button class="em-brand" id="em-brand" aria-haspopup="true"><span class="em-logo">OC</span><span class="em-bn"><b>${esc(CO())}</b><small>${S.isSuperAdmin ? 'Opulent Crest' : esc(roleTxt)}</small></span>${S.companies.length > 1 || S.isSuperAdmin ? ic('chev', 'i em-caret') : ''}</button>
-      <div class="em-pop" id="em-cos" hidden>
-        <div class="em-pop-h">الشركات</div>
-        ${S.companies.map(c => `<button class="em-pop-i ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}"><span class="em-dot" style="background:${escA(accentOf(c.accent))}"></span><span>${esc(c.name)}</span>${c.kind === 'factory' ? '<small>مصنع</small>' : c.kind === 'broker' ? '<small>وساطة</small>' : ''}</button>`).join('')}
-        ${S.isSuperAdmin ? `<button class="em-pop-i add" id="em-newco">${ic('plus')}<span>شركة جديدة</span></button>` : ''}
-      </div></div>`;
-  $('#side').innerHTML = `<div class="es">
-    ${brand}
-    <div class="em-search es-search oc-search-wrap"><label>${ic('search')}<input id="side-q" placeholder="بحث سريع…" value="${escA(sqPrev)}" autocomplete="off"></label><div class="oc-qdrop" id="side-qdrop" hidden></div></div>
-    <div class="es-sec">مساحة العمل</div>
-    <nav class="es-nav">${visibleViews.map(navBtn).join('')}</nav>
-    <div class="spacer"></div>
-    ${isAdmin() ? `<nav class="es-nav">${navBtn(['settings', 'الإعدادات والشركة', 'gear'])}</nav>` : ''}
-    <div class="es-user"><span class="em-ava">${esc(initial(S.userName))}</span><div class="es-uinfo"><b>${esc(S.userName)}</b><span>${esc(roleTxt)}</span></div><button class="es-out" id="rail-out" title="تسجيل الخروج">${ic('out')}</button></div>
-  </div>`;
-  $('#topbar').innerHTML = `
-    <div class="em-mbar">${brand.replace('id="em-brand"', 'id="em-brand-m"').replace('id="em-cos"', 'id="em-cos-m"').replace('id="em-newco"', 'id="em-newco-m"')}
-      <div style="display:flex;gap:6px"><button type="button" class="em-ic oc-tbtn" id="m-theme" title="تبديل المظهر"></button><button class="em-ic" id="m-out" title="خروج">${ic('out')}</button></div></div>
-    <nav class="em-nav em-mnav">${navAll.map(([k, l]) => `<button class="${S.view === k ? 'on' : ''}" data-v="${k}">${l}</button>`).join('')}</nav>
-    <div class="em-head">
-      <div class="em-title"><h1>${vMeta[1]}</h1><div class="em-sub">${crumb}</div></div>
-      <div class="em-kpis" ${S.view === 'fleet' ? 'hidden' : ''}>${kpis.map(k => `<div class="em-kpi"><span>${esc(k.l)}</span><b>${num(k.v)}${k.b ? `<i class="${k.c}">${esc(k.b)}</i>` : ''}</b></div>`).join('')}</div>
-      <div class="oc-actions">
-        <div class="pill-select" ${showPrj ? '' : 'hidden'}>${ic('chart')}<select id="prj-select" aria-label="المشروع"><option value="">كل المشاريع</option>${prj.map(p => `<option ${p === S.project ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('')}</select></div>
-        <button type="button" class="em-ic oc-tbtn" id="btn-theme" title="تبديل المظهر (داكن / فاتح)"></button>
-        <button class="em-ic" id="btn-refresh" title="تحديث من الخادم">${ic('refresh')}</button>
-        <button class="em-ic" id="btn-due" title="المطلوب">${ic('bell')}${owed ? `<span class="em-badge">${owed}</span>` : ''}</button>
-        ${fcta ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${fcta[0]}</button>` : (isAdmin() && !(isFactory() && S.view[0] === 'f')) || (!isAdmin() && isBroker() && S.view === 'expenses') ? `<button class="cta-pill" id="btn-cta">${ic('plus')} ${S.view === 'fleet' ? 'إضافة معدة' : TABLES[S.view] ? TABLES[S.view].single + ' جديد' : S.view === 'journal' ? 'قيد جديد' : S.view === 'accounts' ? 'حساب جديد' : 'عملية جديدة'}</button>` : ''}
-      </div>
-    </div>`;
-
-  $('#dock').innerHTML = visibleViews.map(([k, l, i]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}">${ic(i)}<span>${l}</span></button>`).join('') +
+  const hh = new Date().getHours(), pct = Math.round(t.margin * 100);
+  const cos = `<div class="em-pop" id="em-cos" hidden><div class="em-pop-h">الشركات</div>${S.companies.map(c => `<button class="em-pop-i ${c.id === S.companyId ? 'on' : ''}" data-co="${escA(c.id)}"><span class="em-dot" style="background:${escA(accentOf(c.accent))}"></span><span>${esc(c.name)}</span>${c.kind === 'factory' ? '<small>مصنع</small>' : c.kind === 'broker' ? '<small>وساطة</small>' : ''}</button>`).join('')}${S.isSuperAdmin ? `<button class="em-pop-i add" id="em-newco">${ic('plus')}<span>شركة جديدة</span></button>` : ''}</div>`;
+  const many = S.companies.length > 1 || S.isSuperAdmin;
+  $('#side').innerHTML = '';
+  $('#topbar').innerHTML = `<div class="rf-top">
+      <div class="em-pop-wrap"><button class="rf-chip co" id="em-brand" aria-haspopup="true"><span class="em-logo">OC</span><span><span class="t1" style="display:block">${esc(CO())}</span><span class="t2">${many ? 'اضغط لتغيير الشركة' : esc(roleTxt)}</span></span>${many ? ic('chev', 'i em-caret') : ''}</button>${cos}</div>
+      ${isFactory() || isBroker() ? kpis.map(k => `<div class="rf-chip"><div><div class="t2">${esc(k.l)}</div><div class="t1">${num(k.v)}</div></div></div>`).join('') : `<div class="rf-chip"><svg width="40" height="40" viewBox="0 0 40 40">${ring(20, 20, 16, 4, t.margin, '#16a571')}<text x="20" y="24" text-anchor="middle" font-size="10" font-weight="700" font-family="Cairo" fill="currentColor">${pct}%</text></svg><div><div class="t1">هامش الربح</div><div class="t2">${t.profit >= 0 ? 'الشركة كسبانة' : 'الشركة خسرانة'}</div></div></div>`}
+      <div class="rf-chip date"><div class="t2">${num(dm(todayIso()))}</div><div class="t1">${new Date().toLocaleDateString('ar-EG', { weekday: 'long' })}</div></div>
+      <div class="rf-chip sky" ${showPrj ? '' : 'hidden'}>${ic('chart')}<select id="prj-select" aria-label="المشروع"><option value="">كل المشاريع</option>${prj.map(p => `<option ${p === S.project ? 'selected' : ''} value="${escA(p)}">${esc(p)}</option>`).join('')}</select></div>
+      <div class="rf-search oc-search-wrap"><label>${ic('search')}<input id="side-q" placeholder="بحث سريع…" value="${escA(sqPrev)}" autocomplete="off"></label><div class="oc-qdrop" id="side-qdrop" hidden></div></div>
+      <div class="spacer"></div>
+      <button type="button" class="rf-ib oc-tbtn" title="تبديل المظهر"></button><button class="rf-ib" id="btn-refresh" title="تحديث">${ic('refresh')}</button><button class="rf-ib" id="btn-due" title="المطلوب">${ic('bell')}${owed ? `<span class="em-badge">${owed}</span>` : ''}</button><div class="rf-ava" title="${escA(S.userName)}">${esc(initial(S.userName))}</div>
+    </div>
+    ${S.view === 'home' ? `<div class="rf-hello"><h1>${hh < 12 ? 'صباح الخير' : 'مساء الخير'} يا ${esc(S.userName)}</h1><p>${crumb} — صافي الربح ${num(fmt(t.profit))} ر.س، والضريبة ${vl < -0.005 ? 'دائن' : 'المطلوبة'} ${num(fmt(Math.abs(vl)))}${vq.q ? ' (' + esc(vq.q.label) + ')' : ''}</p></div>` : `<div class="rf-title"><span>${vMeta[1]}</span><span class="em-sub">${crumb}</span></div>`}`;
+  const canAdd = fcta || (isAdmin() && !(isFactory() && S.view[0] === 'f')) || (!isAdmin() && isBroker() && S.view === 'expenses');
+  const railBtn = ([k, l, i]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}" aria-label="${l}">${ic(i)}<span>${l}</span></button>`;
+  $('#rail').style.setProperty('--n', visibleViews.length + (canAdd ? 1 : 0) + (isAdmin() ? 1 : 0) + 1);
+  $('#rail').innerHTML = `${canAdd ? `<button class="add" id="btn-cta">${ic('plus')}<span>إضافة</span></button>` : ''}${visibleViews.map(railBtn).join('')}<div class="sep"></div>${isAdmin() ? railBtn(['settings', 'الإعدادات', 'gear']) : ''}<button id="rail-out" aria-label="خروج">${ic('out')}<span>خروج</span></button>`;
+  $('#dock').innerHTML = visibleViews.map(([k, l, i]) => `<button data-v="${k}" class="${S.view === k ? 'on' : ''}" title="${l}">${ic(i)}<span>${l}</span></button>`).join('') +
     (fcta || (isAdmin() && !(isFactory() && S.view[0] === 'f')) || (!isAdmin() && isBroker() && S.view === 'expenses') ? `<button class="plus" id="dock-plus" title="إضافة">${ic('plus')}</button>` : '');
 
   $('#rail').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
@@ -3126,7 +3181,7 @@ function renderShell(keepBar) {
   pop('#em-brand', '#em-cos'); pop('#em-brand-m', '#em-cos-m');
   document.querySelectorAll('#side [data-co], #topbar [data-co]').forEach(b => (b.onclick = () => { document.querySelectorAll('.em-pop').forEach(x => (x.hidden = true)); switchCompany(b.dataset.co); }));
   ['#em-newco', '#em-newco-m'].forEach(id => { if ($(id)) $(id).onclick = () => { document.querySelectorAll('.em-pop').forEach(x => (x.hidden = true)); openNewCompanyModal(); }; });
-  $('#m-out').onclick = logout;
+  if ($('#m-out')) $('#m-out').onclick = logout;
   if (!renderShell._doc) { renderShell._doc = true; document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('.em-pop-wrap')) document.querySelectorAll('.em-pop').forEach(x => (x.hidden = true)); }); }
   const onNav = $('.em-mnav .on'); if (onNav && onNav.offsetParent) { const n = $('.em-mnav'); n.scrollLeft = onNav.offsetLeft - (n.clientWidth - onNav.offsetWidth) / 2; }
   if (fcta) {
@@ -3329,8 +3384,8 @@ async function driveLoad() {
 function renderHome() {
   const t = totals(), ex = T('expenses'), cats = byCategory(ex), months = byMonth();
   const costTotal = r2(t.expGross + t.wk) || 1;
-  const ringColors = ['#f26b2a', '#60a5fa'];
-  const ringsData = [{ l: 'رواتب العمال', v: t.wk, c: '#14161a' }].concat(cats.slice(0, 2).map((c, i) => ({ l: c.k, v: c.g, c: ringColors[i] })));
+  const ringColors = ['#16a571', '#ee6a3c'];
+  const ringsData = [{ l: 'رواتب العمال', v: t.wk, c: '#1f7ae0' }].concat(cats.slice(0, 2).map((c, i) => ({ l: c.k, v: c.g, c: ringColors[i] })));
   if (ringsData.length < 2) ringsData.push({ l: 'مصروفات تشغيلية', v: 0, c: '#f26b2a' });
   if (ringsData.length < 3) ringsData.push({ l: 'مصروفات أخرى', v: 0, c: '#60a5fa' });
 
@@ -3363,7 +3418,7 @@ function renderHome() {
         <div><h3>صافي الربح</h3><div class="sub">${num(dmy(todayIso()))} · هامش ${num(Math.round(t.margin * 100) + '%')}</div></div>
         <div class="bigval">${num(fmt(t.profit))}<small>ر.س</small></div>
       </div>
-      <div class="panel">${bars([{ l: 'الأعمال', v: t.revNet, c: '#14161a' }, { l: 'التكلفة', v: t.costNet, c: '#94a3b8' }, { l: 'الضريبة', v: Math.max(vl, 0), c: '#ea580c' }, { l: 'الربح', v: t.profit, c: '#f26b2a' }])}</div>
+      <div class="panel">${bars([{ l: 'الأعمال', v: t.revNet, c: '#2b3140' }, { l: 'التكلفة', v: t.costNet, c: '#94a3b8' }, { l: 'الضريبة', v: Math.max(vl, 0), c: '#ea580c' }, { l: 'الربح', v: t.profit, c: '#16a571' }])}</div>
       <div class="lime-bar-row">
         <div class="lime-bar-top"><span>نسبة المصروفات للإيرادات</span><span>${num(costPct + '%')}</span></div>
         <div class="lime-track"><div class="lime-fill" style="width:${costPct}%"></div></div>
@@ -3409,7 +3464,7 @@ function renderHome() {
         </div>
         <div class="watch"><svg width="96" height="96" viewBox="0 0 96 96">
           ${Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI, f = vOut ? vIn / vOut : 0, on = i / 24 < f;
-            return `<line x1="${48 + 30 * Math.sin(a)}" y1="${48 - 30 * Math.cos(a)}" x2="${48 + 42 * Math.sin(a)}" y2="${48 - 42 * Math.cos(a)}" stroke="${on ? '#f26b2a' : '#3a404c'}" stroke-width="3" stroke-linecap="round"/>`; }).join('')}
+            return `<line x1="${48 + 30 * Math.sin(a)}" y1="${48 - 30 * Math.cos(a)}" x2="${48 + 42 * Math.sin(a)}" y2="${48 - 42 * Math.cos(a)}" stroke="${on ? '#8be28f' : '#3f8f46'}" stroke-width="3" stroke-linecap="round"/>`; }).join('')}
           <text x="48" y="45" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Cairo">${vl < -0.005 ? 'دائن' : 'مطلوب'}</text>
           <text x="48" y="60" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Cairo">${(Math.abs(vl) / 1000).toFixed(1)}k</text></svg></div>
       </div>
