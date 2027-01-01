@@ -2394,6 +2394,12 @@ async function apiCall(req) {
     validateJournalLines(req.entry.lines);
     req.entry = Object.assign({}, req.entry, { requestKey: operationKey(companyId, 'saveEntry', req.entry) });
   }
+  if (req.action === 'editManualVoucher') {
+    if (!isAdmin() || !['قبض', 'صرف'].includes(req.entry.kind)) throw new Error('غير مصرح لك بتعديل هذا السند');
+    if (!String(req.entry.reason || '').trim()) throw new Error('اكتب سبب التعديل');
+    validateJournalLines(req.entry.lines);
+    req.entry = Object.assign({}, req.entry, { requestKey: operationKey(companyId, 'editManualVoucher', req.entry) });
+  }
   if (['delete', 'deleteEntry', 'removeMember'].includes(req.action) && !isOwnerAdmin()) throw new Error('الحذف لصاحب المنصة بس');
   if (req.action === 'reverseEntry' && !String(req.reason || '').trim()) throw new Error('اكتب سبب القيد العكسي');
   if (req.action === 'delete') {
@@ -2406,10 +2412,11 @@ async function apiCall(req) {
   try {
     const result = await _apiCall(req, companyId);
     if (mutating && S.companyId !== companyId) throw new Error('تمت العملية للشركة الأصلية؛ حدّث بياناتها قبل إعادة المحاولة');
-    const confirmed = ['saveEntry', 'reverseEntry'].includes(req.action) ? postingRows(result) : result;
+    const confirmed = ['saveEntry', 'editManualVoucher', 'reverseEntry'].includes(req.action) ? postingRows(result) : result;
     if (req.action === 'save' && (!confirmed || !confirmed.id)) throw new Error('تعذر تأكيد نتيجة الحفظ؛ حدّث البيانات قبل إعادة المحاولة');
     if (req.action === 'save') forgetOperationKey(companyId, 'save:' + req.table, req.record);
     if (req.action === 'saveEntry') forgetOperationKey(companyId, 'saveEntry', req.entry);
+    if (req.action === 'editManualVoucher') forgetOperationKey(companyId, 'editManualVoucher', req.entry);
     if (req.action === 'delete') forgetOperationKey(companyId, 'delete:' + req.table, { id: req.id, expectedVersion: req.expectedVersion });
     return confirmed;
   } finally { if (mutating) { _mutatingRequests--; LIVE.lastLocal = Date.now(); } }
@@ -2457,8 +2464,8 @@ async function _apiCall(req, companyId) {
     return true;
   }
 
-  if (act === 'saveEntry') {
-    const { data, error } = await sb.rpc('save_journal_entry', { p_company_id: companyId, p_entry: req.entry });
+  if (act === 'saveEntry' || act === 'editManualVoucher') {
+    const { data, error } = await sb.rpc(act === 'editManualVoucher' ? 'edit_manual_voucher' : 'save_journal_entry', { p_company_id: companyId, p_entry: req.entry });
     if (error) throw dbError(error, 'حصل خطأ في حفظ القيد');
     return (data || []).map(r => Object.assign({}, r, {
       no: Number(r.no), debit: Number(r.debit || 0), credit: Number(r.credit || 0),
@@ -5218,9 +5225,96 @@ function renderVouchers() {
   }));
 }
 
+function canEditManualVoucher(e) {
+  if (!isAdmin() || !e || !/^j_[0-9a-f]{8,32}$/.test(e.id) || !['قبض', 'صرف'].includes(e.kind)) return false;
+  const rows = (S.db.journal || []).filter(l => l.entry === e.id);
+  return rows.length === 2 && !['collections', 'payments', 'sales', 'batches'].some(k => ((S.db.broker || {})[k] || []).some(r => r.journal_entry_id === e.id));
+}
+// حقول معاينة فقط: الرصيد الحالي من GL كامل، والتقدير يستبدل أثر القيد القديم في مصفوفة محلية.
+function wirePaymentBalances(form, config) {
+  const panel = $('#payment-balances'), companyId = S.companyId;
+  if (!panel || !form) return () => {};
+  const value = n => form.elements[n] ? form.elements[n].value.trim() : '';
+  const specialHub = name => ['مؤسسة صالح الحربي', 'شركة صالح'].includes(name);
+  const renderBalances = () => {
+    if (S.companyId !== companyId) { panel.textContent = 'تغيّرت الشركة؛ أعد فتح السند لعرض أرصدتها.'; return; }
+    if (!AX || !S.db) { panel.textContent = 'الأرصدة غير متاحة حتى تحميل دليل الحسابات.'; return; }
+    const actual = glLines(''), baseline = config.entryId ? actual.filter(l => l.key !== config.entryId) : actual;
+    const current = rollup(actual), before = rollup(baseline), cfg = brokerCfg();
+    const balance = (R, lines, code) => r2(R.by[code] ? R.by[code].cl : lines.reduce((n, l) => n + (l.a === code ? Number(l.v) || 0 : 0), 0));
+    const rows = new Map(), projected = [], notes = [];
+    const add = (code, label, creditor = false) => {
+      if (!code) return;
+      const row = rows.get(code);
+      if (row) { if (!row.labels.includes(label)) row.labels.push(label); return; }
+      const account = AX.byCode[code], type = account && account.type;
+      rows.set(code, { code, labels: [label], sign: ['خصوم', 'التزامات', 'حقوق ملكية', 'إيرادات'].includes(type) || (!type && creditor) ? -1 : 1 });
+    };
+    const cash = AX.byLink['sys:cash'] || '1111', bank = AX.byLink['sys:bank'] || '1112';
+    const hub = cfg.hubAccountCode || '1134', hubName = cfg.hubName || 'صالح / الوسيط';
+    const amount = Number(value('amount')), hasAmount = Number.isFinite(amount) && amount > 0;
+    const amt = hasAmount ? r2(amount) : 0;
+    let valid = hasAmount, party = '', money = '';
+    if (config.mode === 'manual') {
+      party = acctFromInput(value('party')); money = value('money');
+      if (!AX.byCode[party] || !isLeaf(party)) { party = ''; valid = false; notes.push('اختر حساب جهة فرعيًا لعرض أثر السند.'); }
+      if (party) add(party, 'الجهة / الحساب – ' + acctName(party));
+      add(money, (config.kind === 'قبض' ? 'وجهة القبض – ' : 'مصدر الصرف – ') + acctName(money));
+      if (party && money) {
+        const rec = config.kind === 'قبض';
+        projected.push({ a: party, v: rec ? -amt : amt }, { a: money, v: rec ? amt : -amt });
+      } else valid = false;
+    } else if (config.mode === 'collection') {
+      const name = value('client_name'), destination = value('destination');
+      party = specialHub(name) ? '1134' : (AX.byLink['client:' + name] || '__client:' + name);
+      money = ['الصندوق', 'كاش'].includes(destination) ? '1111' : specialHub(destination) ? '1134' : '1112';
+      if (name) add(party, 'محصّل من – ' + name); else { valid = false; notes.push('اختر العميل أو جهة التحصيل.'); }
+      add(money, 'وجهة القبض – ' + acctName(money));
+      const settled = r2(Math.min(amt, Math.max(0, balance(before, baseline, party))));
+      const advance = r2(amt - settled), advanceCode = AX.byLink['client_advance:' + name] || '__advance:' + name;
+      projected.push({ a: money, v: amt }, { a: party, v: -settled }, { a: advanceCode, v: -advance });
+      if (name && (advance > 0 || AX.byCode[advanceCode])) add(advanceCode, 'دفعات مقدمة – ' + name, true);
+      if (hasAmount && name) notes.push('تسوية المديونية: ' + fmt(settled) + '؛ دفعة مقدمة: ' + fmt(advance) + '. التقسيم تقديري وخاضع لتحقق قاعدة البيانات عند الحفظ.');
+      if (name && !AX.byCode[party]) notes.push('حساب العميل الجديد يبدأ من صفر؛ يُنشأ الحساب عند الحفظ فقط.');
+    } else if (config.mode === 'payment') {
+      const name = value('supplier_name'), source = value('source');
+      const supplier = AX.list.find(a => a.name === name);
+      party = AX.byLink['supplier:' + name] || (supplier && supplier.code) || '2112';
+      money = ['الصندوق', 'كاش'].includes(source) ? '1111' : ['البنك', 'تحويل بنكي'].includes(source) ? '1112' : specialHub(source) ? '1134' : '3211';
+      add(party, 'المورد – ' + (name || acctName(party)), true);
+      add(money, 'مصدر الصرف – ' + acctName(money));
+      projected.push({ a: party, v: amt }, { a: money, v: -amt });
+      if (!name) { valid = false; notes.push('اكتب اسم المورد.'); }
+    }
+    add(cash, 'الخزنة / الصندوق – ' + acctName(cash));
+    add(bank, 'البنك – ' + acctName(bank));
+    if (AX.byCode[hub]) add(hub, 'حساب صالح / الوسيط – ' + hubName);
+    if (config.entryId) actual.filter(l => l.key === config.entryId).forEach(l => {
+      if (!rows.has(l.a)) add(l.a, 'الحساب السابق – ' + acctName(l.a));
+    });
+    if (party && party === money) { valid = false; notes.push('الجهة والمصدر / الوجهة هما نفس الحساب؛ اختر حسابًا آخر قبل الحفظ.'); }
+    if (!hasAmount) notes.push('أدخل مبلغًا موجبًا لعرض الرصيد بعد الحفظ.');
+    const estimatedLines = baseline.concat(projected), after = rollup(estimatedLines);
+    panel.innerHTML = `<strong>معاينة الأرصدة</strong><div class="tbl-wrap"><table class="tbl" style="min-width:0"><thead><tr><th>الجهة / الحساب</th><th class="n">الرصيد الحالي</th><th class="n">بعد الحفظ (تقديري)</th></tr></thead><tbody>${[...rows.values()].map(row => {
+      const now = r2(row.sign * balance(current, actual, row.code)), next = valid ? r2(row.sign * balance(after, estimatedLines, row.code)) : null;
+      const type = (AX.byCode[row.code] || {}).type;
+      const nature = row.sign < 0 ? (row.labels[0].startsWith('المورد') ? 'مستحق للمورد' : 'رصيد دائن') + ' (دائن − مدين)' : 'رصيد مدين (مدين − دائن)';
+      return `<tr data-balance-code="${escA(row.code)}" data-current="${now}" data-expected="${next === null ? '' : next}" style="cursor:default"><td>${esc(row.labels.join(' · '))}${AX.byCode[row.code] ? ' (' + esc(row.code) + ')' : ''}<span class="small">${esc(nature)}${type ? ' · ' + esc(type) : ''}</span></td><td class="n">${num(fmt(now))}</td><td class="n">${next === null ? '—' : num(fmt(next))}</td></tr>`;
+    }).join('')}</tbody></table></div><div class="muted" style="font-size:11px;margin-top:8px">${notes.map(esc).join('<br>')}${notes.length ? '<br>' : ''}الأرصدة على مستوى الشركة. هذه المعاينة لا تغيّر البيانات؛ الرصيد النهائي بعد الحفظ والتحقق.</div>`;
+  };
+  const update = () => {
+    try { renderBalances(); }
+    catch (_) { panel.textContent = 'تعذّر عرض معاينة الأرصدة؛ أعد تحميل البيانات. المعاينة لا تؤثر على حفظ السند.'; }
+  };
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  update();
+  return update;
+}
 function openVForm(kind, e) {
-  if (e && !isOwnerAdmin()) return viewEntry(e);
+  if (e && !canEditManualVoucher(e)) return viewEntry(e);
   if (!isAdmin()) return;
+  const companyId = S.companyId, expectedLineIds = e ? (S.db.journal || []).filter(l => l.entry === e.id).map(l => l.id).sort() : [];
   const K = VK[kind], rec = kind === 'قبض', isNew = !e, prjs = S.db.settings.projects || [];
   let cur = { date: todayIso(), project: S.project || prjs[0] || '', desc: '', ref: '', amount: '', party: '', name: '', money: linkCode('sys:bank') };
   if (!e && arguments[2]) Object.assign(cur, arguments[2]);
@@ -5237,8 +5331,10 @@ function openVForm(kind, e) {
       <label class="wide">وذلك عن *<input name="desc" value="${escA(cur.desc)}" placeholder="${rec ? 'مثلاً: دفعة من مستخلص' : 'مثلاً: إيجار المكتب'}"></label>
       <label>طريقة الدفع / رقم الشيك أو التحويل<input name="ref" value="${escA(cur.ref)}"></label>
       <label>المشروع<select name="project"><option value="">عام – من غير مشروع</option>${options(prjs, cur.project)}</select></label>
+      ${isNew ? '' : '<label class="wide">سبب التعديل *<input name="reason" required placeholder="اكتب سبب تصحيح السند"></label>'}
     </form>
     <datalist id="acct-dl"></datalist>
+    <section class="panel" id="payment-balances" aria-label="معاينة الأرصدة" aria-live="polite" style="margin-top:12px"></section>
     <div class="words" id="v-words" style="margin-top:12px;background:rgba(241,244,248,.95);border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;min-height:20px"></div>
     <button type="button" class="linkbtn" id="na-toggle">${ic('plus')} الحساب مش موجود؟ ضيفه للشجرة من هنا</button>
     <div class="newacct" id="na-box" hidden></div>
@@ -5259,6 +5355,7 @@ function openVForm(kind, e) {
   el('party').addEventListener('change', checkParty); el('party').addEventListener('blur', checkParty);
   const upWords = () => { const v = r2(el('amount').value); $('#v-words').textContent = v > 0 ? tafqeet(v) : ''; };
   el('amount').addEventListener('input', upWords); upWords(); if (cur.party) checkParty();
+  const upBalances = wirePaymentBalances(form, { mode: 'manual', kind, entryId: e && e.id });
   form.addEventListener('input', () => (err.textContent = ''));
   const naBox = $('#na-box');
   $('#na-toggle').onclick = () => {
@@ -5267,12 +5364,14 @@ function openVForm(kind, e) {
     naBox.innerHTML = `<b style="font-size:13px">حساب جديد في شجرة الحسابات</b><div style="margin-top:10px">${F.html}</div><div class="err" id="na-err"></div>
       <div class="foot"><button type="button" class="btn primary" id="na-save">ضيف الحساب</button><button type="button" class="btn ghost" id="na-cancel">إلغاء</button></div>`;
     $('#na-cancel').onclick = () => (naBox.hidden = true);
-    wireAcctForm(naBox, a, true, $('#na-save'), $('#na-err'), saved => { fillDl(); el('party').value = acctLabel(saved.code); checkParty(); naBox.hidden = true; toast(`اتضاف حساب ${saved.code} – ${saved.name}`); });
+    wireAcctForm(naBox, a, true, $('#na-save'), $('#na-err'), saved => { fillDl(); el('party').value = acctLabel(saved.code); checkParty(); upBalances(); naBox.hidden = true; toast(`اتضاف حساب ${saved.code} – ${saved.name}`); });
     naBox.querySelector('[name=name]').focus();
   };
   const save = async print => {
     err.textContent = '';
     const amt = Number(el('amount').value), party = checkParty(), money = el('money').value, desc = el('desc').value.trim(), name = el('name').value.trim();
+    if (S.companyId !== companyId) return (err.textContent = 'الشركة اتغيّرت؛ اقفل النموذج وافتحه من الشركة المطلوبة');
+    if (!isNew && !el('reason').value.trim()) return (err.textContent = 'اكتب سبب التعديل');
     if (!el('date').value) return (err.textContent = 'اكتب التاريخ');
     try { journalCents(amt); } catch (x) { err.textContent = x.message; return; }
     if (!(amt > 0)) return (err.textContent = 'اكتب المبلغ');
@@ -5282,7 +5381,7 @@ function openVForm(kind, e) {
     const pl = { account: party, debit: rec ? 0 : amt, credit: rec ? amt : 0, memo: name }, ml = { account: money, debit: rec ? amt : 0, credit: rec ? 0 : amt, memo: rec ? 'قبض' : 'صرف' };
     const btns = $('#sheet .foot').querySelectorAll('button'); btns.forEach(b => (b.disabled = true));
     try {
-      const saved = await apiCall({ action: 'saveEntry', entry: { id: isNew ? '' : e.id, kind, date: el('date').value, project: el('project').value, desc, ref: el('ref').value.trim(), lines: rec ? [ml, pl] : [pl, ml] } });
+      const saved = await apiCall({ action: isNew ? 'saveEntry' : 'editManualVoucher', entry: { id: isNew ? '' : e.id, kind, date: el('date').value, project: el('project').value, desc, ref: el('ref').value.trim(), lines: rec ? [ml, pl] : [pl, ml], ...(isNew ? {} : { reason: el('reason').value.trim(), expectedLineIds }) } });
       const eid = saved[0].entry;
       S.db.journal = (S.db.journal || []).filter(l => l.entry !== eid).concat(saved);
       closeSheet(); render(true);
@@ -7581,6 +7680,7 @@ function renderFPay() {
 async function openFPayment(id) {
   const p = FD().payments.find(x => x.id === id); if (!p) return;
   const c = fCust(p.customer_id) || {}, canReview = ['admin', 'accountant'].includes(fRole());
+  const companyId = S.companyId;
   openSheet(`<h3>تحويل رقم ${num(p.no)} ${stTag(ST_PAY, p.status)}</h3>
     <div class="fdl"><div><span>العميل</span><b>${esc(c.company_name || '—')} <span class="ltr muted">${esc(c.code || '')}</span></b></div><div><span>المبلغ</span><b>${num(fmt(p.amount))} ر.س</b></div>
       <div><span>تاريخ التحويل</span><b>${num(dmy(p.payment_date))}</b></div><div><span>رقم العملية</span><b class="ltr">${esc(p.reference_no || '—')}</b></div>
@@ -7589,18 +7689,20 @@ async function openFPayment(id) {
     <div class="freceipt" id="fp-rc">${p.receipt_path ? 'جاري تحميل صورة التحويل…' : 'العميل ما رفعش صورة'}</div>
     ${p.status === 'pending' && canReview ? `<form class="form" id="fp-rj" style="margin-top:10px"><label class="wide">سبب الرفض (لو هترفض)<input name="r" placeholder="مثلاً: المبلغ مش واصل الحساب"></label></form>` : ''}
     <div class="err" id="form-err"></div>
-    <div class="foot">${p.status === 'pending' && canReview ? `<button class="btn green" id="fp-ok">${ic('check')} اعتماد</button><button class="btn danger" id="fp-no">رفض</button>` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
+    <div class="foot">${p.status === 'pending' && canReview ? `<button class="btn green" id="fp-ok">${ic('check')} اعتماد</button><button class="btn danger" id="fp-no">رفض</button><button class="btn ghost" id="fp-edit">تعديل التحويل</button>` : ''}<div class="spacer"></div><button class="btn ghost" data-close>إغلاق</button></div>`, 'wide');
   const review = async (decision, btn) => {
+    if (S.companyId !== companyId) return fErr('الشركة اتغيّرت؛ أعد فتح التحويل من المصنع المطلوب');
     const reason = decision === 'rejected' ? ($('#fp-rj').elements.r.value.trim()) : '';
     if (decision === 'rejected' && !reason) return fErr('اكتب سبب الرفض عشان العميل يشوفه');
-    const reviewButtons = [$('#fp-ok'), $('#fp-no')].filter(Boolean);
+    const reviewButtons = [$('#fp-ok'), $('#fp-no'), $('#fp-edit')].filter(Boolean);
     reviewButtons.forEach(b => (b.disabled = true));
     const done = fBusy(btn);
-    try { await fMutate('review_factory_payment', { p_company_id: S.companyId, p_payment_id: p.id, p_decision: decision, p_reject_reason: reason }, decision === 'approved' ? 'اتعتمد التحويل واتسجل القيد' : 'اترفض التحويل'); closeSheet(); }
+    try { await fMutate('review_factory_payment_versioned', { p_company_id: companyId, p_payment_id: p.id, p_decision: decision, p_reject_reason: reason, p_expected_version: p.edit_version || 1 }, decision === 'approved' ? 'اتعتمد التحويل واتسجل القيد' : 'اترفض التحويل'); closeSheet(); }
     catch (e) { done(); reviewButtons.forEach(b => (b.disabled = false)); fErr(e.message); }
   };
   if ($('#fp-ok')) $('#fp-ok').onclick = () => review('approved', $('#fp-ok'));
   if ($('#fp-no')) $('#fp-no').onclick = () => review('rejected', $('#fp-no'));
+  if ($('#fp-edit')) $('#fp-edit').onclick = () => openFPaymentEdit(p);
   if (p.receipt_path) {
     try {
       const { data, error } = await sb.storage.from('factory-receipts').createSignedUrl(p.receipt_path, 600);
@@ -7609,6 +7711,30 @@ async function openFPayment(id) {
       box.innerHTML = /\.pdf$/i.test(p.receipt_path) ? `<a class="btn dark" href="${escA(data.signedUrl)}" target="_blank" rel="noopener">${ic('file')} افتح ملف الـ PDF</a>` : `<a href="${escA(data.signedUrl)}" target="_blank" rel="noopener"><img src="${escA(data.signedUrl)}" alt="صورة التحويل"></a>`;
     } catch (e) { const box = $('#fp-rc'); if (box) box.textContent = 'تعذر فتح الصورة: ' + e.message; }
   }
+}
+function openFPaymentEdit(p) {
+  if (!p || p.status !== 'pending' || !['admin', 'accountant'].includes(fRole())) return;
+  const companyId = S.companyId, customers = FD().customers.filter(c => c.status === 'approved' || c.id === p.customer_id);
+  openSheet(`<h3>تعديل تحويل رقم ${num(p.no)}</h3><div class="sub">التعديل متاح قبل المراجعة فقط، ويحفظ القيم القديمة والجديدة وسبب التعديل. لا يغيّر تحويلًا معتمدًا.</div>
+    <form class="form" id="fp-edit-form">
+      <label>العميل *<select name="customer_id" required>${customers.map(c => `<option value="${escA(c.id)}" ${c.id === p.customer_id ? 'selected' : ''}>${esc(c.company_name)}</option>`).join('')}</select></label>
+      <label>تاريخ التحويل *<input type="date" name="payment_date" value="${escA(p.payment_date)}" required></label>
+      <label>المبلغ *<input type="number" name="amount" min="0.01" step="0.01" value="${Number(p.amount)}" required></label>
+      <label>رقم العملية<input name="reference_no" value="${escA(p.reference_no || '')}"></label>
+      <label class="wide">ملاحظات<input name="notes" value="${escA(p.notes || '')}"></label>
+      <label class="wide">سبب التعديل *<input name="reason" required></label>
+    </form><div class="err" id="form-err"></div><div class="foot"><button class="btn primary" id="fp-edit-save">حفظ التعديل</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  $('#fp-edit-save').onclick = async () => {
+    const fm = $('#fp-edit-form'); if (!fm.reportValidity()) return;
+    if (S.companyId !== companyId) return fErr('الشركة اتغيّرت؛ أعد فتح النموذج من المصنع المطلوب');
+    if (!fm.elements.reason.value.trim()) return fErr('اكتب سبب التعديل');
+    const p_record = { id: p.id, expectedVersion: p.edit_version || 1, customer_id: fm.elements.customer_id.value, payment_date: fm.elements.payment_date.value,
+      amount: Number(fm.elements.amount.value), reference_no: fm.elements.reference_no.value.trim(), notes: fm.elements.notes.value.trim(), reason: fm.elements.reason.value.trim() };
+    p_record.requestKey = operationKey(companyId, 'edit_factory_payment', p_record);
+    const done = fBusy($('#fp-edit-save'), 'جاري حفظ التعديل…');
+    try { await fMutate('edit_factory_payment', { p_company_id: companyId, p_record }, 'تم تعديل التحويل المعلق وتسجيل سبب التعديل'); closeSheet(); }
+    catch (e) { done(); fErr(e.message); }
+  };
 }
 function fFileExt(f) { return ((f && f.name ? f.name.split('.').pop() : '') || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '') || 'pdf'; }
 async function fOpenFile(path) {
@@ -8151,6 +8277,7 @@ function renderBDash() {
   </section>`;
 
   const delBtn = (tbl, id) => adm && isOwnerAdmin() ? `<button class="btn ghost" style="min-height:28px;padding:3px 9px;color:#b91c1c" data-bdel="${tbl}" data-bid="${escA(id)}">حذف</button>` : '';
+  const editBtn = (tbl, id) => canOp ? `<button class="btn ghost" style="min-height:28px;padding:3px 9px" data-bedit="${tbl}" data-bid="${escA(id)}">تعديل</button>` : '';
   let tabBody = '';
   if (f.tab === 'net') {
     tabBody = renderBNetHtml(d, f);
@@ -8215,7 +8342,7 @@ function renderBDash() {
       ['إلى حساب', r => esc(r.destination)],
       ['المبلغ', r => `<b>${num(fmt(r.amount))}</b>`, 'n'],
       ['ملاحظات', r => esc(r.notes || '—')],
-      ['', r => delBtn('broker_collections', r.id), 'c']
+      ['', r => editBtn('broker_collections', r.id) + delBtn('broker_collections', r.id), 'c']
     ], B.collections.slice().reverse(), '', 'لا توجد تحصيلات مسجلة');
   } else if (f.tab === 'pays') {
     tabBody = fTable([
@@ -8225,7 +8352,7 @@ function renderBDash() {
       ['مصدر السداد', r => esc(r.source)],
       ['المبلغ', r => `<b>${num(fmt(r.amount))}</b>`, 'n'],
       ['البيان / رقم السند', r => esc(r.notes || '—')],
-      ['', r => delBtn('broker_payments', r.id), 'c']
+      ['', r => editBtn('broker_payments', r.id) + delBtn('broker_payments', r.id), 'c']
     ], B.payments.slice().reverse(), '', 'لا توجد سدادات');
   }
 
@@ -8281,8 +8408,16 @@ function renderBDash() {
     $('#view').querySelectorAll('[data-pp]').forEach(b => (b.onclick = () => { const id = b.dataset.pp; f.sel = f.sel.includes(id) ? f.sel.filter(x => x !== id) : f.sel.concat(id); syncSel(); }));
     $('#view').querySelectorAll('[data-ppnew]').forEach(b => (b.onclick = () => openBSale({ permits_qty: 1, fromPermit: true, noSerial: true })));
   }
-  if ($('#b-add-col')) $('#b-add-col').onclick = openBCollection;
-  if ($('#b-add-pay')) $('#b-add-pay').onclick = openBPayment;
+  if ($('#b-add-col')) $('#b-add-col').onclick = () => openBCollection();
+  if ($('#b-add-pay')) $('#b-add-pay').onclick = () => openBPayment();
+  $('#view').querySelectorAll('[data-bedit]').forEach(btn => (btn.onclick = () => {
+    if (!canBrokerOp()) return;
+    const isCollection = btn.dataset.bedit === 'broker_collections';
+    if (!isCollection && btn.dataset.bedit !== 'broker_payments') return;
+    const record = (BD()[isCollection ? 'collections' : 'payments'] || []).find(r => r.id === btn.dataset.bid);
+    if (!record) return toast('الحركة غير موجودة؛ حدّث بيانات الشركة');
+    if (isCollection) openBCollection(record); else openBPayment(record);
+  }));
   $('#view').querySelectorAll('[data-bdel]').forEach(btn => (btn.onclick = async () => {
     if (!confirm('متأكد من حذف الحركة والقيد المرتبط بيها؟')) return;
     const done = fBusy(btn, '…');
@@ -8445,56 +8580,102 @@ function openBSale(arg) {
     } catch (e) { done(); fErr(e.message); }
   };
 }
-function openBCollection() {
-  const d = brokerCalc(), hubN = d.hubName;
-  const opts = (hubN ? [hubN] : []).concat(d.clientAccts.map(c => c.name));
-  openSheet(`<h3>تحصيل مبلغ (من عميل أو ${esc(hubN || 'الوسيط')})</h3>
+function bRecordRef(record) {
+  if (!record) return '';
+  if (record.ref != null && record.ref !== '') return record.ref;
+  const line = record.journal_entry_id && (S.db.journal || []).find(l => l.entry === record.journal_entry_id && l.ref);
+  return line ? line.ref : '';
+}
+function bSelectOptions(list, value) {
+  const opts = list.slice();
+  if (value != null && !opts.some(([v]) => v === value)) opts.unshift([value, value]);
+  return opts.map(([v, label]) => `<option value="${escA(v)}"${v === value ? ' selected' : ''}>${esc(label)}</option>`).join('');
+}
+function openBCollection(oldRecord) {
+  if (!canBrokerOp()) return toast('ليس لديك صلاحية لتسجيل أو تعديل حركات الوسيط');
+  const companyId = S.companyId, record = oldRecord && oldRecord.id ? Object.assign({}, oldRecord) : null;
+  const d = brokerCalc(), hubN = d.hubName, editing = !!record, r = record || {};
+  const opts = [...new Set((hubN ? [hubN] : []).concat(d.clientAccts.map(c => c.name), (S.db.settings || {}).clients || [], r.client_name || []).filter(Boolean))];
+  openSheet(`<h3>${editing ? 'تعديل سند القبض' : `تحصيل مبلغ (من عميل أو ${esc(hubN || 'الوسيط')})`}</h3>
+    ${editing ? '<div class="fbox" style="margin-bottom:12px">سيتم التعديل الفعلي لنفس الحركة ونفس القيد وتحديث الأرصدة فور الحفظ، من غير قيد عكسي أو سند قبض جديد. تُحفظ القيم القديمة والجديدة وسبب التعديل في سجل المراجعة.</div>' : ''}
     <form class="form" id="bc-f">
-      <label>التاريخ *<input name="date" type="date" value="${todayIso()}" required></label>
-      <label>محصّل من *<select name="client_name">${opts.map(c => `<option value="${escA(c)}">${esc(c)}</option>`).join('')}</select></label>
-      <label>دخل فين *<select name="destination"><option value="البنك">البنك</option><option value="الصندوق">الصندوق (كاش)</option>${hubN ? `<option value="${escA(hubN)}">حساب ${esc(hubN)}</option>` : ''}</select></label>
-      <label>المبلغ *<input name="amount" type="number" min="0.01" step="0.01" required></label>
-      <label class="wide">ملاحظات / مرجع<input name="notes"></label>
+      <label>التاريخ *<input name="date" type="date" value="${escA(editing ? r.date : todayIso())}" required></label>
+      <label>محصّل من *<input name="client_name" list="bc-client-list" value="${escA(editing ? r.client_name : opts[0] || '')}" placeholder="اختر عميلاً أو اكتب اسم عميل جديد" required><datalist id="bc-client-list">${opts.map(c => `<option value="${escA(c)}"></option>`).join('')}</datalist></label>
+      <label>دخل فين *<select name="destination">${bSelectOptions([['البنك', 'البنك'], ['الصندوق', 'الصندوق (كاش)']].concat(hubN ? [[hubN, `حساب ${hubN}`]] : []), editing ? r.destination : 'البنك')}</select></label>
+      <label>المبلغ *<input name="amount" type="number" min="0.01" step="0.01" value="${escA(r.amount ?? '')}" required></label>
+      <label>رقم السند / المرجع<input name="ref" value="${escA(bRecordRef(record))}"></label>
+      <label class="wide">ملاحظات<input name="notes" value="${escA(r.notes || '')}"></label>
+      ${editing ? '<label class="wide">سبب التعديل *<input name="reason" required placeholder="وضح سبب التصحيح المحاسبي"></label>' : ''}
     </form>
+    <section class="panel" id="payment-balances" aria-label="معاينة الأرصدة" aria-live="polite" style="margin-top:12px"></section>
     <div class="err" id="form-err"></div>
-    <div class="foot"><button class="btn primary" id="bc-save">حفظ سند القبض</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+    <div class="foot"><button class="btn primary" id="bc-save">${editing ? 'حفظ التعديل' : 'حفظ سند القبض'}</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  wirePaymentBalances($('#bc-f'), { mode: 'collection', entryId: record && record.journal_entry_id });
   $('#bc-save').onclick = async () => {
+    if (S.companyId !== companyId) return fErr('تغيّرت الشركة المفتوحة؛ افتح الحركة من الشركة الأصلية قبل الحفظ');
+    if (!canBrokerOp()) return fErr('ليس لديك صلاحية لتسجيل أو تعديل حركات الوسيط');
     const fm = $('#bc-f'); if (!fm.reportValidity()) return;
+    const reason = editing ? fm.elements.reason.value.trim() : '';
+    if (editing && !reason) return fErr('اكتب سبب التعديل');
+    if (!fm.elements.client_name.value.trim()) return fErr('اكتب اسم العميل');
     const done = fBusy($('#bc-save'), 'جاري الحفظ…');
     try {
-      await bMutate('save_broker_collection', { p_company_id: S.companyId, p_record: {
-        date: fm.elements.date.value, client_name: fm.elements.client_name.value,
+      const fn = editing ? 'edit_broker_collection' : 'save_broker_collection';
+      const payload = {
+        date: fm.elements.date.value, client_name: fm.elements.client_name.value.trim(),
         destination: fm.elements.destination.value, amount: Number(fm.elements.amount.value),
-        notes: fm.elements.notes.value.trim()
-      } }, 'تم تسجيل التحصيل وسند القبض');
+        ref: fm.elements.ref.value.trim(), notes: fm.elements.notes.value.trim()
+      };
+      if (editing) {
+        Object.assign(payload, { id: record.id, expectedVersion: record.edit_version || 1, reason });
+        payload.requestKey = operationKey(companyId, fn, payload);
+      }
+      await bMutate(fn, { p_company_id: companyId, p_record: payload }, editing ? 'تم تعديل التحصيل وتصحيح القيد وتحديث الأرصدة' : 'تم تسجيل التحصيل وسند القبض');
       closeSheet();
-    } catch (e) { done(); fErr(e.message); }
+    } catch (e) { fErr(e.message); } finally { done(); }
   };
 }
-function openBPayment() {
-  const d = brokerCalc(), hubN = d.hubName;
-  openSheet(`<h3>سداد للمورد</h3>
+function openBPayment(oldRecord) {
+  if (!canBrokerOp()) return toast('ليس لديك صلاحية لتسجيل أو تعديل حركات الوسيط');
+  const companyId = S.companyId, record = oldRecord && oldRecord.id ? Object.assign({}, oldRecord) : null;
+  const d = brokerCalc(), hubN = d.hubName, editing = !!record, r = record || {};
+  openSheet(`<h3>${editing ? 'تعديل سند الصرف' : 'سداد للمورد'}</h3>
+    ${editing ? '<div class="fbox" style="margin-bottom:12px">سيتم التعديل الفعلي لنفس الحركة ونفس القيد وتحديث الأرصدة فور الحفظ، من غير قيد عكسي أو سند صرف جديد. تُحفظ القيم القديمة والجديدة وسبب التعديل في سجل المراجعة.</div>' : ''}
     <form class="form" id="bp-f">
-      <label>التاريخ *<input name="date" type="date" value="${todayIso()}" required></label>
-      <label>المورد *<input name="supplier_name" value="${escA(d.supName)}" required></label>
-      <label>مصدر الدفع *<select name="source"><option value="الصندوق">الصندوق (كاش)</option><option value="البنك">البنك</option>${hubN ? `<option value="${escA(hubN)}">من حساب ${esc(hubN)}</option>` : ''}<option value="جاري المالك">من جاري المالك (شخصي)</option></select></label>
-      <label>المبلغ *<input name="amount" type="number" min="0.01" step="0.01" required></label>
-      <label>رقم السند<input name="ref" placeholder="مثلاً: 148"></label>
-      <label class="wide">ملاحظات<input name="notes"></label>
+      <label>التاريخ *<input name="date" type="date" value="${escA(editing ? r.date : todayIso())}" required></label>
+      <label>المورد *<input name="supplier_name" value="${escA(editing ? r.supplier_name : d.supName)}" required></label>
+      <label>مصدر الدفع *<select name="source">${bSelectOptions([['الصندوق', 'الصندوق (كاش)'], ['البنك', 'البنك']].concat(hubN ? [[hubN, `من حساب ${hubN}`]] : [], [['جاري المالك', 'من جاري المالك (شخصي)']]), editing ? r.source : 'الصندوق')}</select></label>
+      <label>المبلغ *<input name="amount" type="number" min="0.01" step="0.01" value="${escA(r.amount ?? '')}" required></label>
+      <label>رقم السند<input name="ref" value="${escA(bRecordRef(record))}" placeholder="مثلاً: 148"></label>
+      <label class="wide">ملاحظات<input name="notes" value="${escA(r.notes || '')}"></label>
+      ${editing ? '<label class="wide">سبب التعديل *<input name="reason" required placeholder="وضح سبب التصحيح المحاسبي"></label>' : ''}
     </form>
+    <section class="panel" id="payment-balances" aria-label="معاينة الأرصدة" aria-live="polite" style="margin-top:12px"></section>
     <div class="err" id="form-err"></div>
-    <div class="foot"><button class="btn primary" id="bp-save">حفظ سند الصرف</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+    <div class="foot"><button class="btn primary" id="bp-save">${editing ? 'حفظ التعديل' : 'حفظ سند الصرف'}</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  wirePaymentBalances($('#bp-f'), { mode: 'payment', entryId: record && record.journal_entry_id });
   $('#bp-save').onclick = async () => {
+    if (S.companyId !== companyId) return fErr('تغيّرت الشركة المفتوحة؛ افتح الحركة من الشركة الأصلية قبل الحفظ');
+    if (!canBrokerOp()) return fErr('ليس لديك صلاحية لتسجيل أو تعديل حركات الوسيط');
     const fm = $('#bp-f'); if (!fm.reportValidity()) return;
+    const reason = editing ? fm.elements.reason.value.trim() : '';
+    if (editing && !reason) return fErr('اكتب سبب التعديل');
+    if (!fm.elements.supplier_name.value.trim()) return fErr('اكتب اسم المورد');
     const done = fBusy($('#bp-save'), 'جاري الحفظ…');
     try {
-      await bMutate('save_broker_payment', { p_company_id: S.companyId, p_record: {
+      const fn = editing ? 'edit_broker_payment' : 'save_broker_payment';
+      const payload = {
         date: fm.elements.date.value, supplier_name: fm.elements.supplier_name.value.trim(),
         source: fm.elements.source.value, amount: Number(fm.elements.amount.value),
         ref: fm.elements.ref.value.trim(), notes: fm.elements.notes.value.trim()
-      } }, 'تم تسجيل سداد المورد وسند الصرف');
+      };
+      if (editing) {
+        Object.assign(payload, { id: record.id, expectedVersion: record.edit_version || 1, reason });
+        payload.requestKey = operationKey(companyId, fn, payload);
+      }
+      await bMutate(fn, { p_company_id: companyId, p_record: payload }, editing ? 'تم تعديل السداد وتصحيح القيد وتحديث الأرصدة' : 'تم تسجيل سداد المورد وسند الصرف');
       closeSheet();
-    } catch (e) { done(); fErr(e.message); }
+    } catch (e) { fErr(e.message); } finally { done(); }
   };
 }
 
