@@ -3122,7 +3122,7 @@ function switchCompany(cid) {
     S.role = baseRole(S.db.role);
     const savedPrj = store.get('oc_prj_' + cid);
     S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
-    if (isFactory() ? !String(S.view).startsWith('f') : isBroker() ? S.view !== 'bdash' : isFleet() ? S.view !== 'fleet' : (String(S.view).startsWith('f') || S.view === 'bdash' || S.view === 'fleet')) S.view = defaultView();
+    if (isFactory() ? !String(S.view).startsWith('f') : isBroker() ? S.view !== 'bdash' : isFleet() ? S.view !== 'fleet' : (String(S.view).startsWith('f') || S.view === 'bdash' || S.view === 'fleet' || (S.view === 'advances' && !((S.db.settings && S.db.settings.extraTabs) || []).includes('advances')))) S.view = defaultView();
     document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     const bar = $('#co-bar');
     if (bar) {
@@ -3203,7 +3203,7 @@ function renderShell(keepBar) {
     if ($('#btn-cta')) $('#btn-cta').onclick = fcta[1];
     if ($('#dock-plus')) $('#dock-plus').onclick = fcta[1];
   } else if (isAdmin()) {
-    const triggerAdd = () => (S.view === 'fleet' ? openFleetUnit() : TABLES[S.view] ? openForm(S.view) : S.view === 'journal' ? openEntry() : S.view === 'accounts' ? openAccount() : quickAdd());
+    const triggerAdd = () => (S.view === 'fleet' ? openFleetUnit() : S.view === 'advances' ? openAdvEntry('give') : TABLES[S.view] ? openForm(S.view) : S.view === 'journal' ? openEntry() : S.view === 'accounts' ? openAccount() : quickAdd());
     if ($('#btn-cta')) $('#btn-cta').onclick = triggerAdd;
     if ($('#dock-plus')) $('#dock-plus').onclick = triggerAdd;
   } else if (isBroker() && S.view === 'expenses') {
@@ -3219,7 +3219,7 @@ function wireSideSearch() {
   if (!sq || !qd) return;
   sq.oninput = () => {
     const val = sq.value;
-    if (TABLES[S.view] || S.view === 'journal' || S.view === 'vouchers' || S.view === 'accounts' || S.view === 'fleet') {
+    if (TABLES[S.view] || S.view === 'journal' || S.view === 'vouchers' || S.view === 'accounts' || S.view === 'fleet' || S.view === 'advances') {
       qd.hidden = true;
       S.filters[S.view] = S.filters[S.view] || { q: '', m: '', p: '', k: '', src: 'all' };
       S.filters[S.view].q = val;
@@ -3262,6 +3262,7 @@ function renderView() {
   else if (v === 'vouchers') renderVouchers();
   else if (v === 'clients') renderClients();
   else if (v === 'suppliers') renderSuppliers();
+  else if (v === 'advances') renderAdvances();
   else if (v === 'fleet') renderFleet();
   else if (FRENDER[v] && isFactory()) FRENDER[v]();
   else if (v === 'bdash' && isBroker()) renderBDash();
@@ -6371,6 +6372,169 @@ function renderSuppliers() {
   if ($('#sp-new')) $('#sp-new').onclick = () => openSupplierEdit('');
   if ($('#sp-inv')) $('#sp-inv').onclick = openInvLink;
 }
+
+function advanceAccounts() {
+  return (AX ? AX.list : []).filter(a => (a.parent === '114' || (String(a.code || '').startsWith('114') && a.code !== '114')) && isLeaf(a.code));
+}
+function advShortName(name) {
+  return String(name || '').replace(/^سلف\s*[–-]\s*/, '').trim() || String(name || '');
+}
+function renderAdvances() {
+  const gl = glLines(''), allAccts = advanceAccounts();
+  const f = S.filters.advances = S.filters.advances || { q: '', code: '' };
+  const q = (f.q || '').trim().toLowerCase();
+  const stats = allAccts.map(a => {
+    const lines = gl.filter(l => l.a === a.code).slice().sort((x, y) => String(x.date || '').localeCompare(String(y.date || '')) || Number(x.no || 0) - Number(y.no || 0));
+    const dr = r2(sum(lines, l => Math.max(l.v, 0)));
+    const cr = r2(sum(lines, l => Math.max(-l.v, 0)));
+    const bal = r2(dr - cr);
+    const last = lines.length ? lines[lines.length - 1].date : '';
+    return { a, name: advShortName(a.name), lines, dr, cr, bal, last };
+  }).sort((x, y) => Math.abs(y.bal) - Math.abs(x.bal) || y.lines.length - x.lines.length || x.a.code.localeCompare(y.a.code));
+
+  const visible = stats.filter(s => (s.lines.length > 0 || !/^سلف العمال$/.test(s.a.name.trim())) && (!q || (s.a.name + ' ' + s.a.code).toLowerCase().includes(q)));
+  const cardsList = visible.length ? visible : stats.filter(s => !q || (s.a.name + ' ' + s.a.code).toLowerCase().includes(q));
+  if (!f.code || !stats.some(s => s.a.code === f.code)) {
+    const pick = cardsList[0] || stats[0];
+    f.code = pick ? pick.a.code : '';
+  }
+  const sel = stats.find(s => s.a.code === f.code) || null;
+  const totDr = r2(sum(stats, 'dr')), totCr = r2(sum(stats, 'cr')), totBal = r2(sum(stats, 'bal'));
+  const activeCnt = stats.filter(s => Math.abs(s.bal) > 0.005 || s.lines.length > 0).length;
+
+  let run = 0;
+  const stmtRows = sel ? sel.lines.map((l, idx) => {
+    const dr = l.v > 0 ? l.v : 0, cr = l.v < 0 ? -l.v : 0;
+    run = r2(run + l.v);
+    const isRepay = cr > 0;
+    const trKey = l.src === 'manual' && l.entry ? `manual:${l.entry}` : '';
+    return `<tr${trKey ? ` data-key="${escA(trKey)}" class="click"` : ''}>
+      <td class="c">${num(idx + 1)}</td>
+      <td>${num(dmy(l.date))}</td>
+      <td><span class="tag ${isRepay ? 'ok' : 'td'}">${isRepay ? 'خصم راتب / سداد' : 'سلفة'}</span></td>
+      <td><b>${esc(l.desc || '—')}</b>${l.memo && l.memo !== sel.name ? `<span class="small">${esc(l.memo)}</span>` : ''}</td>
+      <td><span class="small" style="display:inline">${esc(l.ref || l.label || '—')}</span></td>
+      <td class="n">${dr ? `<b>${num(fmt(dr))}</b>` : '—'}</td>
+      <td class="n">${cr ? `<b style="color:#15803d">${num(fmt(cr))}</b>` : '—'}</td>
+      <td class="n"><b style="color:${run > 0.005 ? '#b91c1c' : '#15803d'}">${num(fmt(run))}</b></td>
+    </tr>`;
+  }).join('') : '';
+
+  $('#view').innerHTML = `<div class="grid">
+    <section class="card s12">
+      <div class="card-head cl-hb">
+        <div><h3>سلف الموظفين</h3><div class="sub">${num(activeCnt)} حساب سلف نشط · المتبقي على الموظفين ${num(fmt(totBal))} ر.س</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="adv-q" value="${escA(f.q || '')}" placeholder="بحث باسم الموظف أو رقم الحساب…" style="min-width:210px;border:1px solid var(--g-border-strong);border-radius:12px;padding:8px 12px;background:var(--g-input-bg)">
+          ${isAdmin() ? `<button class="btn ghost" id="adv-new-acct">${ic('plus')} حساب سلفة لموظف</button><button class="btn ghost" id="adv-repay-top">${ic('check')} خصم راتب / سداد</button><button class="btn primary" id="adv-give-top">${ic('plus')} صرف سلفة</button>` : ''}
+        </div>
+      </div>
+      <div class="fkpis" style="margin-bottom:14px">
+        ${fKpi('صافي المتبقي على الموظفين', `${num(fmt(totBal))} ر.س`, totBal > 0.005 ? 'رصيد مدين مستحق للشركة' : 'مقفول صفر بالكامل', 'hot')}
+        ${fKpi('إجمالي السلف المسحوبة', `${num(fmt(totDr))} ر.س`, `${num(sum(stats, s => s.lines.filter(l => l.v > 0).length))} حركة صرف`)}
+        ${fKpi('إجمالي المسدّد والمخصوم', `${num(fmt(totCr))} ر.س`, `${num(sum(stats, s => s.lines.filter(l => l.v < 0).length))} حركة سداد / خصم`)}
+        ${fKpi('حسابات السلف', `${num(activeCnt)}`, `تحت حساب 114 – سلف العاملين`)}
+      </div>
+      <div class="cl-grid">${cardsList.map(s => `<button type="button" class="cl-card${sel && sel.a.code === s.a.code ? ' on' : ''}" data-adv="${escA(s.a.code)}" style="${sel && sel.a.code === s.a.code ? 'border-color:var(--g-accent)!important;box-shadow:0 0 0 2px var(--g-accent-soft)!important' : ''}">
+        <div class="cl-top"><span class="cl-av">${esc(s.name.slice(0, 1))}</span><div style="min-width:0"><b>${esc(s.name)}</b><small>${esc(s.a.name)}</small></div><span class="tag">${num(s.a.code)}</span></div>
+        <div class="cl-meta"><span>إجمالي السلف: ${num(fmt(s.dr))}</span><span>مسدّد / خصم: ${num(fmt(s.cr))}</span>${s.last ? `<span>آخر حركة: ${num(dmy(s.last))}</span>` : ''}</div>
+        <div class="cl-bal"><span>${Math.abs(s.bal) < 0.005 ? 'مسدّد بالكامل' : s.bal > 0 ? 'المتبقي عليه' : 'رصيد له'}</span><b class="${s.bal > 0.005 ? 'due' : ''}">${num(fmt(Math.abs(s.bal)))} ر.س</b></div>
+        <div class="cl-ok">${num(s.lines.length)} حركة مسجلة على الحساب</div>
+      </button>`).join('') || '<div class="empty">لا توجد حسابات سلف تحت 114</div>'}</div>
+    </section>
+    ${sel ? `<section class="card s12">
+      <div class="card-head cl-hb" style="margin-bottom:12px">
+        <div>
+          <h3 style="margin:0">كشف حساب سلف — ${esc(sel.name)} <span class="tag" style="margin-inline-start:6px">${num(sel.a.code)}</span></h3>
+          <div class="sub">إجمالي السلف ${num(fmt(sel.dr))} ر.س − المسدّد والمخصوم من الرواتب ${num(fmt(sel.cr))} ر.س = <b>المتبقي عليه ${num(fmt(sel.bal))} ر.س</b></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${isAdmin() ? `<button class="btn primary" id="adv-give-sel">${ic('plus')} صرف سلفة</button><button class="btn ghost" id="adv-repay-sel">${ic('check')} خصم راتب / سداد</button>` : ''}
+          ${canLedger() ? `<button class="btn ghost" id="adv-print">${ic('print')} كشف للطباعة</button>` : ''}
+        </div>
+      </div>
+      ${sel.lines.length ? `<div class="table-wrap"><table><thead><tr>
+        <th class="c">#</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المرجع</th><th class="n">سلفة (مدين)</th><th class="n">سداد / خصم (دائن)</th><th class="n">الرصيد المتبقي</th>
+      </tr></thead><tbody>${stmtRows}</tbody><tfoot><tr>
+        <th colspan="5">الإجمالي (${num(sel.lines.length)} حركة)</th>
+        <th class="n">${num(fmt(sel.dr))}</th>
+        <th class="n" style="color:#15803d">${num(fmt(sel.cr))}</th>
+        <th class="n" style="color:${sel.bal > 0.005 ? '#b91c1c' : '#15803d'}">${num(fmt(sel.bal))} ر.س</th>
+      </tr></tfoot></table></div>` : '<div class="empty">لا توجد حركات مسجلة على هذا الحساب بعد</div>'}
+    </section>` : ''}
+  </div>`;
+
+  const qi = $('#adv-q');
+  if (qi) qi.oninput = () => { f.q = qi.value; const pos = qi.selectionStart; renderAdvances(); const n = $('#adv-q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
+  $('#view').querySelectorAll('[data-adv]').forEach(b => (b.onclick = () => { f.code = b.dataset.adv; renderAdvances(); }));
+  if ($('#adv-new-acct')) $('#adv-new-acct').onclick = () => openAccount(null, '114');
+  if ($('#adv-give-top')) $('#adv-give-top').onclick = () => openAdvEntry('give', f.code);
+  if ($('#adv-repay-top')) $('#adv-repay-top').onclick = () => openAdvEntry('repay', f.code);
+  if ($('#adv-give-sel')) $('#adv-give-sel').onclick = () => openAdvEntry('give', sel.a.code);
+  if ($('#adv-repay-sel')) $('#adv-repay-sel').onclick = () => openAdvEntry('repay', sel.a.code);
+  if ($('#adv-print')) $('#adv-print').onclick = () => openLedger(sel.a.code);
+  $('#view').querySelectorAll('tr[data-key^="manual:"]').forEach(tr => (tr.onclick = () => {
+    const eid = tr.dataset.key.slice(7);
+    const ent = manualEntries().find(x => x.id === eid);
+    if (ent) openEntry(ent);
+  }));
+}
+
+function openAdvEntry(mode, acctCode) {
+  if (!isAdmin()) return;
+  const accts = advanceAccounts();
+  if (!accts.length) { openAccount(null, '114'); return; }
+  const isRepay = mode === 'repay';
+  const defCode = (acctCode && accts.some(a => a.code === acctCode)) ? acctCode : accts[0].code;
+  const cashCode = linkCode('sys:cash') || '1111';
+  const bankCode = linkCode('sys:bank') || '1112';
+  const salCode = (AX.byLink['cat:الرواتب والتأمين'] || linkCode('sys:salaries') || '5212');
+  const counterOpts = isRepay
+    ? [[salCode, `خصم من الراتب (${acctName(salCode)})`], [cashCode, `سداد نقدي إلى الصندوق (${cashCode})`], [bankCode, `تحويل بنكي (${bankCode})`]]
+    : [[cashCode, `نقداً من الصندوق (${cashCode})`], [bankCode, `تحويل بنكي (${bankCode})`]];
+  openSheet(`<h3>${isRepay ? 'خصم من الراتب / سداد سلفة' : 'صرف سلفة موظف جديدة'}</h3>
+    <form class="form" id="adv-f">
+      <label>التاريخ *<input name="date" type="date" value="${todayIso()}" required></label>
+      <label>حساب الموظف *<select name="acct">${accts.map(a => `<option value="${escA(a.code)}" ${a.code === defCode ? 'selected' : ''}>${esc(a.code + ' – ' + advShortName(a.name))}</option>`).join('')}</select></label>
+      <label>المبلغ (ر.س) *<input name="amount" type="number" min="0.01" step="0.01" placeholder="${isRepay ? 'مثلاً: 500' : 'مثلاً: 300'}" required></label>
+      <label>${isRepay ? 'طريقة السداد / الخصم *' : 'مصدر الصرف *'}<select name="counter">${counterOpts.filter(([c]) => c).map(([c, l]) => `<option value="${escA(c)}">${esc(l)}</option>`).join('')}</select></label>
+      <label class="wide">البيان *<input name="desc" required></label>
+      <label class="wide">المرجع / ملاحظات<input name="ref" placeholder="مثلاً: راتب شهر يناير أو سجل #..."></label>
+    </form>
+    <div class="err" id="form-err"></div>
+    <div class="foot"><button class="btn primary" id="adv-save">${isRepay ? 'حفظ الخصم / السداد' : 'حفظ السلفة والقيد'}</button><button class="btn ghost" data-close>إلغاء</button></div>`);
+  const fm = $('#adv-f');
+  const setDesc = () => {
+    const a = AX.byCode[fm.elements.acct.value];
+    const nm = a ? advShortName(a.name) : '';
+    const ctr = fm.elements.counter.value;
+    fm.elements.desc.value = isRepay
+      ? (ctr === salCode ? `خصم من الراتب – سداد من سلفة ${nm}` : `سداد سلفة – ${nm}`)
+      : `سلفة من الراتب – ${nm}`;
+  };
+  fm.elements.acct.onchange = setDesc;
+  fm.elements.counter.onchange = setDesc;
+  setDesc();
+  $('#adv-save').onclick = async () => {
+    if (!fm.reportValidity()) return;
+    const amt = r2(Number(fm.elements.amount.value || 0));
+    if (!(amt > 0)) return ($('#form-err').textContent = 'اكتب مبلغ أكبر من صفر');
+    const code = fm.elements.acct.value, ctr = fm.elements.counter.value, nm = advShortName(acctName(code));
+    const lines = isRepay
+      ? [{ account: ctr, debit: amt, credit: 0, memo: acctName(ctr) }, { account: code, debit: 0, credit: amt, memo: nm }]
+      : [{ account: code, debit: amt, credit: 0, memo: nm }, { account: ctr, debit: 0, credit: amt, memo: ctr === cashCode ? 'نقدًا' : 'تحويل بنكي' }];
+    const b = $('#adv-save'); b.disabled = true; b.textContent = 'جاري الحفظ…';
+    try {
+      const saved = await apiCall({ action: 'saveEntry', entry: { id: '', kind: isRepay ? '' : 'صرف', date: fm.elements.date.value, project: '', desc: fm.elements.desc.value.trim(), ref: fm.elements.ref.value.trim(), lines } });
+      const eid = saved[0].entry;
+      S.db.journal = (S.db.journal || []).filter(l => l.entry !== eid).concat(saved);
+      S.filters.advances = S.filters.advances || {};
+      S.filters.advances.code = code;
+      S._flash = eid;
+      closeSheet(); render(true); toast(isRepay ? 'تم تسجيل خصم / سداد السلفة' : 'تم تسجيل السلفة والقيد');
+    } catch (x) { $('#form-err').textContent = x.message; b.disabled = false; b.textContent = isRepay ? 'حفظ الخصم / السداد' : 'حفظ السلفة والقيد'; }
+  };
+}
 async function spFiles(n) {
   if (window.__MOCK_API__ || !sb) return [];
   const dir = `${S.companyId}/suppliers/${spKey(n)}`;
@@ -6953,14 +7117,15 @@ const FVIEWS = [
 const FACTORY_HIDDEN_STD = ['invoices', 'clients'];
 
 /* per-company tab layout from settings: hiddenTabs removes, extraTabs adds (الموردين goes where العهد was) */
-const EXTRA_VIEWS = { suppliers: ['suppliers', 'الموردين', 'building'], fleet: ['fleet', 'المعدات والحاويات', 'truck'] };
+const EXTRA_VIEWS = { suppliers: ['suppliers', 'الموردين', 'building'], advances: ['advances', 'سلف الموظفين', 'wallet'], fleet: ['fleet', 'المعدات والحاويات', 'truck'] };
 function coTabs(list) {
   const st = (S.db && S.db.settings) || {}, hid = st.hiddenTabs || [], ext = st.extraTabs || [];
   let out = list.filter(([k]) => !hid.includes(k)).map(x => (x[0] === 'home' && ext.includes('fleet') ? ['home', 'الملخص المالي', x[2]] : x));
   ext.forEach(k => {
     const v = EXTRA_VIEWS[k]; if (!v || out.some(x => x[0] === k)) return;
     if (k === 'fleet') { out.unshift(v); return; }
-    const at = out.findIndex(x => x[0] === 'expenses'); out.splice(at >= 0 ? at + 1 : out.length, 0, v);
+    const anchor = k === 'advances' && out.some(x => x[0] === 'suppliers') ? 'suppliers' : 'expenses';
+    const at = out.findIndex(x => x[0] === anchor); out.splice(at >= 0 ? at + 1 : out.length, 0, v);
   });
   return out;
 }
