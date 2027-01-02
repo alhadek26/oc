@@ -3120,8 +3120,7 @@ function switchCompany(cid) {
   if (S.workspaces[cid]) {
     S.db = S.workspaces[cid];
     S.role = baseRole(S.db.role);
-    const savedPrj = store.get('oc_prj_' + cid);
-    S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
+    S.project = '';   // always opens on all projects; each user narrows it himself
     if (isFactory() ? !String(S.view).startsWith('f') : isBroker() ? S.view !== 'bdash' : isFleet() ? S.view !== 'fleet' : (String(S.view).startsWith('f') || S.view === 'bdash' || S.view === 'fleet' || (['advances', 'brokerage'].includes(S.view) && !((S.db.settings && S.db.settings.extraTabs) || []).includes(S.view)))) S.view = defaultView();
     document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     const bar = $('#co-bar');
@@ -3185,7 +3184,7 @@ function renderShell(keepBar) {
   $('#rail').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
   $('#side').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
   $('#dock').querySelectorAll('[data-v]').forEach(b => (b.onclick = () => go(b.dataset.v)));
-  $('#prj-select').onchange = e => { S.project = e.target.value; store.set('oc_prj_' + S.companyId, S.project); render(true); };
+  $('#prj-select').onchange = e => { S.project = e.target.value; render(true); };
   setOcTheme(ocTheme());
   document.querySelectorAll('.oc-tbtn').forEach(b => (b.onclick = () => setOcTheme(ocTheme() === 'dark' ? 'light' : 'dark')));
   $('#btn-refresh').onclick = () => boot(true);
@@ -9757,8 +9756,7 @@ async function boot(refresh) {
     store.set('oc_company_id', S.companyId);
     S.db = S.workspaces[S.companyId];
     S.role = baseRole(S.db.role);
-    const savedPrj = store.get('oc_prj_' + S.companyId);
-    S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
+    S.project = (refresh && (S.db.settings.projects || []).includes(S.project)) ? S.project : '';   // opens on all projects; an in-page refresh keeps the current choice
     if (!refresh && (isFactory() || isBroker() || isFleet())) S.view = defaultView();
     document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     $('#gate').hidden = true; $('#app').hidden = false; $('#dock').hidden = false;
