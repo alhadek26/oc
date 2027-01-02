@@ -3122,7 +3122,7 @@ function switchCompany(cid) {
     S.role = baseRole(S.db.role);
     const savedPrj = store.get('oc_prj_' + cid);
     S.project = (savedPrj && (S.db.settings.projects || []).includes(savedPrj)) ? savedPrj : '';
-    if (isFactory() ? !String(S.view).startsWith('f') : isBroker() ? S.view !== 'bdash' : isFleet() ? S.view !== 'fleet' : (String(S.view).startsWith('f') || S.view === 'bdash' || S.view === 'fleet' || (S.view === 'advances' && !((S.db.settings && S.db.settings.extraTabs) || []).includes('advances')))) S.view = defaultView();
+    if (isFactory() ? !String(S.view).startsWith('f') : isBroker() ? S.view !== 'bdash' : isFleet() ? S.view !== 'fleet' : (String(S.view).startsWith('f') || S.view === 'bdash' || S.view === 'fleet' || (['advances', 'brokerage'].includes(S.view) && !((S.db.settings && S.db.settings.extraTabs) || []).includes(S.view)))) S.view = defaultView();
     document.title = S.isSuperAdmin ? `${CO()} – Opulent Crest` : CO();
     const bar = $('#co-bar');
     if (bar) {
@@ -3203,7 +3203,7 @@ function renderShell(keepBar) {
     if ($('#btn-cta')) $('#btn-cta').onclick = fcta[1];
     if ($('#dock-plus')) $('#dock-plus').onclick = fcta[1];
   } else if (isAdmin()) {
-    const triggerAdd = () => (S.view === 'fleet' ? openFleetUnit() : S.view === 'advances' ? openAdvEntry('give') : TABLES[S.view] ? openForm(S.view) : S.view === 'journal' ? openEntry() : S.view === 'accounts' ? openAccount() : quickAdd());
+    const triggerAdd = () => (S.view === 'fleet' ? openFleetUnit() : S.view === 'advances' ? openAdvEntry('give') : S.view === 'brokerage' ? openBrokerage() : TABLES[S.view] ? openForm(S.view) : S.view === 'journal' ? openEntry() : S.view === 'accounts' ? openAccount() : quickAdd());
     if ($('#btn-cta')) $('#btn-cta').onclick = triggerAdd;
     if ($('#dock-plus')) $('#dock-plus').onclick = triggerAdd;
   } else if (isBroker() && S.view === 'expenses') {
@@ -3219,7 +3219,7 @@ function wireSideSearch() {
   if (!sq || !qd) return;
   sq.oninput = () => {
     const val = sq.value;
-    if (TABLES[S.view] || S.view === 'journal' || S.view === 'vouchers' || S.view === 'accounts' || S.view === 'fleet' || S.view === 'advances') {
+    if (TABLES[S.view] || S.view === 'journal' || S.view === 'vouchers' || S.view === 'accounts' || S.view === 'fleet' || S.view === 'advances' || S.view === 'brokerage') {
       qd.hidden = true;
       S.filters[S.view] = S.filters[S.view] || { q: '', m: '', p: '', k: '', src: 'all' };
       S.filters[S.view].q = val;
@@ -3263,6 +3263,7 @@ function renderView() {
   else if (v === 'clients') renderClients();
   else if (v === 'suppliers') renderSuppliers();
   else if (v === 'advances') renderAdvances();
+  else if (v === 'brokerage') renderBrokerage();
   else if (v === 'fleet') renderFleet();
   else if (FRENDER[v] && isFactory()) FRENDER[v]();
   else if (v === 'bdash' && isBroker()) renderBDash();
@@ -4635,6 +4636,7 @@ function receiptsCard() {
 }
 function reportHtml(R) {
   if (R.k === 'explist') return expListReport(R);
+  if (R.k === 'brokerage') return brokerageReport(R.name, R.prj);
   if (R.k === 'cat') return catStatement(R.cat, R.from, R.to, R.prj);
   if (R.k === 'cstmt') return clientStatement(R.name, R.lang, R.to);
   if (R.k === 'netclient') return netClientReport(R.name);
@@ -6379,6 +6381,91 @@ function advanceAccounts() {
 function advShortName(name) {
   return String(name || '').replace(/^سلف\s*[–-]\s*/, '').trim() || String(name || '');
 }
+/* ---------- الوساطات: every brokerage payment, grouped by who received it ---------- */
+const BROKERAGE_CAT = 'عمولات ووساطة';
+const BROKERAGE_NONE = 'بدون اسم مستفيد';
+function brokerageName(desc) {
+  const parts = String(desc || '').replace(/\s*\(سجل #\d+\)\s*$/, '').split(' – ');
+  if (parts.length < 2) return BROKERAGE_NONE;
+  const n = parts[parts.length - 1].trim(), nick = n.match(/\((أبو [^)]+)\)/);
+  return (nick ? nick[1] : n) || BROKERAGE_NONE;
+}
+/* expenses on the brokerage item, plus brokerage money still recorded as custody (never both: a payment lives in one table) */
+function brokerageRows(prj) {
+  const row = (r, src) => ({ id: r.id, src, rec: r, no: r.no, date: r.date || '', undated: /بدون تاريخ/.test(r.desc || ''), project: r.project || '', amount: Number(r.amount) || 0, method: r.method || '',
+    desc: String(r.desc || '').replace(/\s*\(سجل #\d+\)\s*$/, ''), name: brokerageName(r.desc) });
+  const ok = r => inPrj(r, prj === undefined ? S.project : prj);
+  return (S.db.expenses || []).filter(r => r.category === BROKERAGE_CAT && ok(r)).map(r => row(r, 'expenses'))
+    .concat((S.db.custody || []).filter(r => r.from === CO() && /^(وساطة|عمولة|دفعات العمولة)/.test(r.desc || '') && ok(r)).map(r => row(r, 'custody')))
+    .sort((a, b) => a.date.localeCompare(b.date) || Number(a.no || 0) - Number(b.no || 0));
+}
+function brokerageGroups(rows) {
+  const g = {};
+  rows.forEach(r => (g[r.name] = g[r.name] || { name: r.name, rows: [] }).rows.push(r));
+  return Object.values(g).map(x => Object.assign(x, { total: r2(sum(x.rows, 'amount')), last: x.rows.filter(r => !r.undated).map(r => r.date).pop() || '' })).sort((a, b) => b.total - a.total);
+}
+const brokerageDate = r => (r.undated ? 'بدون تاريخ' : num(dmy(r.date)));
+function openBrokerage() { openForm('expenses'); const el = $('#rec-form') && $('#rec-form').elements.category; if (el) { el.value = BROKERAGE_CAT; el.dispatchEvent(new Event('change', { bubbles: true })); } const t = $('#taxinv'); if (t && t.checked) t.click(); }
+
+function renderBrokerage() {
+  const f = S.filters.brokerage = S.filters.brokerage || { q: '', name: '' };
+  const all = brokerageRows(), groups = brokerageGroups(all), q = (f.q || '').trim().toLowerCase();
+  if (f.name && !groups.some(g => g.name === f.name)) f.name = '';
+  const cards = groups.filter(g => !q || g.rows.some(r => (r.name + ' ' + r.desc).toLowerCase().includes(q)));
+  const rows = all.filter(r => (!f.name || r.name === f.name) && (!q || (r.name + ' ' + r.desc + ' ' + r.method).toLowerCase().includes(q)));
+  const total = r2(sum(all, 'amount')), shown = r2(sum(rows, 'amount')), none = groups.find(g => g.name === BROKERAGE_NONE), named = groups.length - (none ? 1 : 0);
+  const cash = all.filter(r => r.method === 'كاش');
+  $('#view').innerHTML = `<div class="grid">
+    <section class="card s12">
+      <div class="card-head cl-hb">
+        <div><h3>الوساطات</h3><div class="sub">${num(all.length)} عملية · المدفوع لحد دلوقتي ${num(fmt(total))} ر.س</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="brk-q" value="${escA(f.q || '')}" placeholder="بحث بالاسم أو البيان…" style="min-width:210px;border:1px solid var(--g-border-strong);border-radius:12px;padding:8px 12px;background:var(--g-input-bg)">
+          <button class="btn ghost" id="brk-print-all">${ic('print')} كشف للطباعة</button>
+          ${isAdmin() ? `<button class="btn primary" id="brk-add">${ic('plus')} وساطة جديدة</button>` : ''}
+        </div>
+      </div>
+      <div class="fkpis" style="margin-bottom:14px">
+        ${fKpi('إجمالي المدفوع', `${num(fmt(total))} ر.س`, `${num(all.length)} عملية`, 'hot')}
+        ${fKpi('عدد المستفيدين', num(named), groups.length ? `الأعلى: ${esc(groups[0].name)}` : '')}
+        ${fKpi('مدفوع كاش', `${num(fmt(r2(sum(cash, 'amount'))))} ر.س`, `${num(cash.length)} عملية`)}
+        ${fKpi('بدون اسم مستفيد', `${num(fmt(none ? none.total : 0))} ر.س`, `${num(none ? none.rows.length : 0)} عملية`)}
+      </div>
+      <div class="cl-grid">${cards.map(g => `<button type="button" class="cl-card" data-brk="${escA(g.name)}" style="${f.name === g.name ? 'border-color:var(--g-accent)!important;box-shadow:0 0 0 2px var(--g-accent-soft)!important' : ''}">
+        <div class="cl-top"><span class="cl-av">${esc(g.name.slice(0, 1))}</span><div style="min-width:0"><b>${esc(g.name)}</b><small>${num(g.rows.length)} عملية</small></div></div>
+        <div class="cl-meta">${g.last ? `<span>آخر دفعة: ${num(dmy(g.last))}</span>` : '<span>بدون تاريخ</span>'}</div>
+        <div class="cl-bal"><span>المدفوع له</span><b>${num(fmt(g.total))} ر.س</b></div>
+      </button>`).join('') || '<div class="empty">مفيش وساطات مسجلة</div>'}</div>
+    </section>
+    <section class="card s12">
+      <div class="card-head cl-hb" style="margin-bottom:12px">
+        <div><h3 style="margin:0">${f.name ? `وساطات — ${esc(f.name)}` : 'كل عمليات الوساطة'}</h3><div class="sub">${num(rows.length)} عملية · ${num(fmt(shown))} ر.س</div></div>
+        ${f.name ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="brk-all">عرض الكل</button><button class="btn ghost" id="brk-print">${ic('print')} كشف ${esc(f.name)}</button></div>` : ''}
+      </div>
+      ${rows.length ? `<div class="table-wrap"><table><thead><tr><th class="c">#</th><th>التاريخ</th><th>المستفيد</th><th>البيان</th><th>المشروع</th><th>طريقة الدفع</th><th class="n">المبلغ</th></tr></thead>
+        <tbody>${rows.map((r, i) => `<tr${isAdmin() ? ` class="click" data-brk-row="${escA(r.src + ':' + r.id)}"` : ''}><td class="c">${num(i + 1)}</td><td>${brokerageDate(r)}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.desc)}</td><td>${esc(r.project || 'عام')}</td><td>${esc(r.method || '—')}</td><td class="n"><b>${num(fmt(r.amount))}</b></td></tr>`).join('')}</tbody>
+        <tfoot><tr><th colspan="6">الإجمالي (${num(rows.length)} عملية)</th><th class="n">${num(fmt(shown))} ر.س</th></tr></tfoot></table></div>` : '<div class="empty">مفيش نتائج</div>'}
+    </section>
+  </div>`;
+  const qi = $('#brk-q');
+  qi.oninput = () => { f.q = qi.value; const pos = qi.selectionStart; renderBrokerage(); const n = $('#brk-q'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
+  const print = name => { S.view = 'reports'; S.report = { k: 'brokerage', name, prj: S.project || '' }; render(true); window.scrollTo({ top: 0 }); };
+  $('#view').querySelectorAll('[data-brk]').forEach(b => (b.onclick = () => { f.name = f.name === b.dataset.brk ? '' : b.dataset.brk; renderBrokerage(); }));
+  $('#view').querySelectorAll('[data-brk-row]').forEach(tr => (tr.onclick = () => { const r = all.find(x => x.src + ':' + x.id === tr.dataset.brkRow); if (r) openForm(r.src, r.rec); }));
+  $('#brk-print-all').onclick = () => print('');
+  if ($('#brk-print')) $('#brk-print').onclick = () => print(f.name);
+  if ($('#brk-all')) $('#brk-all').onclick = () => { f.name = ''; renderBrokerage(); };
+  if ($('#brk-add')) $('#brk-add').onclick = openBrokerage;
+}
+function brokerageReport(name, prj) {
+  const rows = brokerageRows(prj || '').filter(r => !name || r.name === name), groups = brokerageGroups(rows), total = num(fmt(r2(sum(rows, 'amount'))));
+  return rHead(name ? `كشف وساطات: ${name}` : 'كشف حساب الوساطات', periodOf(rows.filter(r => !r.undated))) +
+    (name ? '' : rTable([{ h: 'م', c: 'c', w: '8%' }, { h: 'المستفيد' }, { h: 'عدد العمليات', c: 'c', w: '18%' }, { h: 'المدفوع (ر.س)', c: 'n', w: '24%' }],
+      groups.map((g, i) => [i + 1, `<b>${esc(g.name)}</b>`, num(g.rows.length), `<b>${num(fmt(g.total))}</b>`]), ['', 'الإجمالي', num(rows.length), total]) + '<h2>تفاصيل العمليات</h2>') +
+    rTable([{ h: 'م', c: 'c', w: '6%' }, { h: 'التاريخ', w: '13%' }, { h: 'البيان' }, { h: 'المشروع', w: '15%' }, { h: 'طريقة الدفع', w: '13%' }, { h: 'المبلغ (ر.س)', c: 'n', w: '16%' }],
+      rows.map((r, i) => [i + 1, brokerageDate(r), esc(r.desc), esc(r.project || 'عام'), esc(r.method), `<b>${num(fmt(r.amount))}</b>`]), ['', '', 'الإجمالي', '', '', total]);
+}
+
 function renderAdvances() {
   const gl = glLines(''), allAccts = advanceAccounts();
   const f = S.filters.advances = S.filters.advances || { q: '', code: '' };
@@ -7117,7 +7204,7 @@ const FVIEWS = [
 const FACTORY_HIDDEN_STD = ['invoices', 'clients'];
 
 /* per-company tab layout from settings: hiddenTabs removes, extraTabs adds (الموردين goes where العهد was) */
-const EXTRA_VIEWS = { suppliers: ['suppliers', 'الموردين', 'building'], advances: ['advances', 'سلف الموظفين', 'wallet'], fleet: ['fleet', 'المعدات والحاويات', 'truck'] };
+const EXTRA_VIEWS = { suppliers: ['suppliers', 'الموردين', 'building'], advances: ['advances', 'سلف الموظفين', 'wallet'], brokerage: ['brokerage', 'الوساطات', 'users'], fleet: ['fleet', 'المعدات والحاويات', 'truck'] };
 function coTabs(list) {
   const st = (S.db && S.db.settings) || {}, hid = st.hiddenTabs || [], ext = st.extraTabs || [];
   let out = list.filter(([k]) => !hid.includes(k)).map(x => (x[0] === 'home' && ext.includes('fleet') ? ['home', 'الملخص المالي', x[2]] : x));
