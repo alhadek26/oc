@@ -3932,27 +3932,26 @@ const periodOf = a => { const d = a.map(r => r.date).filter(Boolean).sort(); ret
 const periodTxt = (from, to, rows) => (from || to ? `${from ? dmy(from) : 'من البداية'} – ${to ? dmy(to) : dmy(todayIso())}` : periodOf(rows));
 const prjLabel = p => p || 'كل المشاريع';
 
+/* one statement for the person: every movement by date, no split by where it was recorded */
 function custodyReport(p, prj) {
-  const f = a => byDate((S.db[a] || []).filter(r => inPrj(r, prj)));
-  const cust = f('custody'), rec = cust.filter(c => c.to === p), giv = cust.filter(c => c.from === p);
-  const ex = f('expenses').filter(e => e.payer === p), wk = f('workers').filter(w => w.payer === p), b = balance(p, prj);
-  const label = b.bal < -0.005 ? `صافي المستحق لـ ${p}` : b.bal > 0.005 ? `المتبقي في عهدة ${p}` : 'الرصيد';
-  const lines = [['العهد المستلمة', b.rec, 0], ['عهد سلّمها لغيره', 0, b.giv], ['المصروفات', 0, b.ex], ['رواتب وسلف العمال', 0, b.wk], [isAdmin() ? 'قيود اليومية' : 'تسويات أخرى', b.jd, b.jc]].filter(l => l[1] || l[2] || l[0] === 'العهد المستلمة' || l[0] === 'المصروفات');
-  let h = rHead(`كشف عهدة ${p}`, periodOf(rec.concat(giv, ex, wk))) +
-    rTable([{ h: 'م', c: 'c', w: '8%' }, { h: 'البيان' }, { h: 'مستلم (ر.س)', c: 'n', w: '22%' }, { h: 'مدفوع (ر.س)', c: 'n', w: '22%' }],
-      lines.map((l, i) => [i + 1, `<b>${l[0]}</b>`, l[1] ? `<b>${num(fmt(l[1]))}</b>` : '–', l[2] ? `<b>${num(fmt(l[2]))}</b>` : '–']),
-      ['', 'الإجمالي', num(fmt(sum(lines, l => l[1]))), num(fmt(sum(lines, l => l[2])))]) + rNet(label, Math.abs(b.bal));
-  if (rec.length) h += `<h2>العهد المستلمة</h2>` + rTable([{ h: 'م', c: 'c', w: '6%' }, { h: 'التاريخ', w: '14%' }, { h: 'من' }, { h: 'طريقة الدفع' }, { h: 'البيان' }, { h: 'المبلغ (ر.س)', c: 'n', w: '17%' }],
-    rec.map((c, i) => [i + 1, num(dmy(c.date)), esc(c.from), esc(c.method), esc(c.desc), `<b>${num(fmt(c.amount))}</b>`]), ['', '', 'الإجمالي', '', '', num(fmt(b.rec))]);
-  if (giv.length) h += `<h2>عهد سلّمها لغيره</h2>` + rTable([{ h: 'م', c: 'c', w: '6%' }, { h: 'التاريخ', w: '14%' }, { h: 'إلى' }, { h: 'طريقة الدفع' }, { h: 'البيان' }, { h: 'المبلغ (ر.س)', c: 'n', w: '17%' }],
-    giv.map((c, i) => [i + 1, num(dmy(c.date)), esc(c.to), esc(c.method), esc(c.desc), `<b>${num(fmt(c.amount))}</b>`]), ['', '', 'الإجمالي', '', '', num(fmt(b.giv))]);
-  if (ex.length) h += `<h2>المصروفات</h2>` + rTable([{ h: 'م', c: 'c', w: '6%' }, { h: 'التاريخ', w: '9%' }, { h: 'البيان' }, { h: 'البند', w: '17%' }, { h: 'المبلغ (ر.س)', c: 'n', w: '15%' }],
-    ex.map((e, i) => [i + 1, num(dm(e.date)), esc(e.desc), esc(e.category), `<b>${num(fmt(e.amount))}</b>`]), ['', '', 'الإجمالي', '', num(fmt(b.ex))], 'ledger');
-  if (wk.length) h += `<h2>رواتب وسلف العمال</h2>` + rTable([{ h: 'م', c: 'c', w: '6%' }, { h: 'التاريخ', w: '14%' }, { h: 'العامل' }, { h: 'البيان' }, { h: 'المبلغ (ر.س)', c: 'n', w: '17%' }],
-    wk.map((w, i) => [i + 1, num(dmy(w.date)), esc(w.worker), esc(w.type + (w.desc ? ' – ' + w.desc : '')), `<b>${num(fmt(w.amount))}</b>`]), ['', '', 'الإجمالي', '', num(fmt(b.wk))]);
-  if (b.jl.length) h += `<h2>${isAdmin() ? 'قيود اليومية على حسابه' : 'تسويات أخرى على حسابه'}</h2>` + rTable([{ h: 'م', c: 'c', w: '6%' }, { h: 'التاريخ', w: '13%' }, { h: 'القيد', w: '11%' }, { h: 'البيان' }, { h: 'مدين', c: 'n', w: '14%' }, { h: 'دائن', c: 'n', w: '14%' }],
-    byDate(b.jl).map((l, i) => [i + 1, num(dmy(l.date)), `<bdi>${esc(l.label)}</bdi>`, esc(l.desc + (l.memo ? ' – ' + l.memo : '')), l.v > 0 ? num(fmt(l.v)) : '', l.v < 0 ? num(fmt(-l.v)) : '']), ['', '', '', 'الإجمالي', num(fmt(b.jd)), num(fmt(b.jc))]);
-  return h + rSigns([p, 'المحاسب', 'المدير العام']);
+  const f = a => byDate((S.db[a] || []).filter(r => inPrj(r, prj))), b = balance(p, prj), cust = f('custody');
+  const clean = t => String(t || '').replace(/\s*[(\[](سجل|كشف [^()\[\]]*?) ?#\d+[)\]]\s*$/, '').trim();
+  const rows = [];
+  cust.filter(c => c.to === p).forEach(c => rows.push({ date: c.date, desc: clean(c.desc) || 'عهدة', who: c.from !== CO() ? `من ${c.from}` : '', method: c.method, in: Number(c.amount) || 0, out: 0 }));
+  cust.filter(c => c.from === p).forEach(c => rows.push({ date: c.date, desc: clean(c.desc) || 'عهدة', who: `إلى ${c.to}`, method: c.method, in: 0, out: Number(c.amount) || 0 }));
+  f('expenses').filter(e => e.payer === p).forEach(e => rows.push({ date: e.date, desc: e.desc, who: e.category, method: e.method, in: 0, out: Number(e.amount) || 0 }));
+  f('workers').filter(w => w.payer === p).forEach(w => { const v = (w.type === 'استرداد سلفة' ? -1 : 1) * (Number(w.amount) || 0); rows.push({ date: w.date, desc: w.type + (w.desc ? ' – ' + w.desc : ''), who: w.worker, method: '', in: v < 0 ? -v : 0, out: v > 0 ? v : 0 }); });
+  b.jl.forEach(l => rows.push({ date: l.date, desc: l.desc, who: l.memo && l.memo !== l.desc ? l.memo : '', method: '', in: l.v > 0 ? l.v : 0, out: l.v < 0 ? -l.v : 0 }));
+  rows.sort((x, y) => String(x.date || '').localeCompare(String(y.date || '')));
+  const tin = r2(sum(rows, 'in')), tout = r2(sum(rows, 'out')), two = rows.some(r => r.out);
+  const desc = r => `${esc(r.desc)}${r.who ? `<span class="sm">${esc(r.who)}</span>` : ''}`, v = x => (x ? `<b>${num(fmt(x))}</b>` : '–');
+  let run = 0;
+  const table = two
+    ? rTable([{ h: 'م', c: 'c', w: '6%' }, { h: 'التاريخ', w: '13%' }, { h: 'البيان' }, { h: 'طريقة الدفع', w: '12%' }, { h: 'مستلم', c: 'n', w: '13%' }, { h: 'مدفوع', c: 'n', w: '13%' }, { h: 'الرصيد', c: 'n', w: '13%' }],
+      rows.map((r, i) => { run = r2(run + r.in - r.out); return [i + 1, num(dmy(r.date)), desc(r), esc(r.method || '–'), v(r.in), v(r.out), num(fmt(run))]; }), ['', '', 'الإجمالي', '', num(fmt(tin)), num(fmt(tout)), num(fmt(b.bal))])
+    : rTable([{ h: 'م', c: 'c', w: '6%' }, { h: 'التاريخ', w: '14%' }, { h: 'البيان' }, { h: 'طريقة الدفع', w: '16%' }, { h: 'المبلغ (ر.س)', c: 'n', w: '18%' }],
+      rows.map((r, i) => [i + 1, num(dmy(r.date)), desc(r), esc(r.method || '–'), v(r.in)]), ['', '', 'الإجمالي', '', num(fmt(tin))]);
+  return rHead(`كشف عهدة ${p}`, periodOf(rows)) + table + rSigns([p, 'المحاسب', 'المدير العام']);
 }
 
 function expensesReport(prj) {
